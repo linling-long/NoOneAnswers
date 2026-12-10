@@ -62,6 +62,15 @@ extends Node2D
 	$ArchiveCabinet/ArchiveFile02/FileLabel
 )
 
+@onready var photo_anomaly = $PhotoAnomaly
+@onready var photo_figure = (
+	$ArchiveCabinet/ArchiveFile02/ArchivePhoto/OutsideFigure
+)
+@onready var photo_back_text = (
+	$ArchiveCabinet/ArchiveFile02/ArchivePhoto/PhotoBackText
+)
+@onready var door_knock_label = $OfficeUI/DoorKnockLabel
+
 var has_basement_key: bool = false
 var has_found_404_clue: bool = false
 var basement_unlocked: bool = false
@@ -100,6 +109,10 @@ var second_archive_unlocked: bool = false
 var second_archive_investigated: bool = false
 var second_archive_dialogue_pending: bool = false
 var second_archive_photo_revealed: bool = false
+
+var photo_warning_dialogue_pending: bool = false
+var photo_view_dialogue_pending: bool = false
+var photo_knock_sequence_running: bool = false
 
 # 区分不同剧情对白结束后的动作
 var stage9_dialogue_pending: bool = false
@@ -198,6 +211,14 @@ func _ready() -> void:
 
 	archive_file_02.set_deferred("monitoring", false)
 	archive_file_02.set_deferred("monitorable", false)
+
+	photo_anomaly.setup(photo_figure, photo_back_text)
+
+	door_knock_label.hide()
+
+	photo_anomaly.warning_revealed.connect(
+		_on_photo_warning_revealed
+	)
 
 	id_label.text = (
 		"EMPLOYEE ID"
@@ -487,6 +508,12 @@ func answer_loop_phone() -> void:
 
 
 func _on_loop_dialogue_finished() -> void:
+	# 第十三阶段：看完照片的对白结束，收起照片特写
+	if photo_view_dialogue_pending:
+		photo_view_dialogue_pending = false
+
+		archive_photo.hide()
+
 	# 第七阶段：第二次电话结束
 	if loop_dialogue_stage == 1:
 		loop_dialogue_stage = 2
@@ -601,6 +628,12 @@ func _on_loop_dialogue_finished() -> void:
 		)
 
 		print("第二份档案的登记信息已经显示。")
+
+	# 第十三阶段：照片背面的警告对白结束
+	elif photo_warning_dialogue_pending:
+		photo_warning_dialogue_pending = false
+
+		start_door_knocks()
 
 
 func investigate_loop_record() -> void:
@@ -1063,8 +1096,9 @@ func investigate_second_archive() -> void:
 	if not second_archive_unlocked:
 		return
 
-	if second_archive_investigated:
-		play_second_archive_repeat_dialogue()
+	# 照片异常结束后，只剩一句重复对白
+	if photo_anomaly.finished:
+		play_photo_repeat_dialogue()
 		return
 
 	second_archive_investigated = true
@@ -1072,13 +1106,25 @@ func investigate_second_archive() -> void:
 
 	archive_photo.show()
 
-	play_second_archive_dialogue()
+	photo_anomaly.advance_photo()
+
+	match photo_anomaly.view_count:
+		1:
+			play_photo_first_dialogue()
+		2:
+			play_photo_second_dialogue()
+		3:
+			play_photo_third_dialogue()
 
 
-func play_second_archive_dialogue() -> void:
+func play_photo_first_dialogue() -> void:
+	# 第一次查看结束，档案底部的登记信息才会显示
 	second_archive_dialogue_pending = true
+	photo_view_dialogue_pending = true
 
 	var lines: Array[String] = [
+		"照片上的人影……",
+		"刚才好像没有站在那里。",
 		"这份档案没有被登记在目录里。",
 		"姓名……",
 		"和我的一样。",
@@ -1091,11 +1137,76 @@ func play_second_archive_dialogue() -> void:
 	loop_dialogue.play_dialogue(lines)
 
 
-func play_second_archive_repeat_dialogue() -> void:
+func play_photo_second_dialogue() -> void:
+	photo_view_dialogue_pending = true
+
 	var lines: Array[String] = [
-		"照片没有变化。",
-		"但门外的那个人……",
-		"好像离玻璃更近了。"
+		"等一下。",
+		"它已经站在玻璃前面了。",
+		"这张照片究竟是什么时候拍的？"
 	]
 
 	loop_dialogue.play_dialogue(lines)
+
+
+func play_photo_third_dialogue() -> void:
+	second_archive_dialogue_pending = false
+	photo_warning_dialogue_pending = true
+	photo_view_dialogue_pending = true
+
+	var lines: Array[String] = [
+		"人不见了。",
+		"照片背面有字。",
+		"STOP LOOKING AT THE DOOR.",
+		"门外……有什么东西？"
+	]
+
+	loop_dialogue.play_dialogue(lines)
+
+
+func play_photo_repeat_dialogue() -> void:
+	photo_view_dialogue_pending = true
+
+	var lines: Array[String] = [
+		"我已经看过这张照片了。",
+		"那个人已经不在照片里了。"
+	]
+
+	loop_dialogue.play_dialogue(lines)
+
+
+func _on_photo_warning_revealed() -> void:
+	print("照片背面的警告已经出现。")
+
+
+func start_door_knocks() -> void:
+	if photo_knock_sequence_running:
+		return
+
+	photo_knock_sequence_running = true
+
+	# 敲门期间暂时禁止玩家移动
+	player.can_move = false
+
+	door_knock_label.show()
+
+	for i in range(3):
+		door_knock_label.text = "KNOCK."
+		await get_tree().create_timer(0.6).timeout
+
+		door_knock_label.hide()
+		await get_tree().create_timer(0.5).timeout
+
+	door_knock_label.text = "..."
+	door_knock_label.show()
+	await get_tree().create_timer(1.5).timeout
+
+	door_knock_label.text = "SOMEONE IS OUTSIDE."
+	await get_tree().create_timer(2.0).timeout
+
+	door_knock_label.hide()
+
+	player.can_move = true
+	photo_knock_sequence_running = false
+
+	print("第十三阶段结束：门外有人敲门。")
