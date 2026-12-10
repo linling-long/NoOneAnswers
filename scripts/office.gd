@@ -20,9 +20,18 @@ extends Node2D
 @onready var basement_key: Area2D = $BasementKey
 @onready var basement_door: Area2D = $BasementDoor
 
+@onready var return_phone_hint = $ReturnSequence/ReturnPhoneHint
+@onready var return_record = $ReturnSequence/ReturnRecord
+@onready var loop_dialogue = $LoopDialogue
+
 var has_basement_key: bool = false
 var has_found_404_clue: bool = false
 var basement_unlocked: bool = false
+
+var loop_phone_answered: bool = false
+var loop_dialogue_stage: int = 0
+# 只有从 317 号门回来之后，电话才走"第二次来电"分支
+var loop_sequence_active: bool = false
 
 
 func _ready() -> void:
@@ -72,6 +81,48 @@ func _ready() -> void:
 		_on_dialogue_finished
 	)
 
+	return_phone_hint.hide()
+	return_record.hide()
+
+	return_record.set_deferred("monitoring", false)
+	return_record.set_deferred("monitorable", false)
+
+	loop_dialogue.dialogue_finished.connect(
+		_on_loop_dialogue_finished
+	)
+
+	if GameState.returning_from_door_317:
+		start_return_sequence.call_deferred()
+
+
+func start_return_sequence() -> void:
+	# 只触发一次
+	GameState.returning_from_door_317 = false
+	loop_sequence_active = true
+
+	player.can_move = true
+
+	# 给玩家一点时间观察熟悉的值班室
+	await get_tree().create_timer(1.5).timeout
+
+	return_phone_hint.show()
+
+	# 电话提示文字闪烁
+	var blink_tween = create_tween()
+	blink_tween.set_loops()
+	blink_tween.tween_property(
+		return_phone_hint,
+		"modulate:a",
+		0.25,
+		0.6
+	)
+	blink_tween.tween_property(
+		return_phone_hint,
+		"modulate:a",
+		1.0,
+		0.6
+	)
+
 
 func _on_player_inspect_requested(
 	title: String,
@@ -81,6 +132,16 @@ func _on_player_inspect_requested(
 
 
 func _on_player_interactable_used(area: Area2D) -> void:
+	# 第二次来电的判断必须放在 story_phone 之前，
+	# 但又只在从 317 号门回来后才生效，否则第一次 03:17 的电话会被它拦掉。
+	if loop_sequence_active and area.is_in_group("loop_phone"):
+		answer_loop_phone()
+		return
+
+	if area.is_in_group("loop_record"):
+		investigate_loop_record()
+		return
+
 	if area.is_in_group("story_phone"):
 		phone_event.try_answer(area)
 		return
@@ -250,3 +311,55 @@ func _on_main_menu_requested() -> void:
 
 	if result != OK:
 		push_error("无法返回主菜单，错误代码：%s" % result)
+func answer_loop_phone() -> void:
+	if loop_phone_answered:
+		return
+
+	loop_phone_answered = true
+
+	return_phone_hint.hide()
+
+	loop_dialogue_stage = 1
+
+	# play_dialogue() 的形参是 Array[String]，字面量要显式标注类型
+	var call_lines: Array[String] = [
+		"值班室……？",
+		"你终于回来了。",
+		"等等……我没有打电话给你。",
+		"电话里传来一阵熟悉的呼吸声。",
+		"然后，一个声音轻轻说：",
+		"「你刚才不是一直在这里吗？」"
+	]
+
+	loop_dialogue.play_dialogue(call_lines)
+
+
+func _on_loop_dialogue_finished() -> void:
+	if loop_dialogue_stage == 1:
+		loop_dialogue_stage = 2
+
+		# 电话对白结束，出现一份新的记录
+		return_record.show()
+		return_record.set_deferred("monitoring", true)
+		return_record.set_deferred("monitorable", true)
+
+
+func investigate_loop_record() -> void:
+	if not return_record.visible:
+		return
+
+	if loop_dialogue_stage == 3:
+		return
+
+	loop_dialogue_stage = 3
+
+	var record_lines: Array[String] = [
+		"值班记录。",
+		"日期：未知。",
+		"时间：03:17 AM。",
+		"值班人员：你。",
+		"状态：仍在值班。",
+		"这份记录的字迹，和你的字迹一模一样。"
+	]
+
+	loop_dialogue.play_dialogue(record_lines)

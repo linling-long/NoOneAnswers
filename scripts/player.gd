@@ -73,6 +73,13 @@ func _on_interaction_area_exited(area: Area2D) -> void:
 	update_current_interactable()
 
 
+func forget_interactable(area: Area2D) -> void:
+	# 交互物被隐藏、且没有触发 area_exited 时，手动把它从检测列表里去掉，
+	# 否则它还会继续占用"最近目标"，挡住新出现的对象。
+	nearby_interactables.erase(area)
+	update_current_interactable()
+
+
 func update_current_interactable() -> void:
 	current_interactable = null
 
@@ -107,6 +114,8 @@ func interact_with_object() -> void:
 		or current_interactable.is_in_group("story_monitor")
 		or current_interactable.is_in_group("basement_phone")
 		or current_interactable.is_in_group("basement_exit")
+		or current_interactable.is_in_group("door_317")
+		or current_interactable.is_in_group("loop_record")
 	):
 		interactable_used.emit(current_interactable)
 		return

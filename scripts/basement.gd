@@ -16,10 +16,18 @@ extends Node2D
 @onready var basement_exit: Area2D = $BasementExit
 @onready var anomaly_controller = $BasementAnomaly
 
+@onready var scratched_number = $BasementUI/ScratchedNumber
+@onready var door_317 = $Door317
+@onready var door_317_label = $BasementUI/Door317Label
+
 var inspected_cameras: Array[int] = []
 var anomaly_started: bool = false
 var phone_answered: bool = false
 var final_anomaly_started: bool = false
+
+# 未上场的 317 号门先停在房间外，避免被玩家的 InteractionArea 提前检测到
+const OFF_SCREEN := Vector2(-3000, -3000)
+var door_317_home: Vector2 = Vector2(640, 570)
 
 
 func _ready() -> void:
@@ -42,6 +50,18 @@ func _ready() -> void:
 	event_label.hide()
 	wall_message.hide()
 
+	scratched_number.hide()
+	door_317.hide()
+	door_317_label.hide()
+
+	door_317.monitoring = false
+	door_317.monitorable = false
+
+	# 只靠隐藏 + 关掉 monitoring 并不够：玩家的 InteractionArea 会把旧的重叠缓存下来，
+	# 于是"还没出现的门"照样能被检测到。把未上场的门挪出房间才是可靠的。
+	door_317_home = door_317.global_position
+	door_317.global_position = OFF_SCREEN
+
 	anomaly_controller.event_finished.connect(
 		_on_final_anomaly_finished
 	)
@@ -60,6 +80,10 @@ func _on_player_interactable_used(area: Area2D) -> void:
 
 	if area.is_in_group("basement_exit"):
 		investigate_exit()
+		return
+
+	if area.is_in_group("door_317"):
+		enter_door_317()
 		return
 
 
@@ -184,6 +208,74 @@ func _on_final_anomaly_finished() -> void:
 	player.can_move = true
 	location_label.text = "B-01  /  NO EXIT"
 	print("第六阶段异常事件结束。")
+
+	# 玩家恢复控制后，开始出现新的异常
+	show_317_door_sequence()
+
+
+func show_317_door_sequence() -> void:
+	# 显示被划掉的 0317
+	scratched_number.text = "0 3 1 7"
+	scratched_number.show()
+
+	var number_tween = create_tween()
+	number_tween.tween_property(
+		scratched_number,
+		"modulate:a",
+		1.0,
+		1.5
+	)
+
+	# 等待一会儿，让玩家先看到墙上的数字
+	await get_tree().create_timer(2.0).timeout
+
+	# 原来的出口消失（317 号门会出现在同一个位置，必须让玩家彻底忘掉旧出口）
+	basement_exit.hide()
+	basement_exit.monitoring = false
+	basement_exit.monitorable = false
+	# 同上：仅关 monitoring 会有残留重叠，直接挪出房间才能真正从检测列表里消失
+	basement_exit.global_position = OFF_SCREEN
+	player.forget_interactable(basement_exit)
+
+	# 出现 317 号门：先把开关打开，再把门挪到位，
+	# 这样位置变化会带着已启用的检测重新计算重叠（顺序反了不会触发 area_entered）
+	door_317.monitoring = true
+	door_317.monitorable = true
+	door_317.show()
+	door_317.global_position = door_317_home
+
+	door_317_label.show()
+	door_317_label.modulate.a = 0.0
+
+	var door_tween = create_tween()
+	door_tween.tween_property(
+		door_317_label,
+		"modulate:a",
+		1.0,
+		1.5
+	)
+
+
+func enter_door_317() -> void:
+	if not door_317.visible:
+		return
+
+	# 防止重复触发
+	door_317.set_deferred("monitoring", false)
+	door_317.set_deferred("monitorable", false)
+
+	# 暂时锁住玩家
+	player.can_move = false
+
+	# 记录玩家刚刚通过了 317 号门
+	GameState.returning_from_door_317 = true
+
+	# 稍作停顿，再切换回值班室
+	await get_tree().create_timer(1.0).timeout
+
+	get_tree().change_scene_to_file(
+		"res://scenes/office.tscn"
+	)
 
 
 func investigate_exit() -> void:
