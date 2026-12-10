@@ -130,6 +130,17 @@ object_description = "这是一本已经泛黄的值班记录。\n最后一页�
 [node name="PhoneEvent" type="Node" parent="."]
 script = ExtResource("7_phone_event")
 
+[node name="PhoneHint" type="Label" parent="."]
+visible = false
+offset_left = 340.0
+offset_top = 632.0
+offset_right = 940.0
+offset_bottom = 668.0
+theme_override_colors/font_color = Color(1, 0.427451, 0.427451, 1)
+theme_override_font_sizes/font_size = 22
+text = "电话正在响铃……靠近电话并按 E 接听"
+horizontal_alignment = 1
+
 [node name="GameClock" type="CanvasLayer" parent="."]
 process_mode = 3
 script = ExtResource("5_clock")

@@ -9,9 +9,13 @@ extends Node2D
 @onready var phone: Area2D = $Phone
 @onready var monitor: Area2D = $Monitor
 
+@onready var phone_hint: Label = $PhoneHint
+
 
 func _ready() -> void:
 	get_tree().paused = false
+
+	phone_hint.hide()
 
 	player.inspect_requested.connect(
 		_on_player_inspect_requested
@@ -56,10 +60,13 @@ func _on_time_reached_0317() -> void:
 	if is_instance_valid(phone):
 		phone.modulate = Color(1.0, 0.35, 0.35)
 
+	phone_hint.show()
+
 	print("03:17 AM —— 电话响起。")
 
 
 func _on_phone_started() -> void:
+	phone_hint.hide()
 	player.can_move = false
 	dialogue_ui.start_dialogue()
 
