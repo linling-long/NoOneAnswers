@@ -12,6 +12,10 @@ var can_move: bool = true
 var nearby_interactables: Array[Area2D] = []
 var current_interactable: Area2D = null
 
+# 上一步是否处于"被锁住"状态（暂停、对话或剧情动画中）。
+# 用来吞掉解锁那一帧残留的 E，避免刚关掉对话就立刻重新触发交互。
+var _was_locked_last_frame: bool = false
+
 
 func _ready() -> void:
 	# 配置玩家交互检测区域
@@ -43,6 +47,11 @@ func _physics_process(_delta: float) -> void:
 
 func _process(_delta: float) -> void:
 	if get_tree().paused or not can_move:
+		_was_locked_last_frame = true
+		return
+
+	if _was_locked_last_frame:
+		_was_locked_last_frame = false
 		return
 
 	if Input.is_action_just_pressed("interact"):
@@ -95,6 +104,8 @@ func interact_with_object() -> void:
 		or current_interactable.is_in_group("story_404")
 		or current_interactable.is_in_group("story_key")
 		or current_interactable.is_in_group("basement_door")
+		or current_interactable.is_in_group("story_monitor")
+		or current_interactable.is_in_group("basement_phone")
 	):
 		interactable_used.emit(current_interactable)
 		return

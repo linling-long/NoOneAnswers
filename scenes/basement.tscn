@@ -1,7 +1,10 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/basement.gd" id="1_basement"]
 [ext_resource type="PackedScene" path="res://scenes/components/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/components/monitor_terminal.tscn" id="3_terminal"]
+[ext_resource type="PackedScene" path="res://scenes/components/interactable.tscn" id="4_interactable"]
+[ext_resource type="Script" path="res://scripts/basement_dialogue.gd" id="5_dialogue"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
 size = Vector2(1080, 30)
@@ -14,6 +17,22 @@ size = Vector2(30, 550)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_right"]
 size = Vector2(30, 550)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_basement_dialogue"]
+content_margin_left = 26.0
+content_margin_top = 18.0
+content_margin_right = 26.0
+content_margin_bottom = 22.0
+bg_color = Color(0.0313726, 0.0431373, 0.054902, 0.960784)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.4, 0.6, 0.45, 0.301961)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [node name="Basement" type="Node2D"]
 script = ExtResource("1_basement")
@@ -59,6 +78,40 @@ shape = SubResource("RectangleShape2D_wall_right")
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector2(640, 500)
 
+[node name="MonitorWall" type="Node2D" parent="."]
+
+[node name="Camera01" parent="MonitorWall" instance=ExtResource("3_terminal") groups=["story_monitor"]]
+position = Vector2(360, 250)
+camera_id = 1
+camera_name = "SECURITY OFFICE"
+camera_description = "监控画面显示着你刚才工作的值班室。\n桌面上的电话、日志和监控屏幕都在原来的位置。\n一切看起来正常。"
+
+[node name="Camera02" parent="MonitorWall" instance=ExtResource("3_terminal") groups=["story_monitor"]]
+position = Vector2(520, 250)
+camera_id = 2
+camera_name = "STAIRCASE"
+camera_description = "这是公寓楼的楼梯间。\n没有人。\n只有一盏灯在不停闪烁。"
+
+[node name="Camera03" parent="MonitorWall" instance=ExtResource("3_terminal") groups=["story_monitor"]]
+position = Vector2(680, 250)
+camera_id = 3
+camera_name = "APARTMENT HALL"
+camera_description = "这是四楼的公寓走廊。\n404 房间的门紧闭着。\n门缝下面似乎透出一点光。"
+
+[node name="Camera04" parent="MonitorWall" instance=ExtResource("3_terminal") groups=["story_monitor"]]
+position = Vector2(840, 250)
+camera_id = 4
+camera_name = "UNKNOWN ROOM"
+camera_description = "画面显示着值班室。\n你看见了自己。\n你坐在桌前，一动不动。\n但你明明已经离开了那里。\n监控画面中的你，慢慢抬起了头。"
+
+[node name="BasementPhone" parent="." instance=ExtResource("4_interactable") groups=["basement_phone"]]
+visible = false
+monitoring = false
+monitorable = false
+position = Vector2(1020, 470)
+object_title = "地下室电话"
+object_description = "一部老式电话。\n电话线从桌子下面延伸出去，\n一直消失在墙壁的裂缝里。\n它似乎已经很久没有使用过了。"
+
 [node name="BasementUI" type="CanvasLayer" parent="."]
 
 [node name="LocationLabel" type="Label" parent="BasementUI"]
@@ -69,3 +122,50 @@ offset_bottom = 52.0
 theme_override_colors/font_color = Color(0.721569, 0.756863, 0.8, 1)
 theme_override_font_sizes/font_size = 20
 text = "B-01  /  BASEMENT"
+
+[node name="BasementDialogue" type="CanvasLayer" parent="."]
+process_mode = 3
+script = ExtResource("5_dialogue")
+
+[node name="DialoguePanel" type="PanelContainer" parent="BasementDialogue"]
+visible = false
+custom_minimum_size = Vector2(850, 190)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -425.0
+offset_top = -240.0
+offset_right = 425.0
+offset_bottom = -50.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_basement_dialogue")
+
+[node name="Content" type="VBoxContainer" parent="BasementDialogue/DialoguePanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SpeakerLabel" type="Label" parent="BasementDialogue/DialoguePanel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.560784, 0.898039, 0.6, 1)
+theme_override_font_sizes/font_size = 24
+text = "说话人"
+
+[node name="DialogueLabel" type="Label" parent="BasementDialogue/DialoguePanel/Content"]
+custom_minimum_size = Vector2(780, 58)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.85098, 0.870588, 0.909804, 1)
+theme_override_font_sizes/font_size = 20
+text = "对话内容"
+autowrap_mode = 2
+
+[node name="ContinueButton" type="Button" parent="BasementDialogue/DialoguePanel/Content"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 8
+text = "继续 [E]"

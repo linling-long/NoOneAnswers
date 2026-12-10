@@ -1,0 +1,43 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/monitor_terminal.gd" id="1_terminal"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_terminal"]
+size = Vector2(110, 90)
+
+[node name="MonitorTerminal" type="Area2D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_terminal")
+
+[node name="ScreenFrame" type="Polygon2D" parent="."]
+color = Color(0.164706, 0.180392, 0.203922, 1)
+polygon = PackedVector2Array(-55, -45, 55, -45, 55, 45, -55, 45)
+
+[node name="Screen" type="Polygon2D" parent="."]
+color = Color(0.08, 0.16, 0.13, 1)
+polygon = PackedVector2Array(-45, -35, 45, -35, 45, 35, -45, 35)
+
+[node name="ScreenLabel" type="Label" parent="."]
+offset_left = -44.0
+offset_top = -9.0
+offset_right = 44.0
+offset_bottom = 29.0
+theme_override_colors/font_color = Color(0.560784, 0.898039, 0.6, 1)
+theme_override_font_sizes/font_size = 12
+text = "CAM 01\nONLINE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="StatusLight" type="Polygon2D" parent="."]
+position = Vector2(46, -38)
+color = Color(0.305882, 0.101961, 0.101961, 1)
+polygon = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)
+
+[node name="AnomalySilhouette" type="Polygon2D" parent="."]
+visible = false
+color = Color(0.0196078, 0.0196078, 0.0196078, 1)
+polygon = PackedVector2Array(-5, -18, 5, -18, 9, 15, -9, 15)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_terminal")
