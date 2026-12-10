@@ -1,17 +1,38 @@
 extends CanvasLayer
-## 游戏内时钟：只负责显示值班时间，具体时间推进由后续逻辑驱动。
+
+signal time_reached_0317
+
+@export_range(1.0, 600.0, 1.0) var seconds_until_0317: float = 45.0
 
 @onready var time_label: Label = $TimeLabel
+
+var elapsed_time: float = 0.0
+var event_triggered: bool = false
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	update_clock()
 
 
-## 外部设置显示时间，例如 set_time("03:16 AM")
-func set_time(text: String) -> void:
-	time_label.text = text
+func _process(delta: float) -> void:
+	if event_triggered:
+		return
+
+	if get_tree().paused:
+		return
+
+	elapsed_time += delta
+	update_clock()
+
+	if elapsed_time >= seconds_until_0317:
+		event_triggered = true
+		time_label.text = "03:17 AM"
+		time_reached_0317.emit()
 
 
-func get_time() -> String:
-	return time_label.text
+func update_clock() -> void:
+	if elapsed_time >= seconds_until_0317:
+		time_label.text = "03:17 AM"
+	else:
+		time_label.text = "03:16 AM"

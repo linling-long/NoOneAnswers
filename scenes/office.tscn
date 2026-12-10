@@ -129,6 +129,7 @@ object_description = "这是一本已经泛黄的值班记录。\n最后一页�
 [node name="GameClock" type="CanvasLayer" parent="."]
 process_mode = 3
 script = ExtResource("5_clock")
+seconds_until_0317 = 45.0
 
 [node name="TimeLabel" type="Label" parent="GameClock"]
 offset_left = 24.0
