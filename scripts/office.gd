@@ -54,6 +54,14 @@ extends Node2D
 @onready var cabinet_door = $ArchiveCabinet/CabinetDoor
 @onready var archive_label = $ArchiveCabinet/ArchiveLabel
 
+@onready var archive_file_02 = $ArchiveCabinet/ArchiveFile02
+@onready var archive_photo = (
+	$ArchiveCabinet/ArchiveFile02/ArchivePhoto
+)
+@onready var file_02_label = (
+	$ArchiveCabinet/ArchiveFile02/FileLabel
+)
+
 var has_basement_key: bool = false
 var has_found_404_clue: bool = false
 var basement_unlocked: bool = false
@@ -87,6 +95,11 @@ var archive_investigated: bool = false
 
 var id_date_dialogue_pending: bool = false
 var archive_dialogue_pending: bool = false
+
+var second_archive_unlocked: bool = false
+var second_archive_investigated: bool = false
+var second_archive_dialogue_pending: bool = false
+var second_archive_photo_revealed: bool = false
 
 # 区分不同剧情对白结束后的动作
 var stage9_dialogue_pending: bool = false
@@ -180,6 +193,12 @@ func _ready() -> void:
 	archive_cabinet.set_deferred("monitoring", false)
 	archive_cabinet.set_deferred("monitorable", false)
 
+	archive_file_02.hide()
+	archive_photo.hide()
+
+	archive_file_02.set_deferred("monitoring", false)
+	archive_file_02.set_deferred("monitorable", false)
+
 	id_label.text = (
 		"EMPLOYEE ID"
 		+ "\n\nNAME: " + StoryConfig.employee_name
@@ -269,6 +288,10 @@ func _on_player_interactable_used(area: Area2D) -> void:
 
 	if area.is_in_group("archive_cabinet"):
 		investigate_archive()
+		return
+
+	if area.is_in_group("archive_file_02"):
+		investigate_second_archive()
 		return
 
 	if area.is_in_group("story_phone"):
@@ -553,8 +576,31 @@ func _on_loop_dialogue_finished() -> void:
 	# 第十一阶段：旧员工档案对白结束
 	elif archive_dialogue_pending:
 		archive_dialogue_pending = false
+		archive_investigated = true
 
-		print("第十一阶段：旧员工档案已调查。")
+		# 第一份档案下面还压着第二份
+		second_archive_unlocked = true
+
+		archive_file_02.show()
+		archive_file_02.set_deferred("monitoring", true)
+		archive_file_02.set_deferred("monitorable", true)
+
+		print("第二份员工档案已经出现。")
+
+	# 第十二阶段：第二份档案首次对白结束
+	elif second_archive_dialogue_pending:
+		second_archive_dialogue_pending = false
+
+		file_02_label.text = (
+			"EMPLOYEE FILE #002"
+			+ "\nEMPLOYEE RECORD / CLASSIFIED"
+			+ "\nRECORD STATUS: ACTIVE"
+			+ "\nLOCATION: SECURITY OFFICE"
+			+ "\nEMPLOYEE #002"
+			+ "\nCURRENTLY INSIDE."
+		)
+
+		print("第二份档案的登记信息已经显示。")
 
 
 func investigate_loop_record() -> void:
@@ -1012,3 +1058,44 @@ func investigate_archive() -> void:
 	]
 
 	loop_dialogue.play_dialogue(archive_lines)
+
+func investigate_second_archive() -> void:
+	if not second_archive_unlocked:
+		return
+
+	if second_archive_investigated:
+		play_second_archive_repeat_dialogue()
+		return
+
+	second_archive_investigated = true
+	second_archive_photo_revealed = true
+
+	archive_photo.show()
+
+	play_second_archive_dialogue()
+
+
+func play_second_archive_dialogue() -> void:
+	second_archive_dialogue_pending = true
+
+	var lines: Array[String] = [
+		"这份档案没有被登记在目录里。",
+		"姓名……",
+		"和我的一样。",
+		"照片上的日期是今天？",
+		"不。",
+		"这张照片里的人……",
+		"为什么站在值班室外面？"
+	]
+
+	loop_dialogue.play_dialogue(lines)
+
+
+func play_second_archive_repeat_dialogue() -> void:
+	var lines: Array[String] = [
+		"照片没有变化。",
+		"但门外的那个人……",
+		"好像离玻璃更近了。"
+	]
+
+	loop_dialogue.play_dialogue(lines)

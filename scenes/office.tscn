@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://scripts/office.gd" id="1_office"]
 [ext_resource type="PackedScene" path="res://scenes/components/player.tscn" id="2_player"]
@@ -44,6 +44,9 @@ size = Vector2(40, 48)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_cabinet"]
 size = Vector2(70, 90)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_file02"]
+size = Vector2(40, 50)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_clue"]
 size = Vector2(48, 48)
@@ -690,14 +693,74 @@ polygon = PackedVector2Array(0, -43, 36, -43, 36, 43, 0, 43)
 
 [node name="ArchiveLabel" type="Label" parent="ArchiveCabinet"]
 visible = false
-offset_left = -90.0
-offset_top = 50.0
-offset_right = 90.0
-offset_bottom = 70.0
+offset_left = 42.0
+offset_top = -34.0
+offset_right = 168.0
+offset_bottom = -14.0
 theme_override_colors/font_color = Color(0.670588, 0.647059, 0.556863, 1)
 theme_override_font_sizes/font_size = 8
 text = "PERSONNEL ARCHIVE"
-horizontal_alignment = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ArchiveCabinet"]
 shape = SubResource("RectangleShape2D_cabinet")
+[node name="ArchiveFile02" type="Area2D" parent="ArchiveCabinet" groups=["interactable", "archive_file_02"]]
+visible = false
+monitoring = false
+monitorable = false
+position = Vector2(-90, 30)
+collision_layer = 2
+collision_mask = 0
+
+[node name="FileCover" type="Polygon2D" parent="ArchiveCabinet/ArchiveFile02"]
+color = Color(0.741176, 0.709804, 0.619608, 1)
+polygon = PackedVector2Array(-17, -22, 17, -22, 17, 22, -17, 22)
+
+[node name="FileLabel" type="Label" parent="ArchiveCabinet/ArchiveFile02"]
+offset_left = -16.0
+offset_top = 26.0
+offset_right = 150.0
+offset_bottom = 120.0
+theme_override_colors/font_color = Color(0.85098, 0.827451, 0.729412, 1)
+theme_override_font_sizes/font_size = 7
+text = "EMPLOYEE FILE #002"
+
+[node name="ArchivePhoto" type="ColorRect" parent="ArchiveCabinet/ArchiveFile02"]
+visible = false
+offset_left = -160.0
+offset_top = -80.0
+offset_right = -20.0
+offset_bottom = 20.0
+color = Color(0.0941176, 0.0941176, 0.101961, 1)
+
+[node name="PhotoBackground" type="ColorRect" parent="ArchiveCabinet/ArchiveFile02/ArchivePhoto"]
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 136.0
+offset_bottom = 96.0
+color = Color(0.129412, 0.129412, 0.141176, 1)
+
+[node name="DoorFrame" type="Polygon2D" parent="ArchiveCabinet/ArchiveFile02/ArchivePhoto"]
+color = Color(0.301961, 0.313726, 0.337255, 1)
+polygon = PackedVector2Array(16, 12, 62, 12, 62, 88, 16, 88)
+
+[node name="OutsideFigure" type="Polygon2D" parent="ArchiveCabinet/ArchiveFile02/ArchivePhoto"]
+position = Vector2(39, 54)
+color = Color(0.0431373, 0.0431373, 0.0509804, 1)
+polygon = PackedVector2Array(-6, -18, 6, -18, 8, -10, 6, 6, 10, 18, -10, 18, -6, 6, -8, -10)
+
+[node name="GlassReflection" type="Polygon2D" parent="ArchiveCabinet/ArchiveFile02/ArchivePhoto"]
+color = Color(0.75, 0.8, 0.85, 0.16)
+polygon = PackedVector2Array(18, 80, 30, 80, 60, 20, 48, 20)
+
+[node name="PhotoDate" type="Label" parent="ArchiveCabinet/ArchiveFile02/ArchivePhoto"]
+offset_left = 62.0
+offset_top = 78.0
+offset_right = 134.0
+offset_bottom = 94.0
+theme_override_colors/font_color = Color(0.639216, 0.858824, 0.65098, 1)
+theme_override_font_sizes/font_size = 7
+text = "CAM 01   03:17 AM"
+horizontal_alignment = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ArchiveCabinet/ArchiveFile02"]
+shape = SubResource("RectangleShape2D_file02")
