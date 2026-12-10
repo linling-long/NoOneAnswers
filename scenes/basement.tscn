@@ -1,10 +1,11 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/basement.gd" id="1_basement"]
 [ext_resource type="PackedScene" path="res://scenes/components/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/components/monitor_terminal.tscn" id="3_terminal"]
 [ext_resource type="PackedScene" path="res://scenes/components/interactable.tscn" id="4_interactable"]
 [ext_resource type="Script" path="res://scripts/basement_dialogue.gd" id="5_dialogue"]
+[ext_resource type="Script" path="res://scripts/basement_anomaly.gd" id="6_anomaly"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
 size = Vector2(1080, 30)
@@ -17,6 +18,9 @@ size = Vector2(30, 550)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_right"]
 size = Vector2(30, 550)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_exit"]
+size = Vector2(90, 100)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_basement_dialogue"]
 content_margin_left = 26.0
@@ -112,6 +116,18 @@ position = Vector2(1020, 470)
 object_title = "地下室电话"
 object_description = "一部老式电话。\n电话线从桌子下面延伸出去，\n一直消失在墙壁的裂缝里。\n它似乎已经很久没有使用过了。"
 
+[node name="BasementExit" type="Area2D" parent="." groups=["interactable", "basement_exit"]]
+position = Vector2(640, 570)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Visual" type="Polygon2D" parent="BasementExit"]
+color = Color(0.152941, 0.164706, 0.184314, 1)
+polygon = PackedVector2Array(-45, -50, 45, -50, 45, 50, -45, 50)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BasementExit"]
+shape = SubResource("RectangleShape2D_exit")
+
 [node name="BasementUI" type="CanvasLayer" parent="."]
 
 [node name="LocationLabel" type="Label" parent="BasementUI"]
@@ -122,6 +138,44 @@ offset_bottom = 52.0
 theme_override_colors/font_color = Color(0.721569, 0.756863, 0.8, 1)
 theme_override_font_sizes/font_size = 20
 text = "B-01  /  BASEMENT"
+
+[node name="EventLabel" type="Label" parent="BasementUI"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -400.0
+offset_top = -305.0
+offset_right = 400.0
+offset_bottom = -260.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.752941, 0.768627, 0.8, 1)
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="WallMessage" type="Label" parent="BasementUI"]
+visible = false
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -60.0
+offset_right = 400.0
+offset_bottom = 60.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.552941, 0.117647, 0.117647, 1)
+theme_override_font_sizes/font_size = 30
+text = "YOU NEVER LEFT THE ROOM."
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="BasementDialogue" type="CanvasLayer" parent="."]
 process_mode = 3
@@ -169,3 +223,6 @@ custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
 size_flags_horizontal = 8
 text = "继续 [E]"
+
+[node name="BasementAnomaly" type="Node" parent="."]
+script = ExtResource("6_anomaly")

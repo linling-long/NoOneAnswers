@@ -59,3 +59,16 @@ func activate_anomaly() -> void:
 
 func set_screen_text(value: String) -> void:
 	screen_label.text = value
+
+
+func make_subject_disappear() -> void:
+	is_anomalous = true
+
+	screen.color = Color(0.02, 0.02, 0.025)
+	status_light.color = Color(1.0, 0.05, 0.05)
+
+	anomaly_silhouette.hide()
+
+	screen_label.text = "CAM 04\nSUBJECT MISSING"
+
+	print("CAM 04：监控对象消失。")

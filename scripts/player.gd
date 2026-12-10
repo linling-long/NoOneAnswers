@@ -106,6 +106,7 @@ func interact_with_object() -> void:
 		or current_interactable.is_in_group("basement_door")
 		or current_interactable.is_in_group("story_monitor")
 		or current_interactable.is_in_group("basement_phone")
+		or current_interactable.is_in_group("basement_exit")
 	):
 		interactable_used.emit(current_interactable)
 		return

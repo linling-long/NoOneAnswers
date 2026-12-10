@@ -11,9 +11,15 @@ extends Node2D
 @onready var basement_phone: Area2D = $BasementPhone
 @onready var dialogue_ui = $BasementDialogue
 
+@onready var event_label: Label = $BasementUI/EventLabel
+@onready var wall_message: Label = $BasementUI/WallMessage
+@onready var basement_exit: Area2D = $BasementExit
+@onready var anomaly_controller = $BasementAnomaly
+
 var inspected_cameras: Array[int] = []
 var anomaly_started: bool = false
 var phone_answered: bool = false
+var final_anomaly_started: bool = false
 
 
 func _ready() -> void:
@@ -33,6 +39,13 @@ func _ready() -> void:
 		_on_dialogue_finished
 	)
 
+	event_label.hide()
+	wall_message.hide()
+
+	anomaly_controller.event_finished.connect(
+		_on_final_anomaly_finished
+	)
+
 	print("玩家进入地下室 B-01。")
 
 
@@ -43,6 +56,11 @@ func _on_player_interactable_used(area: Area2D) -> void:
 
 	if area.is_in_group("basement_phone"):
 		answer_basement_phone()
+		return
+
+	if area.is_in_group("basement_exit"):
+		investigate_exit()
+		return
 
 
 func inspect_camera(area: Area2D) -> void:
@@ -146,7 +164,43 @@ func answer_basement_phone() -> void:
 
 
 func _on_dialogue_finished() -> void:
-	if phone_answered:
-		player.can_move = true
+	if phone_answered and not final_anomaly_started:
+		final_anomaly_started = true
+
+		player.can_move = false
 		location_label.text = "B-01  /  CONNECTION LOST"
-		print("地下室电话剧情结束。")
+
+		print("地下室电话结束，异常事件开始。")
+
+		anomaly_controller.start_event(
+			camera_04,
+			event_label,
+			wall_message,
+			basement_exit
+		)
+
+
+func _on_final_anomaly_finished() -> void:
+	player.can_move = true
+	location_label.text = "B-01  /  NO EXIT"
+	print("第六阶段异常事件结束。")
+
+
+func investigate_exit() -> void:
+	if not final_anomaly_started:
+		show_simple_message(
+			"地下室入口",
+			"你可以从这里返回值班室。"
+		)
+		return
+
+	show_simple_message(
+		"地下室入口",
+		"你转动门把手。\n\n"
+		+ "门纹丝不动。\n\n"
+		+ "你又试了一次。\n"
+		+ "门后传来三声轻轻的敲击。\n\n"
+		+ "咚。\n"
+		+ "咚。\n"
+		+ "咚。"
+	)
