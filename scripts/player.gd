@@ -121,6 +121,7 @@ func interact_with_object() -> void:
 		or current_interactable.is_in_group("phone_note")
 		or current_interactable.is_in_group("office_door")
 		or current_interactable.is_in_group("outside_id")
+		or current_interactable.is_in_group("archive_cabinet")
 	):
 		interactable_used.emit(current_interactable)
 		return

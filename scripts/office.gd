@@ -47,6 +47,13 @@ extends Node2D
 @onready var outside_id = $OutsideID
 @onready var id_label = $OutsideID/IDLabel
 
+@onready var id_back_label = $OutsideID/BackSideLabel
+@onready var id_stain = $OutsideID/Stain
+
+@onready var archive_cabinet = $ArchiveCabinet
+@onready var cabinet_door = $ArchiveCabinet/CabinetDoor
+@onready var archive_label = $ArchiveCabinet/ArchiveLabel
+
 var has_basement_key: bool = false
 var has_found_404_clue: bool = false
 var basement_unlocked: bool = false
@@ -67,7 +74,19 @@ var monitor_anomaly_finished: bool = false
 var door_event_unlocked: bool = false
 var door_opened: bool = false
 var door_figure_dialogue_pending: bool = false
+
+# 第十阶段：证件正面是否已经被查看过
 var outside_id_investigated: bool = false
+
+var id_date_stage: int = 0
+var stain_clean_count: int = 0
+
+var archive_unlocked: bool = false
+var archive_door_opened: bool = false
+var archive_investigated: bool = false
+
+var id_date_dialogue_pending: bool = false
+var archive_dialogue_pending: bool = false
 
 # 区分不同剧情对白结束后的动作
 var stage9_dialogue_pending: bool = false
@@ -150,6 +169,16 @@ func _ready() -> void:
 
 	outside_id.set_deferred("monitoring", false)
 	outside_id.set_deferred("monitorable", false)
+
+	# 证件背面（污渍与日期）在第一次翻面前不可见
+	id_back_label.hide()
+	id_stain.hide()
+
+	archive_cabinet.hide()
+	archive_label.hide()
+
+	archive_cabinet.set_deferred("monitoring", false)
+	archive_cabinet.set_deferred("monitorable", false)
 
 	id_label.text = (
 		"EMPLOYEE ID"
@@ -236,6 +265,10 @@ func _on_player_interactable_used(area: Area2D) -> void:
 
 	if area.is_in_group("outside_id"):
 		investigate_outside_id()
+		return
+
+	if area.is_in_group("archive_cabinet"):
+		investigate_archive()
 		return
 
 	if area.is_in_group("story_phone"):
@@ -509,6 +542,19 @@ func _on_loop_dialogue_finished() -> void:
 		door_figure_dialogue_pending = false
 
 		await finish_door_figure_event()
+
+	# 第十一阶段：证件日期对白结束
+	elif id_date_dialogue_pending:
+		id_date_dialogue_pending = false
+
+		if id_date_stage == 2:
+			await unlock_archive_cabinet()
+
+	# 第十一阶段：旧员工档案对白结束
+	elif archive_dialogue_pending:
+		archive_dialogue_pending = false
+
+		print("第十一阶段：旧员工档案已调查。")
 
 
 func investigate_loop_record() -> void:
@@ -802,27 +848,167 @@ func investigate_outside_id() -> void:
 	if not outside_id.visible:
 		return
 
-	if outside_id_investigated:
+	# 第十阶段：第一次查看证件正面
+	if not outside_id_investigated:
+		outside_id_investigated = true
+
+		var first_lines: Array[String] = [
+			"你捡起了地上的员工证件。",
+			"姓名：" + StoryConfig.employee_name,
+			"部门：夜班值守。",
+			"入职时间：未知。",
+			"状态：DUPLICATE。",
+			"照片上的人，和你一模一样。",
+			"但照片背面写着一行字：",
+			"DO NOT OPEN THE DOOR AGAIN."
+		]
+
+		loop_dialogue.play_dialogue(first_lines)
+		return
+
+	# 第十一阶段：第一次翻到背面，发现污渍
+	if id_date_stage == 0:
+		id_date_stage = 1
+
+		# 翻面：正面文字收起，背面文字与污渍出现
+		id_label.hide()
+
+		id_back_label.text = (
+			"RECORD DATE: [UNKNOWN]\n\n"
+			+ "EMPLOYMENT START:\n[REDACTED]"
+		)
+		id_back_label.show()
+
+		id_stain.modulate.a = 1.0
+		id_stain.show()
+
+		id_date_dialogue_pending = true
+
+		var back_lines: Array[String] = [
+			"你再次拿起了员工证件。",
+			"证件背面还有一些内容。",
+			"一块黑色污渍遮住了日期。",
+			"你试着用手擦掉上面的污渍。"
+		]
+
+		loop_dialogue.play_dialogue(back_lines)
+		return
+
+	# 第二阶段：每次交互清除一部分污渍
+	if id_date_stage == 1:
+		stain_clean_count += 1
+
+		var remaining_alpha: float = maxf(
+			0.0,
+			1.0 - float(stain_clean_count) / 3.0
+		)
+
+		var stain_tween := create_tween()
+
+		# 擦除动画要在对白暂停期间继续播放
+		stain_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+
+		stain_tween.tween_property(
+			id_stain,
+			"modulate:a",
+			remaining_alpha,
+			0.35
+		)
+
+		print("证件污渍清理进度：", stain_clean_count, "/3")
+
+		if stain_clean_count >= 3:
+			id_date_stage = 2
+
+			id_back_label.text = (
+				"RECORD DATE: 1998 / 03 / 17\n\n"
+				+ "EMPLOYMENT START:\n03:17 AM"
+			)
+
+			id_date_dialogue_pending = true
+
+			var reveal_lines: Array[String] = [
+				"污渍终于被擦干净了。",
+				"你看清了证件上的日期。",
+				"1998 年 3 月 17 日。",
+				"入职时间：凌晨 03:17。",
+				"这张证件已经存在很多年了。",
+				"可是上面仍然是你的名字。"
+			]
+
+			loop_dialogue.play_dialogue(reveal_lines)
+
+		return
+
+	# 第三阶段：日期已经揭示
+	if id_date_stage >= 2:
 		var again_lines: Array[String] = [
-			"这张员工证件上写着你的名字。",
-			"照片也是你的。",
-			"但证件上的日期，似乎比现在早很多年。"
+			"1998 / 03 / 17。",
+			"03:17 AM。",
+			"你不记得自己曾经在这里工作过。"
+		]
+
+		loop_dialogue.play_dialogue(again_lines)
+
+
+func unlock_archive_cabinet() -> void:
+	if archive_unlocked:
+		return
+
+	archive_unlocked = true
+
+	archive_cabinet.show()
+	archive_label.show()
+
+	archive_cabinet.set_deferred("monitoring", true)
+	archive_cabinet.set_deferred("monitorable", true)
+
+	# 档案柜门自动打开
+	var tween := create_tween()
+
+	tween.tween_property(
+		cabinet_door,
+		"rotation_degrees",
+		-65.0,
+		1.2
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+	await tween.finished
+
+	archive_door_opened = true
+
+	print("档案柜已经打开。")
+
+
+func investigate_archive() -> void:
+	if not archive_unlocked:
+		return
+
+	if not archive_door_opened:
+		return
+
+	if archive_investigated:
+		var again_lines: Array[String] = [
+			"档案柜里只剩下那份旧档案。",
+			"档案上的姓名仍然是你的名字。",
+			"EMPLOYEE STATUS: NEVER LEFT."
 		]
 
 		loop_dialogue.play_dialogue(again_lines)
 		return
 
-	outside_id_investigated = true
+	archive_investigated = true
+	archive_dialogue_pending = true
 
-	var id_lines: Array[String] = [
-		"你捡起了地上的员工证件。",
-		"姓名：" + StoryConfig.employee_name,
-		"部门：夜班值守。",
-		"入职时间：未知。",
-		"状态：DUPLICATE。",
-		"照片上的人，和你一模一样。",
-		"但照片背面写着一行字：",
-		"DO NOT OPEN THE DOOR AGAIN."
+	var archive_lines: Array[String] = [
+		"你打开了档案柜。",
+		"里面只有一份员工档案。",
+		"档案上的姓名是：" + StoryConfig.employee_name,
+		"入职日期：1998 / 03 / 17。",
+		"档案照片中的人站在值班室中央。",
+		"照片里的值班室，和现在一模一样。",
+		"你翻到了档案的最后一页。",
+		"EMPLOYEE STATUS: NEVER LEFT."
 	]
 
-	loop_dialogue.play_dialogue(id_lines)
+	loop_dialogue.play_dialogue(archive_lines)
