@@ -40,6 +40,13 @@ extends Node2D
 @onready var monitor_static = $MonitorAnomaly/MonitorStatic
 @onready var anomaly_controller = $MonitorAnomaly/AnomalyController
 
+@onready var office_door = $OfficeDoor
+@onready var door_visual = $OfficeDoor/DoorVisual
+@onready var door_hint = $DoorHint
+@onready var outside_figure = $OutsideFigure
+@onready var outside_id = $OutsideID
+@onready var id_label = $OutsideID/IDLabel
+
 var has_basement_key: bool = false
 var has_found_404_clue: bool = false
 var basement_unlocked: bool = false
@@ -56,7 +63,14 @@ var active_clue_id: String = ""
 
 var monitor_anomaly_started: bool = false
 var monitor_anomaly_finished: bool = false
-var monitor_dialogue_done: bool = false
+
+var door_event_unlocked: bool = false
+var door_opened: bool = false
+var door_figure_dialogue_pending: bool = false
+var outside_id_investigated: bool = false
+
+# 区分不同剧情对白结束后的动作
+var stage9_dialogue_pending: bool = false
 
 # 线索节点的原始位置，出现时需要回到这里
 var _clue_home: Dictionary = {}
@@ -125,6 +139,24 @@ func _ready() -> void:
 
 	anomaly_controller.anomaly_finished.connect(
 		_on_monitor_anomaly_finished
+	)
+
+	door_hint.hide()
+	outside_figure.hide()
+	outside_id.hide()
+
+	office_door.set_deferred("monitoring", false)
+	office_door.set_deferred("monitorable", false)
+
+	outside_id.set_deferred("monitoring", false)
+	outside_id.set_deferred("monitorable", false)
+
+	id_label.text = (
+		"EMPLOYEE ID"
+		+ "\n\nNAME: " + StoryConfig.employee_name
+		+ "\nDEPARTMENT: NIGHT SHIFT"
+		+ "\nTIME: 03:17 AM"
+		+ "\n\nSTATUS: DUPLICATE"
 	)
 
 	record_back_label.hide()
@@ -196,6 +228,14 @@ func _on_player_interactable_used(area: Area2D) -> void:
 
 	if area.is_in_group("phone_note"):
 		investigate_name_clue("phone_note")
+		return
+
+	if area.is_in_group("office_door"):
+		open_office_door()
+		return
+
+	if area.is_in_group("outside_id"):
+		investigate_outside_id()
 		return
 
 	if area.is_in_group("story_phone"):
@@ -455,11 +495,20 @@ func _on_loop_dialogue_finished() -> void:
 
 		start_monitor_anomaly.call_deferred()
 
-	# 第九阶段：监控异常对白结束，恢复玩家控制
-	elif monitor_anomaly_finished and not monitor_dialogue_done:
-		monitor_dialogue_done = true
+	# 第九阶段：监控异常对白结束，恢复玩家控制并解锁值班室的门
+	elif stage9_dialogue_pending:
+		stage9_dialogue_pending = false
+
 		player.can_move = true
 		monitor_warning.hide()
+
+		unlock_office_door()
+
+	# 第十阶段：门外人影的对白结束
+	elif door_figure_dialogue_pending:
+		door_figure_dialogue_pending = false
+
+		await finish_door_figure_event()
 
 
 func investigate_loop_record() -> void:
@@ -645,4 +694,135 @@ func _on_monitor_anomaly_finished() -> void:
 		"I AM ALREADY THERE."
 	]
 
+	stage9_dialogue_pending = true
+
 	loop_dialogue.play_dialogue(knock_lines)
+
+func unlock_office_door() -> void:
+	if door_event_unlocked:
+		return
+
+	door_event_unlocked = true
+
+	office_door.set_deferred("monitoring", true)
+	office_door.set_deferred("monitorable", true)
+
+	door_hint.text = "THE DOOR IS UNLOCKED."
+	door_hint.show()
+
+	print("值班室的门已经解锁。")
+
+
+func open_office_door() -> void:
+	if not door_event_unlocked:
+		return
+
+	if door_opened:
+		return
+
+	door_opened = true
+	player.can_move = false
+
+	door_hint.hide()
+
+	# 防止玩家重复触发开门
+	office_door.set_deferred("monitoring", false)
+	office_door.set_deferred("monitorable", false)
+
+	# 门缓慢打开
+	var tween = create_tween()
+	tween.tween_property(
+		door_visual,
+		"rotation_degrees",
+		-75.0,
+		1.5
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+	await tween.finished
+
+	# 门外的人影逐渐出现
+	outside_figure.modulate.a = 0.0
+	outside_figure.show()
+
+	var figure_tween = create_tween()
+	figure_tween.tween_property(
+		outside_figure,
+		"modulate:a",
+		1.0,
+		2.0
+	)
+
+	await figure_tween.finished
+
+	await get_tree().create_timer(1.0).timeout
+
+	# 播放门外人物的对白
+	var door_lines: Array[String] = [
+		"门外站着一个人。",
+		"你看不清他的脸。",
+		"但他的身形、衣服和你完全一样。",
+		"他慢慢抬起头。",
+		"你终于看清了他的脸。",
+		"那是你自己。",
+		"YOU TOOK YOUR TIME.",
+		"他看着你，露出了一个微笑。"
+	]
+
+	door_figure_dialogue_pending = true
+
+	loop_dialogue.play_dialogue(door_lines)
+
+
+func finish_door_figure_event() -> void:
+	# 人影逐渐消失
+	var tween = create_tween()
+
+	tween.tween_property(
+		outside_figure,
+		"modulate:a",
+		0.0,
+		1.5
+	)
+
+	await tween.finished
+
+	outside_figure.hide()
+
+	# 原地留下员工证件
+	outside_id.show()
+	outside_id.set_deferred("monitoring", true)
+	outside_id.set_deferred("monitorable", true)
+
+	player.can_move = true
+
+	print("门外的人影消失了，留下了一张员工证件。")
+
+
+func investigate_outside_id() -> void:
+	if not outside_id.visible:
+		return
+
+	if outside_id_investigated:
+		var again_lines: Array[String] = [
+			"这张员工证件上写着你的名字。",
+			"照片也是你的。",
+			"但证件上的日期，似乎比现在早很多年。"
+		]
+
+		loop_dialogue.play_dialogue(again_lines)
+		return
+
+	outside_id_investigated = true
+
+	var id_lines: Array[String] = [
+		"你捡起了地上的员工证件。",
+		"姓名：" + StoryConfig.employee_name,
+		"部门：夜班值守。",
+		"入职时间：未知。",
+		"状态：DUPLICATE。",
+		"照片上的人，和你一模一样。",
+		"但照片背面写着一行字：",
+		"DO NOT OPEN THE DOOR AGAIN."
+	]
+
+	loop_dialogue.play_dialogue(id_lines)

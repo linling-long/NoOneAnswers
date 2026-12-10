@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://scripts/office.gd" id="1_office"]
 [ext_resource type="PackedScene" path="res://scenes/components/player.tscn" id="2_player"]
@@ -35,6 +35,12 @@ size = Vector2(90, 140)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_record"]
 size = Vector2(110, 90)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_office_door"]
+size = Vector2(80, 130)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_outside_id"]
+size = Vector2(40, 48)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_clue"]
 size = Vector2(48, 48)
@@ -576,3 +582,71 @@ color = Color(0, 0, 0, 1)
 
 [node name="AnomalyController" type="Node" parent="MonitorAnomaly"]
 script = ExtResource("11_monitor_anomaly")
+[node name="OfficeDoor" type="Area2D" parent="." groups=["interactable", "office_door"]]
+monitoring = false
+monitorable = false
+position = Vector2(150, 300)
+collision_layer = 2
+collision_mask = 0
+
+[node name="DoorVisual" type="Node2D" parent="OfficeDoor"]
+
+[node name="DoorPanel" type="Polygon2D" parent="OfficeDoor/DoorVisual"]
+color = Color(0.188235, 0.160784, 0.141176, 1)
+polygon = PackedVector2Array(0, -65, 64, -65, 64, 65, 0, 65)
+
+[node name="DoorHandle" type="Polygon2D" parent="OfficeDoor/DoorVisual"]
+color = Color(0.552941, 0.470588, 0.278431, 1)
+polygon = PackedVector2Array(46, -8, 58, -8, 58, 8, 46, 8)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="OfficeDoor"]
+position = Vector2(32, 0)
+shape = SubResource("RectangleShape2D_office_door")
+
+[node name="DoorHint" type="Label" parent="."]
+visible = false
+offset_left = 112.0
+offset_top = 378.0
+offset_right = 330.0
+offset_bottom = 400.0
+theme_override_colors/font_color = Color(0.870588, 0.780392, 0.333333, 1)
+theme_override_font_sizes/font_size = 9
+text = "THE DOOR IS UNLOCKED."
+
+[node name="OutsideFigure" type="Node2D" parent="."]
+visible = false
+position = Vector2(52, 300)
+
+[node name="FigureBody" type="Polygon2D" parent="OutsideFigure"]
+color = Color(0.015, 0.02, 0.025, 1)
+polygon = PackedVector2Array(-7, -22, 7, -22, 10, -12, 8, 8, 13, 24, -13, 24, -8, 8, -10, -12)
+
+[node name="FigureFace" type="Polygon2D" parent="OutsideFigure"]
+color = Color(0.121569, 0.129412, 0.141176, 1)
+polygon = PackedVector2Array(-6, -21, 6, -21, 5, -13, -5, -13)
+
+[node name="OutsideID" type="Area2D" parent="." groups=["interactable", "outside_id"]]
+visible = false
+monitoring = false
+monitorable = false
+position = Vector2(52, 300)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Card" type="Polygon2D" parent="OutsideID"]
+color = Color(0.827451, 0.803922, 0.694118, 1)
+polygon = PackedVector2Array(-13, -17, 13, -17, 13, 17, -13, 17)
+
+[node name="IDLabel" type="Label" parent="OutsideID"]
+offset_left = 18.0
+offset_top = -34.0
+offset_right = 152.0
+offset_bottom = 34.0
+theme_override_colors/font_color = Color(0.823529, 0.803922, 0.717647, 1)
+theme_override_font_sizes/font_size = 7
+text = "EMPLOYEE ID"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="OutsideID"]
+shape = SubResource("RectangleShape2D_outside_id")
+
+[node name="DoorEventController" type="Node" parent="."]
