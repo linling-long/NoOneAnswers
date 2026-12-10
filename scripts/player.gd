@@ -3,8 +3,11 @@ extends CharacterBody2D
 ## 玩家：WASD / 方向键八方向移动，E 键调查附近物品。
 
 signal inspect_requested(title: String, description: String)
+signal interactable_used(area: Area2D)
 
 @export var move_speed: float = 150.0
+
+var can_move: bool = true
 
 var nearby_interactables: Array[Area2D] = []
 var current_interactable: Area2D = null
@@ -23,7 +26,8 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if get_tree().paused:
+	if get_tree().paused or not can_move:
+		velocity = Vector2.ZERO
 		return
 
 	var input_direction := Input.get_vector(
@@ -38,7 +42,7 @@ func _physics_process(_delta: float) -> void:
 
 
 func _process(_delta: float) -> void:
-	if get_tree().paused:
+	if get_tree().paused or not can_move:
 		return
 
 	if Input.is_action_just_pressed("interact"):
@@ -83,6 +87,11 @@ func interact_with_object() -> void:
 	update_current_interactable()
 
 	if not is_instance_valid(current_interactable):
+		return
+
+	# 剧情电话交给 Office 中的电话事件系统处理。
+	if current_interactable.is_in_group("story_phone"):
+		interactable_used.emit(current_interactable)
 		return
 
 	if not current_interactable.has_method("get_inspection_data"):
