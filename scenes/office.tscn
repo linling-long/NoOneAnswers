@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scripts/office.gd" id="1_office"]
 [ext_resource type="PackedScene" path="res://scenes/components/player.tscn" id="2_player"]
@@ -33,6 +33,9 @@ size = Vector2(90, 140)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_record"]
 size = Vector2(110, 90)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_clue"]
+size = Vector2(48, 48)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_inspection"]
 content_margin_left = 28.0
@@ -388,6 +391,18 @@ theme_override_font_sizes/font_size = 9
 text = "SHIFT LOG\nDATE: UNKNOWN\nTIME: 03:17 AM\nEMPLOYEE: YOU\nSTATUS: STILL ON DUTY"
 horizontal_alignment = 1
 
+[node name="BackSideLabel" type="Label" parent="ReturnSequence/ReturnRecord"]
+visible = false
+offset_left = -52.0
+offset_top = -42.0
+offset_right = 52.0
+offset_bottom = 42.0
+theme_override_colors/font_color = Color(0.117647, 0.109804, 0.0980392, 1)
+theme_override_font_sizes/font_size = 8
+text = "NAME: [REDACTED]\n\nYOU WERE HERE BEFORE."
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ReturnSequence/ReturnRecord"]
 shape = SubResource("RectangleShape2D_record")
 
@@ -425,3 +440,57 @@ theme_override_font_sizes/font_size = 16
 text = "PRESS E TO CONTINUE"
 horizontal_alignment = 2
 vertical_alignment = 2
+
+[node name="EmployeeFile" type="Area2D" parent="." groups=["interactable", "employee_file"]]
+visible = false
+position = Vector2(700, 470)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Paper" type="Polygon2D" parent="EmployeeFile"]
+color = Color(0.839216, 0.827451, 0.784314, 1)
+polygon = PackedVector2Array(-24, -20, 24, -20, 24, 20, -24, 20)
+
+[node name="Tag" type="Label" parent="EmployeeFile"]
+offset_left = -22.0
+offset_top = -10.0
+offset_right = 22.0
+offset_bottom = 10.0
+theme_override_colors/font_color = Color(0.2, 0.19, 0.17, 1)
+theme_override_font_sizes/font_size = 8
+text = "FILE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EmployeeFile"]
+shape = SubResource("RectangleShape2D_clue")
+
+[node name="MonitorPhoto" type="Area2D" parent="." groups=["interactable", "monitor_photo"]]
+visible = false
+position = Vector2(890, 350)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Photo" type="Polygon2D" parent="MonitorPhoto"]
+color = Color(0.427451, 0.462745, 0.501961, 1)
+polygon = PackedVector2Array(-24, -18, 24, -18, 24, 18, -24, 18)
+
+[node name="Figure" type="Polygon2D" parent="MonitorPhoto"]
+color = Color(0.117647, 0.129412, 0.156863, 1)
+polygon = PackedVector2Array(-5, -12, 5, -12, 8, 12, -8, 12)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="MonitorPhoto"]
+shape = SubResource("RectangleShape2D_clue")
+
+[node name="PhoneNote" type="Area2D" parent="." groups=["interactable", "phone_note"]]
+visible = false
+position = Vector2(320, 350)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Note" type="Polygon2D" parent="PhoneNote"]
+color = Color(0.847059, 0.815686, 0.694118, 1)
+polygon = PackedVector2Array(-20, -16, 20, -16, 20, 16, -20, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PhoneNote"]
+shape = SubResource("RectangleShape2D_clue")

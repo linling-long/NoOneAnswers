@@ -24,6 +24,13 @@ extends Node2D
 @onready var return_record = $ReturnSequence/ReturnRecord
 @onready var loop_dialogue = $LoopDialogue
 
+@onready var record_label = $ReturnSequence/ReturnRecord/RecordLabel
+@onready var record_back_label = $ReturnSequence/ReturnRecord/BackSideLabel
+
+@onready var employee_file = $EmployeeFile
+@onready var monitor_photo = $MonitorPhoto
+@onready var phone_note = $PhoneNote
+
 var has_basement_key: bool = false
 var has_found_404_clue: bool = false
 var basement_unlocked: bool = false
@@ -32,6 +39,14 @@ var loop_phone_answered: bool = false
 var loop_dialogue_stage: int = 0
 # 只有从 317 号门回来之后，电话才走"第二次来电"分支
 var loop_sequence_active: bool = false
+
+var record_name_stage: int = 0
+var name_clues_started: bool = false
+var name_call_started: bool = false
+var active_clue_id: String = ""
+
+# 线索节点的原始位置，出现时需要回到这里
+var _clue_home: Dictionary = {}
 
 
 func _ready() -> void:
@@ -91,6 +106,14 @@ func _ready() -> void:
 		_on_loop_dialogue_finished
 	)
 
+	record_back_label.hide()
+
+	for clue in [employee_file, monitor_photo, phone_note]:
+		_clue_home[clue.name] = clue.global_position
+		clue.hide()
+		clue.monitoring = false
+		clue.monitorable = false
+
 	if GameState.returning_from_door_317:
 		start_return_sequence.call_deferred()
 
@@ -140,6 +163,18 @@ func _on_player_interactable_used(area: Area2D) -> void:
 
 	if area.is_in_group("loop_record"):
 		investigate_loop_record()
+		return
+
+	if area.is_in_group("employee_file"):
+		investigate_name_clue("employee_file")
+		return
+
+	if area.is_in_group("monitor_photo"):
+		investigate_name_clue("monitor_photo")
+		return
+
+	if area.is_in_group("phone_note"):
+		investigate_name_clue("phone_note")
 		return
 
 	if area.is_in_group("story_phone"):
@@ -335,6 +370,7 @@ func answer_loop_phone() -> void:
 
 
 func _on_loop_dialogue_finished() -> void:
+	# 第七阶段：第二次电话结束
 	if loop_dialogue_stage == 1:
 		loop_dialogue_stage = 2
 
@@ -343,23 +379,186 @@ func _on_loop_dialogue_finished() -> void:
 		return_record.set_deferred("monitoring", true)
 		return_record.set_deferred("monitorable", true)
 
+	# 第八阶段：第一次调查值班记录结束 —— 纸张翻面，背面是被涂掉的字迹
+	elif record_name_stage == 1:
+		record_name_stage = 2
+
+		record_label.hide()
+		record_back_label.text = (
+			"NAME: [REDACTED]"
+			+ "\n\nYOU WERE HERE BEFORE."
+		)
+		record_back_label.show()
+		record_back_label.modulate.a = 0.0
+
+		var fade_in = create_tween()
+		fade_in.tween_property(
+			record_back_label,
+			"modulate:a",
+			1.0,
+			2.0
+		)
+
+	# 第八阶段：第二次调查结束 —— 名字真正显现，并放出三处线索
+	elif record_name_stage == 3:
+		record_name_stage = 4
+
+		record_back_label.text = (
+			"NAME: " + StoryConfig.employee_name +
+			"\n\nYOU WERE HERE BEFORE."
+		)
+		record_back_label.modulate.a = 0.0
+
+		var name_fade = create_tween()
+		name_fade.tween_property(
+			record_back_label,
+			"modulate:a",
+			1.0,
+			2.0
+		)
+
+		StoryConfig.name_revealed = true
+		start_name_clues()
+
+	# 第八阶段：三处姓名线索的任意一段对白结束
+	elif active_clue_id != "":
+		active_clue_id = ""
+
+		if all_name_clues_investigated():
+			start_name_phone_call()
+
+	# 三处线索调查完成后的电话对白结束
+	elif name_call_started:
+		name_call_started = false
+		loop_dialogue_stage = 4
+
 
 func investigate_loop_record() -> void:
 	if not return_record.visible:
 		return
 
-	if loop_dialogue_stage == 3:
+	if record_name_stage == 0:
+		record_name_stage = 1
+
+		var flip_lines: Array[String] = [
+			"你拿起了值班记录。",
+			"纸张的背面似乎还有一些字。",
+			"你把记录翻了过来。",
+			"字迹被什么东西刻意划掉了。"
+		]
+
+		loop_dialogue.play_dialogue(flip_lines)
+
+	elif record_name_stage == 2:
+		record_name_stage = 3
+
+		var name_lines: Array[String] = [
+			"你再次看向记录背面。",
+			"那些被划掉的字迹正在慢慢变清晰。",
+			"你终于看清了上面的名字。",
+			"这正是你的名字：",
+			StoryConfig.employee_name,
+			"可是，你从来没有在这里工作过。"
+		]
+
+		loop_dialogue.play_dialogue(name_lines)
+
+
+func start_name_clues() -> void:
+	if name_clues_started:
 		return
 
-	loop_dialogue_stage = 3
+	name_clues_started = true
 
-	var record_lines: Array[String] = [
-		"值班记录。",
-		"日期：未知。",
-		"时间：03:17 AM。",
-		"值班人员：你。",
-		"状态：仍在值班。",
-		"这份记录的字迹，和你的字迹一模一样。"
+	_reveal_clue(employee_file)
+	_reveal_clue(monitor_photo)
+	_reveal_clue(phone_note)
+
+	print("姓名调查线索已经出现。")
+
+
+func _reveal_clue(clue: Area2D) -> void:
+	clue.show()
+	clue.monitoring = true
+	clue.monitorable = true
+
+	# 只把 monitoring 打开并不会让已经站在原地的玩家检测到它，
+	# 位置抖动一次才会重新计算重叠
+	var home: Vector2 = _clue_home[clue.name]
+	clue.global_position = home + Vector2(0, 2)
+	await get_tree().process_frame
+	clue.global_position = home
+
+
+func investigate_name_clue(clue_id: String) -> void:
+	if not name_clues_started:
+		return
+
+	if not StoryConfig.investigated_clues.has(clue_id):
+		return
+
+	if StoryConfig.investigated_clues[clue_id]:
+		return
+
+	StoryConfig.investigated_clues[clue_id] = true
+	active_clue_id = clue_id
+
+	var clue_lines: Array[String] = []
+
+	match clue_id:
+		"employee_file":
+			clue_lines = [
+				"你打开了桌上的员工档案。",
+				"档案照片已经模糊不清。",
+				"但姓名栏清晰地写着：",
+				StoryConfig.employee_name,
+				"入职日期：未知。"
+			]
+
+		"monitor_photo":
+			clue_lines = [
+				"监控屏幕上出现了一张员工照片。",
+				"照片中的人站在值班室中央。",
+				"你仔细看了看。",
+				"那个人的衣服，和你现在穿的一模一样。",
+				"照片拍摄时间：03:17 AM。"
+			]
+
+		"phone_note":
+			clue_lines = [
+				"电话旁边有一张旧便签。",
+				"上面写着一行字：",
+				"DO NOT LET " + StoryConfig.employee_name + " LEAVE.",
+				"字迹似乎还没有完全干透。"
+			]
+
+	loop_dialogue.play_dialogue(clue_lines)
+
+
+func all_name_clues_investigated() -> bool:
+	for clue_id in StoryConfig.investigated_clues:
+		if not StoryConfig.investigated_clues[clue_id]:
+			return false
+
+	return true
+
+
+func start_name_phone_call() -> void:
+	if name_call_started:
+		return
+
+	name_call_started = true
+
+	var call_lines: Array[String] = [
+		"三处线索都指向同一个名字。",
+		"突然，电话铃声再次响起。",
+		"你接起电话。",
+		"一个陌生的声音说：",
+		"We have been expecting you, " +
+		StoryConfig.employee_name + ".",
+		"对方停顿了一下。",
+		"然后轻声说道：",
+		"「这次，不要再试图离开了。」"
 	]
 
-	loop_dialogue.play_dialogue(record_lines)
+	loop_dialogue.play_dialogue(call_lines)
