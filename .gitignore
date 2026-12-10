@@ -1,0 +1,18 @@
+# Godot 自动生成的缓存与导入数据
+.godot/
+.import/
+/android/
+
+# 导出产物
+export.cfg
+export_presets.cfg
+*.exe
+*.pck
+*.zip
+
+# 系统与临时文件
+*.tmp
+*.log
+Thumbs.db
+desktop.ini
+.DS_Store

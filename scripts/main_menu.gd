@@ -1,0 +1,24 @@
+extends Control
+
+@onready var start_button: Button = $Content/StartButton
+@onready var exit_button: Button = $Content/ExitButton
+
+
+func _ready() -> void:
+	start_button.pressed.connect(_on_start_pressed)
+	exit_button.pressed.connect(_on_exit_pressed)
+
+	start_button.grab_focus()
+
+
+func _on_start_pressed() -> void:
+	var result := get_tree().change_scene_to_file(
+		"res://scenes/office.tscn"
+	)
+
+	if result != OK:
+		push_error("无法加载值班室场景，错误代码：%s" % result)
+
+
+func _on_exit_pressed() -> void:
+	get_tree().quit()
