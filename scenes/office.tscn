@@ -1,9 +1,11 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/office.gd" id="1_office"]
 [ext_resource type="PackedScene" path="res://scenes/components/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/components/interactable.tscn" id="3_interactable"]
 [ext_resource type="Script" path="res://scripts/interaction_ui.gd" id="4_ui"]
+[ext_resource type="Script" path="res://scripts/game_clock.gd" id="5_clock"]
+[ext_resource type="Script" path="res://scripts/dialogue_ui.gd" id="6_dialogue"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
 size = Vector2(1080, 30)
@@ -48,6 +50,22 @@ corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dialogue"]
+content_margin_left = 26.0
+content_margin_top = 18.0
+content_margin_right = 26.0
+content_margin_bottom = 22.0
+bg_color = Color(0.0431373, 0.054902, 0.0784314, 0.960784)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.85098, 0.870588, 0.909804, 0.301961)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [node name="Office" type="Node2D"]
 script = ExtResource("1_office")
@@ -107,6 +125,66 @@ object_description = "屏幕上显示着公寓楼的四个监控画面。\n走�
 position = Vector2(650, 500)
 object_title = "值班日志"
 object_description = "这是一本已经泛黄的值班记录。\n最后一页写着：\n03:17，不要接听来自 404 的电话。\n如果电话响了，就不要回头。"
+
+[node name="GameClock" type="CanvasLayer" parent="."]
+process_mode = 3
+script = ExtResource("5_clock")
+
+[node name="TimeLabel" type="Label" parent="GameClock"]
+offset_left = 24.0
+offset_top = 16.0
+offset_right = 260.0
+offset_bottom = 56.0
+theme_override_colors/font_color = Color(0.721569, 0.756863, 0.8, 1)
+theme_override_font_sizes/font_size = 24
+text = "03:16 AM"
+
+[node name="DialogueUI" type="CanvasLayer" parent="."]
+process_mode = 3
+script = ExtResource("6_dialogue")
+
+[node name="DialoguePanel" type="PanelContainer" parent="DialogueUI"]
+visible = false
+custom_minimum_size = Vector2(850, 190)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -425.0
+offset_top = -240.0
+offset_right = 425.0
+offset_bottom = -50.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_dialogue")
+
+[node name="Content" type="VBoxContainer" parent="DialogueUI/DialoguePanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SpeakerLabel" type="Label" parent="DialogueUI/DialoguePanel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.945098, 0.752941, 0.301961, 1)
+theme_override_font_sizes/font_size = 24
+text = "说话人"
+
+[node name="DialogueLabel" type="Label" parent="DialogueUI/DialoguePanel/Content"]
+custom_minimum_size = Vector2(780, 58)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.85098, 0.870588, 0.909804, 1)
+theme_override_font_sizes/font_size = 20
+text = "对话内容"
+autowrap_mode = 2
+
+[node name="ContinueButton" type="Button" parent="DialogueUI/DialoguePanel/Content"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 8
+text = "继续 [E]"
 
 [node name="InteractionUI" type="CanvasLayer" parent="."]
 process_mode = 3
