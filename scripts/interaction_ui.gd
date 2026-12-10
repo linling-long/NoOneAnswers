@@ -32,11 +32,14 @@ func show_inspection(title: String, description: String) -> void:
 	description_label.text = description
 
 	inspection_panel.show()
+	get_tree().paused = true
+
 	close_button.grab_focus()
 
 
 func close_inspection() -> void:
 	inspection_panel.hide()
+	get_tree().paused = false
 
 
 func is_inspection_open() -> bool:
