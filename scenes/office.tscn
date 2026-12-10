@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://scripts/office.gd" id="1_office"]
 [ext_resource type="PackedScene" path="res://scenes/components/player.tscn" id="2_player"]
@@ -9,6 +9,8 @@
 [ext_resource type="Script" path="res://scripts/phone_event.gd" id="7_phone_event"]
 [ext_resource type="Script" path="res://scripts/anomaly_event.gd" id="8_anomaly"]
 [ext_resource type="Script" path="res://scripts/loop_dialogue.gd" id="9_loop"]
+[ext_resource type="Script" path="res://scripts/player_echo.gd" id="10_echo"]
+[ext_resource type="Script" path="res://scripts/monitor_anomaly.gd" id="11_monitor_anomaly"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
 size = Vector2(1080, 30)
@@ -494,3 +496,83 @@ polygon = PackedVector2Array(-20, -16, 20, -16, 20, 16, -20, 16)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="PhoneNote"]
 shape = SubResource("RectangleShape2D_clue")
+[node name="MonitorAnomaly" type="Node2D" parent="."]
+visible = false
+position = Vector2(850, 260)
+
+[node name="FeedBorder" type="ColorRect" parent="MonitorAnomaly"]
+offset_left = -84.0
+offset_top = -49.0
+offset_right = 84.0
+offset_bottom = 49.0
+color = Color(0.0705882, 0.0784314, 0.0901961, 1)
+
+[node name="MonitorFeed" type="SubViewportContainer" parent="MonitorAnomaly"]
+offset_left = -160.0
+offset_top = -90.0
+offset_right = 160.0
+offset_bottom = 90.0
+pivot_offset = Vector2(160, 90)
+scale = Vector2(0.5, 0.5)
+
+[node name="SubViewport" type="SubViewport" parent="MonitorAnomaly/MonitorFeed"]
+transparent_bg = true
+size = Vector2i(320, 180)
+render_target_update_mode = 4
+
+[node name="FeedBackground" type="ColorRect" parent="MonitorAnomaly/MonitorFeed/SubViewport"]
+offset_right = 320.0
+offset_bottom = 180.0
+color = Color(0.0627451, 0.0941176, 0.12549, 1)
+
+[node name="FeedGrid" type="ColorRect" parent="MonitorAnomaly/MonitorFeed/SubViewport"]
+offset_right = 320.0
+offset_bottom = 180.0
+color = Color(0.235294, 0.85098, 0.470588, 0.06)
+
+[node name="ScanLine1" type="ColorRect" parent="MonitorAnomaly/MonitorFeed/SubViewport"]
+offset_top = 44.0
+offset_right = 320.0
+offset_bottom = 45.0
+color = Color(0.298039, 0.901961, 0.501961, 0.12)
+
+[node name="ScanLine2" type="ColorRect" parent="MonitorAnomaly/MonitorFeed/SubViewport"]
+offset_top = 89.0
+offset_right = 320.0
+offset_bottom = 90.0
+color = Color(0.298039, 0.901961, 0.501961, 0.12)
+
+[node name="ScanLine3" type="ColorRect" parent="MonitorAnomaly/MonitorFeed/SubViewport"]
+offset_top = 134.0
+offset_right = 320.0
+offset_bottom = 135.0
+color = Color(0.298039, 0.901961, 0.501961, 0.12)
+
+[node name="PlayerEcho" type="Polygon2D" parent="MonitorAnomaly/MonitorFeed/SubViewport"]
+scale = Vector2(1.6, 1.6)
+color = Color(0.75, 0.8, 0.85, 0.9)
+script = ExtResource("10_echo")
+delay_seconds = 3.0
+display_scale = 0.15
+
+[node name="MonitorWarning" type="Label" parent="MonitorAnomaly"]
+visible = false
+offset_left = -90.0
+offset_top = 54.0
+offset_right = 90.0
+offset_bottom = 78.0
+theme_override_colors/font_color = Color(0.85098, 0.235294, 0.235294, 1)
+theme_override_font_sizes/font_size = 10
+text = "DO NOT TRUST THE LIVE FEED."
+horizontal_alignment = 1
+
+[node name="MonitorStatic" type="ColorRect" parent="MonitorAnomaly"]
+visible = false
+offset_left = -80.0
+offset_top = -45.0
+offset_right = 80.0
+offset_bottom = 45.0
+color = Color(0, 0, 0, 1)
+
+[node name="AnomalyController" type="Node" parent="MonitorAnomaly"]
+script = ExtResource("11_monitor_anomaly")

@@ -31,6 +31,15 @@ extends Node2D
 @onready var monitor_photo = $MonitorPhoto
 @onready var phone_note = $PhoneNote
 
+@onready var monitor_anomaly = $MonitorAnomaly
+@onready var monitor_feed = $MonitorAnomaly/MonitorFeed
+@onready var player_echo = (
+	$MonitorAnomaly/MonitorFeed/SubViewport/PlayerEcho
+)
+@onready var monitor_warning = $MonitorAnomaly/MonitorWarning
+@onready var monitor_static = $MonitorAnomaly/MonitorStatic
+@onready var anomaly_controller = $MonitorAnomaly/AnomalyController
+
 var has_basement_key: bool = false
 var has_found_404_clue: bool = false
 var basement_unlocked: bool = false
@@ -44,6 +53,10 @@ var record_name_stage: int = 0
 var name_clues_started: bool = false
 var name_call_started: bool = false
 var active_clue_id: String = ""
+
+var monitor_anomaly_started: bool = false
+var monitor_anomaly_finished: bool = false
+var monitor_dialogue_done: bool = false
 
 # 线索节点的原始位置，出现时需要回到这里
 var _clue_home: Dictionary = {}
@@ -104,6 +117,14 @@ func _ready() -> void:
 
 	loop_dialogue.dialogue_finished.connect(
 		_on_loop_dialogue_finished
+	)
+
+	monitor_anomaly.hide()
+	monitor_warning.hide()
+	monitor_static.hide()
+
+	anomaly_controller.anomaly_finished.connect(
+		_on_monitor_anomaly_finished
 	)
 
 	record_back_label.hide()
@@ -432,6 +453,14 @@ func _on_loop_dialogue_finished() -> void:
 		name_call_started = false
 		loop_dialogue_stage = 4
 
+		start_monitor_anomaly.call_deferred()
+
+	# 第九阶段：监控异常对白结束，恢复玩家控制
+	elif monitor_anomaly_finished and not monitor_dialogue_done:
+		monitor_dialogue_done = true
+		player.can_move = true
+		monitor_warning.hide()
+
 
 func investigate_loop_record() -> void:
 	if not return_record.visible:
@@ -562,3 +591,58 @@ func start_name_phone_call() -> void:
 	]
 
 	loop_dialogue.play_dialogue(call_lines)
+
+func start_monitor_anomaly() -> void:
+	if monitor_anomaly_started:
+		return
+
+	monitor_anomaly_started = true
+
+	# 显示监控画面
+	monitor_anomaly.show()
+	monitor_warning.hide()
+	monitor_static.hide()
+
+	player_echo.show()
+
+	# 以玩家当前位置作为监控画面的中心
+	player_echo.setup(player, player.global_position)
+
+	anomaly_controller.start(
+		player_echo,
+		monitor_warning,
+		monitor_static
+	)
+
+	print("监控异常开始。")
+
+
+func _on_monitor_anomaly_finished() -> void:
+	if monitor_anomaly_finished:
+		return
+
+	monitor_anomaly_finished = true
+
+	await get_tree().create_timer(1.0).timeout
+
+	# 暂时锁住玩家，制造紧张感
+	player.can_move = false
+
+	monitor_warning.text = "KNOCK... KNOCK... KNOCK."
+	monitor_warning.show()
+
+	for i in range(3):
+		print("地下室外传来敲门声。")
+		await get_tree().create_timer(0.8).timeout
+
+	var knock_lines: Array[String] = [
+		"监控画面已经失去信号。",
+		"你听到了三次敲门声。",
+		"声音来自你的身后。",
+		"可是值班室里，只有你一个人。",
+		"监控屏幕再次亮起。",
+		"画面中央出现了一行字：",
+		"I AM ALREADY THERE."
+	]
+
+	loop_dialogue.play_dialogue(knock_lines)
