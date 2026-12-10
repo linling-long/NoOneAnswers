@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/office.gd" id="1_office"]
 [ext_resource type="PackedScene" path="res://scenes/components/player.tscn" id="2_player"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/interaction_ui.gd" id="4_ui"]
 [ext_resource type="Script" path="res://scripts/game_clock.gd" id="5_clock"]
 [ext_resource type="Script" path="res://scripts/dialogue_ui.gd" id="6_dialogue"]
+[ext_resource type="Script" path="res://scripts/phone_event.gd" id="7_phone_event"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
 size = Vector2(1080, 30)
@@ -111,7 +112,7 @@ shape = SubResource("RectangleShape2D_wall_right")
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector2(640, 360)
 
-[node name="Phone" parent="." instance=ExtResource("3_interactable")]
+[node name="Phone" parent="." instance=ExtResource("3_interactable") groups=["story_phone"]]
 position = Vector2(400, 280)
 object_title = "值班电话"
 object_description = "一部老式黑色电话。\n电话线已经有些老化。\n显示屏上没有来电号码。\n可是听筒里，似乎传来了微弱的呼吸声。"
@@ -125,6 +126,9 @@ object_description = "屏幕上显示着公寓楼的四个监控画面。\n走�
 position = Vector2(650, 500)
 object_title = "值班日志"
 object_description = "这是一本已经泛黄的值班记录。\n最后一页写着：\n03:17，不要接听来自 404 的电话。\n如果电话响了，就不要回头。"
+
+[node name="PhoneEvent" type="Node" parent="."]
+script = ExtResource("7_phone_event")
 
 [node name="GameClock" type="CanvasLayer" parent="."]
 process_mode = 3

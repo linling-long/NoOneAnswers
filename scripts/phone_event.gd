@@ -1,4 +1,48 @@
 extends Node
-## 电话来电话逻辑的脚本占位。
-## 目前只保留文件位置，具体逻辑（响铃、时间触发、台词序列）随后续段落补全。
-## 暂不挂载到任何节点，避免未完成实现影响现有运行。
+## 电话事件状态机：只负责“电话是否可接听 / 通话是否进行中 / 是否已结束”，
+## 不直接操作 UI 和玩家，方便后续扩展。
+
+signal phone_started
+signal phone_finished
+
+@export var ring_message: String = "电话正在响铃……"
+
+var phone_ready: bool = false
+var call_in_progress: bool = false
+var call_completed: bool = false
+
+
+func _ready() -> void:
+	pass
+
+
+func activate_phone() -> void:
+	if call_completed:
+		return
+
+	phone_ready = true
+	print("电话响了：03:17 AM")
+
+
+func try_answer(area: Area2D) -> void:
+	if not is_instance_valid(area):
+		return
+
+	if not area.is_in_group("story_phone"):
+		return
+
+	if not phone_ready:
+		return
+
+	if call_in_progress or call_completed:
+		return
+
+	call_in_progress = true
+	phone_started.emit()
+
+
+func finish_call() -> void:
+	call_in_progress = false
+	phone_ready = false
+	call_completed = true
+	phone_finished.emit()
