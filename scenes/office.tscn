@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/office.gd" id="1_office"]
 [ext_resource type="PackedScene" path="res://scenes/components/player.tscn" id="2_player"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/game_clock.gd" id="5_clock"]
 [ext_resource type="Script" path="res://scripts/dialogue_ui.gd" id="6_dialogue"]
 [ext_resource type="Script" path="res://scripts/phone_event.gd" id="7_phone_event"]
+[ext_resource type="Script" path="res://scripts/anomaly_event.gd" id="8_anomaly"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
 size = Vector2(1080, 30)
@@ -19,6 +20,9 @@ size = Vector2(30, 550)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_right"]
 size = Vector2(30, 550)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_clue_404"]
+size = Vector2(60, 35)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_inspection"]
 content_margin_left = 28.0
@@ -109,6 +113,9 @@ collision_mask = 1
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/WallRight"]
 shape = SubResource("RectangleShape2D_wall_right")
 
+[node name="RoomLighting" type="CanvasModulate" parent="."]
+color = Color(1, 1, 1, 1)
+
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector2(640, 360)
 
@@ -122,24 +129,29 @@ position = Vector2(850, 260)
 object_title = "监控显示器"
 object_description = "屏幕上显示着公寓楼的四个监控画面。\n走廊、楼梯、地下室……\n第四个画面却显示着一面白色的墙。\n画面右下角的时间停留在 03:17。"
 
+[node name="AnomalySilhouette" type="Polygon2D" parent="Monitor"]
+visible = false
+color = Color(0, 0, 0, 1)
+polygon = PackedVector2Array(-5, -12, 5, -12, 8, 8, -8, 8)
+
 [node name="Logbook" parent="." instance=ExtResource("3_interactable")]
 position = Vector2(650, 500)
 object_title = "值班日志"
 object_description = "这是一本已经泛黄的值班记录。\n最后一页写着：\n03:17，不要接听来自 404 的电话。\n如果电话响了，就不要回头。"
 
-[node name="PhoneEvent" type="Node" parent="."]
-script = ExtResource("7_phone_event")
+[node name="Room404Clue" parent="." instance=ExtResource("3_interactable") groups=["story_404"]]
+monitoring = false
+monitorable = false
+position = Vector2(1050, 350)
+object_title = "404"
+object_description = "你盯着墙上的门牌。\n\n404。\n\n你确定刚才这里什么都没有。\n\n门牌表面有一道新鲜的划痕。\n你伸手触碰它，发现它竟然是温热的。\n\n门牌下面有一行很小的字：\n“地下室的门，从里面才能打开。”"
 
-[node name="PhoneHint" type="Label" parent="."]
-visible = false
-offset_left = 340.0
-offset_top = 632.0
-offset_right = 940.0
-offset_bottom = 668.0
-theme_override_colors/font_color = Color(1, 0.427451, 0.427451, 1)
-theme_override_font_sizes/font_size = 22
-text = "电话正在响铃……靠近电话并按 E 接听"
-horizontal_alignment = 1
+[node name="Visual" parent="Room404Clue" index="0"]
+color = Color(0.588235, 0.211765, 0.235294, 1)
+polygon = PackedVector2Array(-30, -17.5, 30, -17.5, 30, 17.5, -30, 17.5)
+
+[node name="CollisionShape2D" parent="Room404Clue" index="1"]
+shape = SubResource("RectangleShape2D_clue_404")
 
 [node name="GameClock" type="CanvasLayer" parent="."]
 process_mode = 3
@@ -154,6 +166,12 @@ offset_bottom = 56.0
 theme_override_colors/font_color = Color(0.721569, 0.756863, 0.8, 1)
 theme_override_font_sizes/font_size = 24
 text = "03:16 AM"
+
+[node name="PhoneEvent" type="Node" parent="."]
+script = ExtResource("7_phone_event")
+
+[node name="AnomalyEvent" type="Node" parent="."]
+script = ExtResource("8_anomaly")
 
 [node name="DialogueUI" type="CanvasLayer" parent="."]
 process_mode = 3
@@ -286,3 +304,14 @@ text = "继续游戏"
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 text = "返回主菜单"
+
+[node name="PhoneHint" type="Label" parent="."]
+visible = false
+offset_left = 340.0
+offset_top = 632.0
+offset_right = 940.0
+offset_bottom = 668.0
+theme_override_colors/font_color = Color(1, 0.427451, 0.427451, 1)
+theme_override_font_sizes/font_size = 22
+text = "电话正在响铃……靠近电话并按 E 接听"
+horizontal_alignment = 1
