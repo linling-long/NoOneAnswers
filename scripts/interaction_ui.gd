@@ -95,5 +95,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 
+	# 已被其他系统暂停（例如剧情对话）时，不再叠一层暂停菜单
+	if get_tree().paused:
+		get_viewport().set_input_as_handled()
+		return
+
 	show_pause_menu()
 	get_viewport().set_input_as_handled()

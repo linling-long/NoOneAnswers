@@ -4,6 +4,7 @@ extends Node2D
 @onready var interaction_ui: CanvasLayer = $InteractionUI
 @onready var game_clock: CanvasLayer = $GameClock
 @onready var phone_event: Node = $PhoneEvent
+@onready var dialogue_ui: CanvasLayer = $DialogueUI
 
 
 func _ready() -> void:
@@ -24,6 +25,22 @@ func _ready() -> void:
 	game_clock.time_reached_0317.connect(
 		_on_time_reached_0317
 	)
+
+	phone_event.phone_started.connect(
+		_on_phone_started
+	)
+
+	dialogue_ui.dialogue_finished.connect(
+		_on_dialogue_finished
+	)
+
+
+func _on_phone_started() -> void:
+	dialogue_ui.start_dialogue()
+
+
+func _on_dialogue_finished() -> void:
+	phone_event.finish_call()
 
 
 func _on_player_interactable_used(area: Area2D) -> void:
