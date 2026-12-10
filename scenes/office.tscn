@@ -1,4 +1,4 @@
-[gd_scene load_steps=29 format=3]
+[gd_scene load_steps=30 format=3]
 
 [ext_resource type="Script" path="res://scripts/office.gd" id="1_office"]
 [ext_resource type="PackedScene" path="res://scenes/components/player.tscn" id="2_player"]
@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scripts/player_echo.gd" id="10_echo"]
 [ext_resource type="Script" path="res://scripts/monitor_anomaly.gd" id="11_monitor_anomaly"]
 [ext_resource type="Script" path="res://scripts/photo_anomaly.gd" id="12_photo_anomaly"]
+[ext_resource type="Script" path="res://scripts/monitor_double_anomaly.gd" id="13_double_anomaly"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
 size = Vector2(1080, 30)
@@ -152,7 +153,7 @@ position = Vector2(400, 280)
 object_title = "值班电话"
 object_description = "一部老式黑色电话。\n电话线已经有些老化。\n显示屏上没有来电号码。\n可是听筒里，似乎传来了微弱的呼吸声。"
 
-[node name="Monitor" parent="." instance=ExtResource("3_interactable")]
+[node name="Monitor" parent="." instance=ExtResource("3_interactable") groups=["story_monitor"]]
 position = Vector2(850, 260)
 object_title = "监控显示器"
 object_description = "屏幕上显示着公寓楼的四个监控画面。\n走廊、楼梯、地下室……\n第四个画面却显示着一面白色的墙。\n画面右下角的时间停留在 03:17。"
@@ -806,6 +807,9 @@ shape = SubResource("RectangleShape2D_file02")
 [node name="PhotoAnomaly" type="Node" parent="."]
 script = ExtResource("12_photo_anomaly")
 
+[node name="MonitorDoubleAnomaly" type="Node" parent="."]
+script = ExtResource("13_double_anomaly")
+
 [node name="OfficeUI" type="CanvasLayer" parent="."]
 
 [node name="DoorKnockLabel" type="Label" parent="OfficeUI"]
@@ -819,3 +823,134 @@ theme_override_font_sizes/font_size = 28
 text = "KNOCK."
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Stage15PhoneHint" type="Label" parent="OfficeUI"]
+visible = false
+offset_left = 0.0
+offset_top = 612.0
+offset_right = 1280.0
+offset_bottom = 648.0
+theme_override_colors/font_color = Color(0.870588, 0.780392, 0.333333, 1)
+theme_override_font_sizes/font_size = 20
+text = "THE PHONE IS RINGING."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MonitorSystem" type="Control" parent="OfficeUI"]
+visible = false
+offset_right = 1280.0
+offset_bottom = 720.0
+
+[node name="Backdrop" type="ColorRect" parent="OfficeUI/MonitorSystem"]
+offset_right = 1280.0
+offset_bottom = 720.0
+color = Color(0.027451, 0.0313726, 0.0392157, 0.992157)
+
+[node name="Header" type="Label" parent="OfficeUI/MonitorSystem"]
+offset_top = 66.0
+offset_right = 1280.0
+offset_bottom = 104.0
+theme_override_colors/font_color = Color(0.85098, 0.235294, 0.235294, 1)
+theme_override_font_sizes/font_size = 22
+text = "SECURITY SYSTEM   /   WARNING"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CameraFeed01" type="SubViewportContainer" parent="OfficeUI/MonitorSystem"]
+offset_left = 240.0
+offset_top = 200.0
+offset_right = 560.0
+offset_bottom = 380.0
+
+[node name="SubViewport" type="SubViewport" parent="OfficeUI/MonitorSystem/CameraFeed01"]
+size = Vector2i(320, 180)
+render_target_update_mode = 4
+
+[node name="FeedBackground" type="ColorRect" parent="OfficeUI/MonitorSystem/CameraFeed01/SubViewport"]
+offset_right = 320.0
+offset_bottom = 180.0
+color = Color(0.0627451, 0.0941176, 0.12549, 1)
+
+[node name="FeedGrid" type="ColorRect" parent="OfficeUI/MonitorSystem/CameraFeed01/SubViewport"]
+offset_right = 320.0
+offset_bottom = 180.0
+color = Color(0.235294, 0.85098, 0.470588, 0.06)
+
+[node name="PlayerEcho" type="Polygon2D" parent="OfficeUI/MonitorSystem/CameraFeed01/SubViewport"]
+position = Vector2(120, 92)
+scale = Vector2(1.6, 1.6)
+color = Color(0.75, 0.8, 0.85, 1)
+polygon = PackedVector2Array(-5, -15, 5, -15, 7, -8, 6, 8, 10, 15, -10, 15, -6, 8, -7, -8)
+
+[node name="FeedLabel01" type="Label" parent="OfficeUI/MonitorSystem"]
+offset_left = 240.0
+offset_top = 388.0
+offset_right = 560.0
+offset_bottom = 410.0
+theme_override_colors/font_color = Color(0.560784, 0.898039, 0.6, 1)
+theme_override_font_sizes/font_size = 13
+text = "CAM 01   /   SUBJECT DETECTED"
+
+[node name="CameraFeed02" type="SubViewportContainer" parent="OfficeUI/MonitorSystem"]
+offset_left = 720.0
+offset_top = 200.0
+offset_right = 1040.0
+offset_bottom = 380.0
+
+[node name="SubViewport" type="SubViewport" parent="OfficeUI/MonitorSystem/CameraFeed02"]
+size = Vector2i(320, 180)
+render_target_update_mode = 4
+
+[node name="FeedBackground" type="ColorRect" parent="OfficeUI/MonitorSystem/CameraFeed02/SubViewport"]
+offset_right = 320.0
+offset_bottom = 180.0
+color = Color(0.0627451, 0.0941176, 0.12549, 1)
+
+[node name="FeedGrid" type="ColorRect" parent="OfficeUI/MonitorSystem/CameraFeed02/SubViewport"]
+offset_right = 320.0
+offset_bottom = 180.0
+color = Color(0.235294, 0.85098, 0.470588, 0.06)
+
+[node name="SecondPlayerEcho" type="Polygon2D" parent="OfficeUI/MonitorSystem/CameraFeed02/SubViewport" groups=["stage15_second_echo"]]
+visible = false
+position = Vector2(214, 98)
+rotation = 3.14159
+scale = Vector2(1.6, 1.6)
+color = Color(0.75, 0.8, 0.85, 1)
+polygon = PackedVector2Array(-5, -15, 5, -15, 7, -8, 6, 8, 10, 15, -10, 15, -6, 8, -7, -8)
+
+[node name="FeedLabel02" type="Label" parent="OfficeUI/MonitorSystem"]
+offset_left = 720.0
+offset_top = 388.0
+offset_right = 1040.0
+offset_bottom = 410.0
+theme_override_colors/font_color = Color(0.85098, 0.235294, 0.235294, 1)
+theme_override_font_sizes/font_size = 13
+text = "CAM 02   /   NO SIGNAL"
+
+[node name="MonitorWarning" type="Label" parent="OfficeUI/MonitorSystem"]
+offset_left = 240.0
+offset_top = 432.0
+offset_right = 1040.0
+offset_bottom = 472.0
+theme_override_colors/font_color = Color(0.85098, 0.235294, 0.235294, 1)
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MonitorStatus" type="Label" parent="OfficeUI/MonitorSystem"]
+offset_left = 240.0
+offset_top = 484.0
+offset_right = 1040.0
+offset_bottom = 514.0
+theme_override_colors/font_color = Color(0.560784, 0.898039, 0.6, 1)
+theme_override_font_sizes/font_size = 15
+text = "CAM 01  /  SIGNAL ACTIVE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MonitorStatic" type="ColorRect" parent="OfficeUI/MonitorSystem"]
+visible = false
+offset_right = 1280.0
+offset_bottom = 720.0
+color = Color(0.878431, 0.898039, 0.921569, 1)

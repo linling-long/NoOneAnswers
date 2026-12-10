@@ -75,6 +75,27 @@ extends Node2D
 @onready var window_figure = $OfficeDoor/DoorWindowView/WindowFigure
 @onready var door_handle = $OfficeDoor/DoorVisual/DoorHandle
 
+@onready var monitor_system: Control = $OfficeUI/MonitorSystem
+@onready var monitor_feed_01 = $OfficeUI/MonitorSystem/CameraFeed01
+@onready var monitor_first_echo: Polygon2D = (
+	$OfficeUI/MonitorSystem/CameraFeed01/SubViewport/PlayerEcho
+)
+@onready var second_echo: Polygon2D = (
+	$OfficeUI/MonitorSystem/CameraFeed02/SubViewport/SecondPlayerEcho
+)
+@onready var system_header: Label = $OfficeUI/MonitorSystem/Header
+@onready var system_feed_label_01: Label = (
+	$OfficeUI/MonitorSystem/FeedLabel01
+)
+@onready var system_feed_label_02: Label = (
+	$OfficeUI/MonitorSystem/FeedLabel02
+)
+@onready var system_warning: Label = $OfficeUI/MonitorSystem/MonitorWarning
+@onready var system_status: Label = $OfficeUI/MonitorSystem/MonitorStatus
+@onready var system_static: ColorRect = $OfficeUI/MonitorSystem/MonitorStatic
+@onready var monitor_double_anomaly = $MonitorDoubleAnomaly
+@onready var stage15_phone_hint = $OfficeUI/Stage15PhoneHint
+
 var has_basement_key: bool = false
 var has_found_404_clue: bool = false
 var basement_unlocked: bool = false
@@ -135,6 +156,15 @@ var door_handle_moving: bool = false
 var door_window_dialogue_pending: bool = false
 var stage14_handle_dialogue_pending: bool = false
 var stage14_monitor_shown: bool = false
+
+# 第十五阶段：监控里的第二个自己
+var stage15_ready: bool = false
+var stage15_started: bool = false
+var stage15_monitor_finished: bool = false
+var stage15_phone_unlocked: bool = false
+var stage15_phone_answered: bool = false
+var stage15_phone_dialogue_pending: bool = false
+var stage15_final_record_shown: bool = false
 
 # 区分不同剧情对白结束后的动作
 var stage9_dialogue_pending: bool = false
@@ -246,6 +276,23 @@ func _ready() -> void:
 		_on_photo_warning_revealed
 	)
 
+	# 第十五阶段：双画面上监控
+	monitor_system.hide()
+	system_static.hide()
+	stage15_phone_hint.hide()
+
+	monitor_double_anomaly.setup(
+		monitor_first_echo,
+		second_echo,
+		system_warning,
+		system_status,
+		system_feed_label_02
+	)
+
+	monitor_double_anomaly.anomaly_finished.connect(
+		_on_stage15_monitor_finished
+	)
+
 	id_label.text = (
 		"EMPLOYEE ID"
 		+ "\n\nNAME: " + StoryConfig.employee_name
@@ -348,7 +395,16 @@ func _on_player_interactable_used(area: Area2D) -> void:
 		investigate_second_archive()
 		return
 
+	if area.is_in_group("story_monitor"):
+		use_monitor_terminal()
+		return
+
 	if area.is_in_group("story_phone"):
+		# 第十五阶段：电话再次响起时先接这一通
+		if stage15_phone_unlocked and not stage15_phone_answered:
+			answer_stage15_phone()
+			return
+
 		phone_event.try_answer(area)
 		return
 
@@ -685,6 +741,14 @@ func _on_loop_dialogue_finished() -> void:
 		stage14_dialogue_pending = false
 
 		show_stage14_monitor_anomaly()
+
+	# 第十五阶段：电话对白结束，监控记下两个目标
+	elif stage15_phone_dialogue_pending:
+		stage15_phone_dialogue_pending = false
+
+		player.can_move = true
+
+		show_stage15_final_record()
 
 
 func investigate_loop_record() -> void:
@@ -1452,3 +1516,119 @@ func show_stage14_monitor_anomaly() -> void:
 	player.can_move = true
 
 	print("第十四阶段：监控显示玩家站在门外。")
+
+	# 第十五阶段：玩家可以再去看一眼监控
+	stage15_ready = true
+
+
+func use_monitor_terminal() -> void:
+	# 第十五阶段还没开放时，保持最早那套"查看监控"的描述
+	if not stage15_ready:
+		interaction_ui.show_inspection(
+			monitor.object_title,
+			monitor.object_description
+		)
+		return
+
+	start_stage15_anomaly()
+
+
+func start_stage15_anomaly() -> void:
+	if stage15_started:
+		return
+
+	stage15_started = true
+	player.can_move = false
+
+	monitor_system.show()
+	system_static.hide()
+	system_warning.hide()
+	system_warning.text = ""
+	system_header.text = "SECURITY SYSTEM   /   WARNING"
+	system_status.text = "CAM 01  /  SIGNAL ACTIVE"
+	system_feed_label_01.text = "CAM 01   /   SUBJECT DETECTED"
+	system_feed_label_02.text = "CAM 02   /   NO SIGNAL"
+
+	monitor_double_anomaly.start_anomaly()
+
+
+func _on_stage15_monitor_finished() -> void:
+	if stage15_monitor_finished:
+		return
+
+	stage15_monitor_finished = true
+
+	# 让 SUBJECTS: 2 在画面上停一会儿再退回值班室
+	await get_tree().create_timer(1.4).timeout
+
+	stage15_phone_unlocked = true
+
+	player.can_move = true
+
+	# 让玩家回到值班室，只留下茶几上的电话在响
+	monitor_system.hide()
+
+	stage15_phone_hint.show()
+
+	print("第十五阶段：电话再次响起。")
+
+
+func answer_stage15_phone() -> void:
+	if not stage15_phone_unlocked:
+		return
+
+	if stage15_phone_answered:
+		return
+
+	stage15_phone_answered = true
+
+	stage15_phone_hint.hide()
+	player.can_move = false
+
+	stage15_phone_dialogue_pending = true
+
+	var lines: Array[String] = [
+		"喂？",
+		"……",
+		"你终于回来了。",
+		"不要看监控。",
+		"你看见第二个我了吗？",
+		"……",
+		"不要相信它。",
+		"它已经知道你的位置了。",
+		"……",
+		"我就在你身后。"
+	]
+
+	loop_dialogue.play_dialogue(lines)
+
+
+func show_stage15_final_record() -> void:
+	if stage15_final_record_shown:
+		return
+
+	stage15_final_record_shown = true
+
+	monitor_system.show()
+
+	system_header.text = "SECURITY SYSTEM   /   WARNING"
+	system_feed_label_01.text = "CAM 01   /   SUBJECT DETECTED"
+	system_feed_label_02.text = "CAM 02   /   SUBJECT DETECTED"
+
+	second_echo.show()
+
+	system_warning.text = "SUBJECTS: 2"
+	system_warning.show()
+
+	system_status.text = "LOCATION: SECURITY OFFICE   /   STATUS: BOTH ACTIVE"
+
+	# 整个监控画面闪一次
+	system_static.show()
+	system_static.modulate.a = 0.0
+
+	var flash := create_tween()
+	flash.tween_property(system_static, "modulate:a", 0.75, 0.12)
+	flash.tween_property(system_static, "modulate:a", 0.0, 0.45)
+	flash.tween_callback(system_static.hide)
+
+	print("第十五阶段完成：监控检测到两个目标。")
