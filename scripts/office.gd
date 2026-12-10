@@ -1,15 +1,14 @@
 extends Node2D
 
-@onready var player: CharacterBody2D = $Player
-@onready var interaction_ui: CanvasLayer = $InteractionUI
-@onready var game_clock: CanvasLayer = $GameClock
-@onready var phone_event: Node = $PhoneEvent
-@onready var dialogue_ui: CanvasLayer = $DialogueUI
+@onready var player = $Player
+@onready var interaction_ui = $InteractionUI
+@onready var game_clock = $GameClock
+@onready var phone_event = $PhoneEvent
+@onready var dialogue_ui = $DialogueUI
 
-@onready var phone: Area2D = $Phone
-@onready var monitor: Area2D = $Monitor
-
-@onready var phone_hint: Label = $PhoneHint
+@onready var phone = $Phone
+@onready var monitor = $Monitor
+@onready var phone_hint = $PhoneHint
 
 
 func _ready() -> void:
