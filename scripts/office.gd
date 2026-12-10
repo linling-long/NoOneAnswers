@@ -71,6 +71,10 @@ extends Node2D
 )
 @onready var door_knock_label = $OfficeUI/DoorKnockLabel
 
+@onready var door_window_view = $OfficeDoor/DoorWindowView
+@onready var window_figure = $OfficeDoor/DoorWindowView/WindowFigure
+@onready var door_handle = $OfficeDoor/DoorVisual/DoorHandle
+
 var has_basement_key: bool = false
 var has_found_404_clue: bool = false
 var basement_unlocked: bool = false
@@ -113,6 +117,24 @@ var second_archive_photo_revealed: bool = false
 var photo_warning_dialogue_pending: bool = false
 var photo_view_dialogue_pending: bool = false
 var photo_knock_sequence_running: bool = false
+
+# 第十四阶段：门外没有人
+var hallway_unlocked: bool = false
+var office_door_opened_stage14: bool = false
+var hallway_entered: bool = false
+var hallway_returned: bool = false
+var stage14_finished: bool = false
+
+var stage14_dialogue_pending: bool = false
+var stage14_monitor_pending: bool = false
+
+var door_window_checked: bool = false
+var door_handle_moved: bool = false
+var door_handle_moving: bool = false
+
+var door_window_dialogue_pending: bool = false
+var stage14_handle_dialogue_pending: bool = false
+var stage14_monitor_shown: bool = false
 
 # 区分不同剧情对白结束后的动作
 var stage9_dialogue_pending: bool = false
@@ -216,6 +238,10 @@ func _ready() -> void:
 
 	door_knock_label.hide()
 
+	# 第十四阶段：观察窗特写与窗内人影初始都不可见
+	door_window_view.hide()
+	window_figure.hide()
+
 	photo_anomaly.warning_revealed.connect(
 		_on_photo_warning_revealed
 	)
@@ -238,6 +264,13 @@ func _ready() -> void:
 
 	if GameState.returning_from_door_317:
 		start_return_sequence.call_deferred()
+
+	# 第十四阶段：刚从空走廊回到值班室
+	if GameState.stage14_returned_from_hallway:
+		GameState.stage14_returned_from_hallway = false
+		hallway_returned = true
+
+		start_stage14_return_event.call_deferred()
 
 
 func start_return_sequence() -> void:
@@ -300,7 +333,7 @@ func _on_player_interactable_used(area: Area2D) -> void:
 		return
 
 	if area.is_in_group("office_door"):
-		open_office_door()
+		investigate_stage14_door()
 		return
 
 	if area.is_in_group("outside_id"):
@@ -634,6 +667,24 @@ func _on_loop_dialogue_finished() -> void:
 		photo_warning_dialogue_pending = false
 
 		start_door_knocks()
+
+	# 第十四阶段：观察窗对白结束，收起特写
+	elif door_window_dialogue_pending:
+		door_window_dialogue_pending = false
+
+		door_window_view.hide()
+
+	# 第十四阶段：门把手对白结束，把移动权还给玩家
+	elif stage14_handle_dialogue_pending:
+		stage14_handle_dialogue_pending = false
+
+		player.can_move = true
+
+	# 第十四阶段：回到值班室的对白结束，监控出现异常
+	elif stage14_dialogue_pending:
+		stage14_dialogue_pending = false
+
+		show_stage14_monitor_anomaly()
 
 
 func investigate_loop_record() -> void:
@@ -1210,3 +1261,194 @@ func start_door_knocks() -> void:
 	photo_knock_sequence_running = false
 
 	print("第十三阶段结束：门外有人敲门。")
+
+	# 第十四阶段：敲门结束后，门自己关上，玩家重新可以开门
+	unlock_stage14_door()
+
+
+func unlock_stage14_door() -> void:
+	if hallway_unlocked:
+		return
+
+	hallway_unlocked = true
+
+	door_hint.hide()
+
+	# 第十阶段里门是被打开过的，这里让它自己慢慢合上
+	await get_tree().create_timer(0.6).timeout
+
+	var close_tween := create_tween()
+	close_tween.tween_property(
+		door_visual,
+		"rotation_degrees",
+		0.0,
+		1.0
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+	await close_tween.finished
+
+	if is_instance_valid(office_door):
+		office_door.show()
+		office_door.set_deferred("monitoring", true)
+		office_door.set_deferred("monitorable", true)
+
+	door_hint.text = "E - OPEN DOOR"
+	door_hint.show()
+
+	print("第十四阶段：值班室门已经解锁。")
+
+
+func investigate_stage14_door() -> void:
+	# 还没进入第十四阶段时，沿用第十阶段的开门事件
+	if not hallway_unlocked:
+		open_office_door()
+		return
+
+	if stage14_finished:
+		return
+
+	# 第一次按 E：透过观察窗往外看
+	if not door_window_checked:
+		door_window_checked = true
+
+		door_window_view.show()
+		window_figure.hide()
+
+		door_window_dialogue_pending = true
+
+		var window_lines: Array[String] = [
+			"门外有人吗？",
+			"……",
+			"什么都看不见。",
+			"走廊里没有人。"
+		]
+
+		loop_dialogue.play_dialogue(window_lines)
+		return
+
+	# 第二次按 E：门把手自己转动
+	if not door_handle_moved:
+		door_handle_moved = true
+		move_door_handle()
+		return
+
+	# 第三次按 E：开门进入走廊
+	open_stage14_door()
+
+
+func move_door_handle() -> void:
+	if door_handle_moving:
+		return
+
+	door_handle_moving = true
+	player.can_move = false
+
+	var tween := create_tween()
+
+	tween.tween_property(
+		door_handle,
+		"rotation_degrees",
+		-25.0,
+		0.8
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+	await tween.finished
+
+	var handle_lines: Array[String] = [
+		"……",
+		"门把手动了。",
+		"但是外面没有人。"
+	]
+
+	stage14_handle_dialogue_pending = true
+
+	loop_dialogue.play_dialogue(handle_lines)
+
+
+func open_stage14_door() -> void:
+	if office_door_opened_stage14:
+		return
+
+	office_door_opened_stage14 = true
+	player.can_move = false
+
+	door_hint.hide()
+
+	var tween := create_tween()
+
+	tween.tween_property(
+		door_visual,
+		"rotation_degrees",
+		-85.0,
+		1.2
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+	await tween.finished
+
+	hallway_entered = true
+
+	GameState.stage14_entered_hallway = true
+
+	get_tree().change_scene_to_file("res://scenes/empty_hallway.tscn")
+
+
+func start_stage14_return_event() -> void:
+	if stage14_finished:
+		return
+
+	stage14_finished = true
+	stage14_dialogue_pending = true
+
+	player.can_move = false
+
+	var return_lines: Array[String] = [
+		"走廊里没有人。",
+		"门外什么都没有。",
+		"可是……",
+		"监控怎么还亮着？"
+	]
+
+	loop_dialogue.play_dialogue(return_lines)
+
+
+func show_stage14_monitor_anomaly() -> void:
+	if stage14_monitor_shown:
+		return
+
+	stage14_monitor_shown = true
+
+	monitor_anomaly.show()
+	monitor_warning.hide()
+	monitor_static.hide()
+
+	var echoes := get_tree().get_nodes_in_group("stage14_monitor_echo")
+
+	if echoes.is_empty():
+		push_warning("没有找到 stage14_monitor_echo 节点。")
+		player.can_move = true
+		return
+
+	var echo = echoes[0]
+
+	# 钉在监控画面里，不再跟随玩家
+	echo.stage14_locked = true
+	echo.stage14_position = Vector2(250, 92)
+	echo.rotation = 0.0
+	echo.modulate = Color(1.0, 1.0, 1.0, 1.0)
+	echo.show()
+
+	# 对白会暂停场景树，先把坐标落到位，人影不会停在 (0,0)
+	echo.position = echo.stage14_position
+
+	var monitor_lines: Array[String] = [
+		"等等。",
+		"那个人……",
+		"为什么站在门外？",
+		"那明明是我。"
+	]
+
+	loop_dialogue.play_dialogue(monitor_lines)
+
+	player.can_move = true
+
+	print("第十四阶段：监控显示玩家站在门外。")

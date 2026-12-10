@@ -561,8 +561,8 @@ offset_right = 320.0
 offset_bottom = 135.0
 color = Color(0.298039, 0.901961, 0.501961, 0.12)
 
-[node name="PlayerEcho" type="Polygon2D" parent="MonitorAnomaly/MonitorFeed/SubViewport"]
-scale = Vector2(1.6, 1.6)
+[node name="PlayerEcho" type="Polygon2D" parent="MonitorAnomaly/MonitorFeed/SubViewport" groups=["stage14_monitor_echo"]]
+scale = Vector2(2.4, 2.4)
 color = Color(0.75, 0.8, 0.85, 0.9)
 script = ExtResource("10_echo")
 delay_seconds = 3.0
@@ -602,9 +602,35 @@ collision_mask = 0
 color = Color(0.188235, 0.160784, 0.141176, 1)
 polygon = PackedVector2Array(0, -65, 64, -65, 64, 65, 0, 65)
 
+[node name="DoorWindow" type="Polygon2D" parent="OfficeDoor/DoorVisual"]
+color = Color(0.117647, 0.133333, 0.156863, 1)
+polygon = PackedVector2Array(14, -50, 50, -50, 50, -18, 14, -18)
+
 [node name="DoorHandle" type="Polygon2D" parent="OfficeDoor/DoorVisual"]
+position = Vector2(52, 0)
 color = Color(0.552941, 0.470588, 0.278431, 1)
-polygon = PackedVector2Array(46, -8, 58, -8, 58, 8, 46, 8)
+polygon = PackedVector2Array(-6, -8, 6, -8, 6, 8, -6, 8)
+
+[node name="DoorWindowView" type="ColorRect" parent="OfficeDoor"]
+visible = false
+offset_left = 8.0
+offset_top = -62.0
+offset_right = 228.0
+offset_bottom = 58.0
+color = Color(0.0509804, 0.0588235, 0.0705882, 1)
+
+[node name="GlassPane" type="ColorRect" parent="OfficeDoor/DoorWindowView"]
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 210.0
+offset_bottom = 110.0
+color = Color(0.156863, 0.176471, 0.203922, 1)
+
+[node name="WindowFigure" type="Polygon2D" parent="OfficeDoor/DoorWindowView"]
+visible = false
+position = Vector2(110, 60)
+color = Color(0.0431373, 0.0431373, 0.0509804, 1)
+polygon = PackedVector2Array(-10, -30, 10, -30, 13, -17, 10, 10, 16, 30, -16, 30, -10, 10, -13, -17)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="OfficeDoor"]
 position = Vector2(32, 0)

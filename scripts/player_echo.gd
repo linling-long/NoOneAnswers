@@ -15,6 +15,10 @@ var room_center: Vector2 = Vector2.ZERO
 # 监控画面中心（SubViewport 尺寸的一半），人影以这里为原点
 var feed_offset: Vector2 = Vector2.ZERO
 
+# 第十四阶段：剧情把人影钉死在画面里的某个位置，不再跟随玩家
+var stage14_locked: bool = false
+var stage14_position: Vector2 = Vector2.ZERO
+
 
 func setup(target: Node2D, center: Vector2) -> void:
 	player_ref = target
@@ -22,6 +26,9 @@ func setup(target: Node2D, center: Vector2) -> void:
 
 
 func _ready() -> void:
+	# 剧情对白会暂停场景树，人影仍然需要停在指定位置
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
 	color = Color(0.75, 0.8, 0.85, 0.9)
 
 	# 简单的人形轮廓
@@ -42,6 +49,11 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	# 第十四阶段：被剧情锁定时不跟随玩家，也不再记录历史
+	if stage14_locked:
+		position = stage14_position
+		return
+
 	if player_ref == null:
 		return
 
