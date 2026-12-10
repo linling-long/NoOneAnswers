@@ -89,11 +89,17 @@ func interact_with_object() -> void:
 	if not is_instance_valid(current_interactable):
 		return
 
-	# 剧情电话交给 Office 中的电话事件系统处理。
-	if current_interactable.is_in_group("story_phone"):
+	# 所有剧情物品交给 Office 处理。
+	if (
+		current_interactable.is_in_group("story_phone")
+		or current_interactable.is_in_group("story_404")
+		or current_interactable.is_in_group("story_key")
+		or current_interactable.is_in_group("basement_door")
+	):
 		interactable_used.emit(current_interactable)
 		return
 
+	# 普通物品仍然使用原来的调查系统。
 	if not current_interactable.has_method("get_inspection_data"):
 		return
 
