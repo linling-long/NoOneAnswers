@@ -17,4 +17,4 @@ Thumbs.db
 desktop.ini
 .DS_Store
 # 文档截图的 Godot 导入缓存（PNG 本身入库）
-docs/screenshots/*.import
+docs/screenshots/**/*.import

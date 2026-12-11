@@ -1,4 +1,4 @@
-[gd_scene load_steps=50 format=3]
+[gd_scene load_steps=54 format=3]
 
 [ext_resource type="Script" path="res://scripts/office.gd" id="1_office"]
 [ext_resource type="PackedScene" path="res://scenes/components/player.tscn" id="2_player"]
@@ -29,6 +29,10 @@
 [ext_resource type="PackedScene" path="res://scenes/components/props/computer.tscn" id="prop_computer"]
 [ext_resource type="PackedScene" path="res://scenes/components/props/printer.tscn" id="prop_printer"]
 [ext_resource type="PackedScene" path="res://scenes/components/props/chair.tscn" id="prop_chair"]
+[ext_resource type="PackedScene" path="res://scenes/components/room_shell.tscn" id="prop_room"]
+[ext_resource type="PackedScene" path="res://scenes/components/props/logbook.tscn" id="prop_logbook"]
+[ext_resource type="PackedScene" path="res://scenes/components/props/monitor.tscn" id="prop_monitor"]
+[ext_resource type="PackedScene" path="res://scenes/components/interact_prompt.tscn" id="prop_prompt"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
 size = Vector2(1080, 30)
@@ -160,30 +164,6 @@ z_index = -20
 color = Color(0.0313726, 0.0392157, 0.0509804, 1)
 polygon = PackedVector2Array(-40, -40, 1320, -40, 1320, 760, -40, 760)
 
-[node name="WallBandTop" type="Polygon2D" parent="Environment"]
-z_index = -19
-color = Color(0.0862745, 0.101961, 0.12549, 1)
-polygon = PackedVector2Array(56, 56, 1224, 56, 1224, 100, 56, 100)
-
-[node name="WallBandBottom" type="Polygon2D" parent="Environment"]
-z_index = -19
-color = Color(0.0784314, 0.0901961, 0.113725, 1)
-polygon = PackedVector2Array(56, 620, 1224, 620, 1224, 664, 56, 664)
-
-[node name="WallBandLeft" type="Polygon2D" parent="Environment"]
-z_index = -19
-color = Color(0.0705882, 0.0823529, 0.101961, 1)
-polygon = PackedVector2Array(56, 100, 100, 100, 100, 620, 56, 620)
-
-[node name="WallBandRight" type="Polygon2D" parent="Environment"]
-z_index = -19
-color = Color(0.0705882, 0.0823529, 0.101961, 1)
-polygon = PackedVector2Array(1180, 100, 1224, 100, 1224, 620, 1180, 620)
-
-[node name="Floor" type="Polygon2D" parent="Environment"]
-color = Color(0.12549, 0.164706, 0.196078, 1)
-polygon = PackedVector2Array(100, 100, 1180, 100, 1180, 620, 100, 620)
-
 [node name="WallTop" type="StaticBody2D" parent="Environment"]
 position = Vector2(640, 85)
 collision_layer = 1
@@ -219,6 +199,9 @@ shape = SubResource("RectangleShape2D_wall_right")
 [node name="Desk" parent="Environment" instance=ExtResource("prop_desk")]
 position = Vector2(860, 520)
 
+[node name="RoomShell" parent="Environment" instance=ExtResource("prop_room")]
+position = Vector2(640, 360)
+
 [node name="RoomLighting" type="CanvasModulate" parent="."]
 color = Color(0.68, 0.74, 0.86, 1)
 
@@ -230,6 +213,8 @@ position = Vector2(640, 360)
 position = Vector2(400, 280)
 object_title = "值班电话"
 object_description = "一部老式黑色电话。\n电话线已经有些老化。\n显示屏上没有来电号码。\n可是听筒里，似乎传来了微弱的呼吸声。"
+
+[node name="Prompt" parent="Phone" instance=ExtResource("prop_prompt")]
 
 [node name="Visual" parent="Phone" index="0"]
 visible = false
@@ -264,6 +249,8 @@ position = Vector2(720, 142)
 object_title = "墙上的钟"
 object_description = "秒针停在 03:17。"
 
+[node name="Prompt" parent="Stage18Clock" instance=ExtResource("prop_prompt")]
+
 [node name="Visual" parent="Stage18Clock" index="0"]
 color = Color(0.105882, 0.117647, 0.137255, 1)
 polygon = PackedVector2Array(-62, -20, 62, -20, 62, 20, -62, 20)
@@ -287,6 +274,8 @@ position = Vector2(330, 470)
 object_title = "旧值班记录"
 object_description = "一张泛黄的值班记录。"
 
+[node name="Prompt" parent="EmployeeLog" instance=ExtResource("prop_prompt")]
+
 [node name="Visual" parent="EmployeeLog" index="0"]
 color = Color(0.760784, 0.717647, 0.611765, 1)
 polygon = PackedVector2Array(-26, -18, 26, -18, 26, 18, -26, 18)
@@ -307,15 +296,31 @@ position = Vector2(850, 260)
 object_title = "监控显示器"
 object_description = "屏幕上显示着公寓楼的四个监控画面。\n走廊、楼梯、地下室……\n第四个画面却显示着一面白色的墙。\n画面右下角的时间停留在 03:17。"
 
+[node name="Prompt" parent="Monitor" instance=ExtResource("prop_prompt")]
+
 [node name="AnomalySilhouette" type="Polygon2D" parent="Monitor"]
 visible = false
 color = Color(0, 0, 0, 1)
 polygon = PackedVector2Array(-5, -12, 5, -12, 8, 8, -8, 8)
 
+[node name="MonitorArt" parent="Monitor" instance=ExtResource("prop_monitor")]
+position = Vector2(0, 0)
+
+[node name="Visual" parent="Monitor" index="0"]
+visible = false
+
 [node name="Logbook" parent="." instance=ExtResource("3_interactable")]
 position = Vector2(650, 500)
 object_title = "值班日志"
 object_description = "这是一本已经泛黄的值班记录。\n最后一页写着：\n03:17，不要接听来自 404 的电话。\n如果电话响了，就不要回头。"
+
+[node name="LogbookArt" parent="Logbook" instance=ExtResource("prop_logbook")]
+position = Vector2(0, 0)
+
+[node name="Prompt" parent="Logbook" instance=ExtResource("prop_prompt")]
+
+[node name="Visual" parent="Logbook" index="0"]
+visible = false
 
 [node name="Room404Clue" parent="." instance=ExtResource("3_interactable") groups=["story_404"]]
 monitoring = false
@@ -323,6 +328,8 @@ monitorable = false
 position = Vector2(1050, 350)
 object_title = "404"
 object_description = "你盯着墙上的门牌。\n\n404。\n\n你确定刚才这里什么都没有。\n\n门牌表面有一道新鲜的划痕。\n你伸手触碰它，发现它竟然是温热的。\n\n门牌下面有一行很小的字：\n“地下室的门，从里面才能打开。”"
+
+[node name="Prompt" parent="Room404Clue" instance=ExtResource("prop_prompt")]
 
 [node name="Visual" parent="Room404Clue" index="0"]
 color = Color(0.588235, 0.211765, 0.235294, 1)
@@ -339,6 +346,8 @@ position = Vector2(300, 520)
 object_title = "地下室钥匙"
 object_description = "一把冰冷的旧钥匙。\n钥匙上刻着一行模糊的数字：B-01。\n它看起来已经很久没有被使用过了。\n但钥匙齿上没有任何灰尘。"
 
+[node name="Prompt" parent="BasementKey" instance=ExtResource("prop_prompt")]
+
 [node name="Visual" parent="BasementKey" index="0"]
 color = Color(0.937255, 0.898039, 0.607843, 1)
 polygon = PackedVector2Array(-15, -10, 15, -10, 15, 10, -15, 10)
@@ -353,6 +362,8 @@ monitorable = false
 position = Vector2(1080, 550)
 object_title = "地下室入口"
 object_description = "一扇沉重的铁门。\n门上没有把手，只有一个老式锁孔。\n锁孔周围有明显的划痕。\n门后似乎传来了很轻的敲击声。"
+
+[node name="Prompt" parent="BasementDoor" instance=ExtResource("prop_prompt")]
 
 [node name="Visual" parent="BasementDoor" index="0"]
 color = Color(0.231373, 0.239216, 0.258824, 1)
@@ -629,6 +640,8 @@ position = Vector2(700, 470)
 collision_layer = 2
 collision_mask = 0
 
+[node name="Prompt" parent="EmployeeFile" instance=ExtResource("prop_prompt")]
+
 [node name="Paper" type="Polygon2D" parent="EmployeeFile"]
 color = Color(0.839216, 0.827451, 0.784314, 1)
 polygon = PackedVector2Array(-24, -20, 24, -20, 24, 20, -24, 20)
@@ -654,6 +667,8 @@ position = Vector2(890, 350)
 collision_layer = 2
 collision_mask = 0
 
+[node name="Prompt" parent="MonitorPhoto" instance=ExtResource("prop_prompt")]
+
 [node name="Photo" type="Polygon2D" parent="MonitorPhoto"]
 color = Color(0.427451, 0.462745, 0.501961, 1)
 polygon = PackedVector2Array(-24, -18, 24, -18, 24, 18, -24, 18)
@@ -670,6 +685,8 @@ visible = false
 position = Vector2(320, 350)
 collision_layer = 2
 collision_mask = 0
+
+[node name="Prompt" parent="PhoneNote" instance=ExtResource("prop_prompt")]
 
 [node name="Note" type="Polygon2D" parent="PhoneNote"]
 color = Color(0.847059, 0.815686, 0.694118, 1)
@@ -765,6 +782,8 @@ position = Vector2(150, 300)
 collision_layer = 2
 collision_mask = 0
 
+[node name="Prompt" parent="OfficeDoor" instance=ExtResource("prop_prompt")]
+
 [node name="DoorVisual" type="Node2D" parent="OfficeDoor"]
 
 [node name="DoorPanel" type="Polygon2D" parent="OfficeDoor/DoorVisual"]
@@ -836,6 +855,8 @@ position = Vector2(52, 300)
 collision_layer = 2
 collision_mask = 0
 
+[node name="Prompt" parent="OutsideID" instance=ExtResource("prop_prompt")]
+
 [node name="Card" type="Polygon2D" parent="OutsideID"]
 color = Color(0.827451, 0.803922, 0.694118, 1)
 polygon = PackedVector2Array(-13, -17, 13, -17, 13, 17, -13, 17)
@@ -879,6 +900,8 @@ monitorable = false
 position = Vector2(1050, 160)
 collision_layer = 2
 collision_mask = 0
+
+[node name="Prompt" parent="ArchiveCabinet" instance=ExtResource("prop_prompt")]
 
 [node name="CabinetBody" type="Polygon2D" parent="ArchiveCabinet"]
 color = Color(0.156863, 0.14902, 0.137255, 1)
@@ -1319,6 +1342,8 @@ position = Vector2(780, 430)
 object_title = "多出来的椅子"
 object_description = "有人坐过这里。"
 
+[node name="Prompt" parent="SecondChair" instance=ExtResource("prop_prompt")]
+
 [node name="Visual" parent="SecondChair" index="0"]
 visible = false
 color = Color(0.243137, 0.211765, 0.176471, 1)
@@ -1347,6 +1372,8 @@ monitorable = false
 position = Vector2(500, 420)
 object_title = "第二份员工记录"
 object_description = "两个人的值班时间完全相同。"
+
+[node name="Prompt" parent="SecondEmployeeRecord" instance=ExtResource("prop_prompt")]
 
 [node name="Visual" parent="SecondEmployeeRecord" index="0"]
 color = Color(0.803922, 0.788235, 0.741176, 1)
@@ -1387,6 +1414,8 @@ monitorable = false
 position = Vector2(420, 560)
 object_title = "换班申请"
 object_description = "一张还没被批准的申请。"
+
+[node name="Prompt" parent="Stage19Note" instance=ExtResource("prop_prompt")]
 
 [node name="Visual" parent="Stage19Note" index="0"]
 color = Color(0.85098, 0.843137, 0.792157, 1)
@@ -1516,6 +1545,8 @@ monitorable = false
 position = Vector2(990, 260)
 object_title = "员工档案 #001"
 object_description = "照片被人撕掉了。"
+
+[node name="Prompt" parent="Employee001Record" instance=ExtResource("prop_prompt")]
 
 [node name="Visual" parent="Employee001Record" index="0"]
 color = Color(0.788235, 0.768627, 0.698039, 1)
@@ -1810,6 +1841,8 @@ collision_mask = 0
 object_title = "员工打印机"
 object_description = "它自己吐出了一张纸。"
 
+[node name="Prompt" parent="EmployeePrinter" instance=ExtResource("prop_prompt")]
+
 [node name="PrinterBody" type="Polygon2D" parent="EmployeePrinter"]
 visible = false
 color = Color(0.203922, 0.211765, 0.239216, 1)
@@ -1848,6 +1881,8 @@ collision_mask = 0
 object_title = "员工资料电脑"
 object_description = "屏幕还亮着，员工数据库没有退出。"
 
+[node name="Prompt" parent="EmployeeComputer" instance=ExtResource("prop_prompt")]
+
 [node name="ComputerBody" type="Polygon2D" parent="EmployeeComputer"]
 visible = false
 color = Color(0.203922, 0.211765, 0.239216, 1)
@@ -1881,6 +1916,8 @@ collision_layer = 2
 collision_mask = 0
 object_title = "员工 #001 的档案照片"
 object_description = "一张空白的证件照。"
+
+[node name="Prompt" parent="Stage21Photo" instance=ExtResource("prop_prompt")]
 
 [node name="PhotoCard" type="Polygon2D" parent="Stage21Photo"]
 color = Color(0.760784, 0.756863, 0.721569, 1)
@@ -2083,6 +2120,8 @@ collision_mask = 0
 object_title = "值班日志"
 object_description = "今天的两份记录。"
 
+[node name="Prompt" parent="DuplicateShiftLog" instance=ExtResource("prop_prompt")]
+
 [node name="LogBackground" type="Polygon2D" parent="DuplicateShiftLog"]
 color = Color(0.85098, 0.843137, 0.792157, 1)
 polygon = PackedVector2Array(-26, -20, 26, -20, 26, 20, -26, 20)
@@ -2109,6 +2148,8 @@ collision_layer = 2
 collision_mask = 0
 object_title = "员工证"
 object_description = "没有照片的员工证。"
+
+[node name="Prompt" parent="NextShiftID" instance=ExtResource("prop_prompt")]
 
 [node name="IDBackground" type="Polygon2D" parent="NextShiftID"]
 color = Color(0.760784, 0.756863, 0.721569, 1)
@@ -2184,6 +2225,8 @@ collision_mask = 0
 object_title = "值班日志"
 object_description = "自动翻开的一页。"
 
+[node name="Prompt" parent="FinalShiftLog" instance=ExtResource("prop_prompt")]
+
 [node name="LogBackground" type="Polygon2D" parent="FinalShiftLog"]
 color = Color(0.85098, 0.843137, 0.792157, 1)
 polygon = PackedVector2Array(-26, -20, 26, -20, 26, 20, -26, 20)
@@ -2230,6 +2273,8 @@ collision_layer = 2
 collision_mask = 0
 object_title = "名单"
 object_description = "新的排班表。"
+
+[node name="Prompt" parent="FinalRoster" instance=ExtResource("prop_prompt")]
 
 [node name="RosterBackground" type="Polygon2D" parent="FinalRoster"]
 color = Color(0.870588, 0.862745, 0.823529, 1)

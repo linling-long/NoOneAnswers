@@ -91,6 +91,7 @@ func _on_interaction_area_entered(area: Area2D) -> void:
 
 func _on_interaction_area_exited(area: Area2D) -> void:
 	nearby_interactables.erase(area)
+	_clear_prompt(area)
 	update_current_interactable()
 
 
@@ -98,6 +99,7 @@ func forget_interactable(area: Area2D) -> void:
 	# 交互物被隐藏、且没有触发 area_exited 时，手动把它从检测列表里去掉，
 	# 否则它还会继续占用"最近目标"，挡住新出现的对象。
 	nearby_interactables.erase(area)
+	_clear_prompt(area)
 	update_current_interactable()
 
 
@@ -117,6 +119,31 @@ func update_current_interactable() -> void:
 		if distance < closest_distance:
 			closest_distance = distance
 			current_interactable = area
+
+	_notify_prompt_states()
+
+
+## 只改交互物的视觉提示状态，不参与目标选择，也不影响交互半径与触发条件。
+func _notify_prompt_states() -> void:
+	for area in nearby_interactables:
+		if not is_instance_valid(area):
+			continue
+		if area == current_interactable:
+			_set_prompt(area, "target")
+		else:
+			_set_prompt(area, "near")
+
+
+func _clear_prompt(area: Area2D) -> void:
+	_set_prompt(area, "normal")
+
+
+func _set_prompt(area: Area2D, state: String) -> void:
+	if not is_instance_valid(area):
+		return
+	var prompt := area.get_node_or_null("Prompt")
+	if prompt != null and prompt.has_method("set_state"):
+		prompt.set_state(state)
 
 
 func interact_with_object() -> void:

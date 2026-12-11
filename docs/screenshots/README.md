@@ -41,3 +41,20 @@ $g = "E:\Godot\Godot_v4.7.2-stable\Godot_v4.7.2-stable_win64_console.exe"
      --script res://tools/shot_p1.gd -- "D:/Games/NoOneAnswers/docs/screenshots/stage26-p1"
 ```
 
+
+## stage26-p1b
+
+第二十六阶段 26.2.1（房间视觉层次 + 交互物视觉统一）。
+
+- `p1b-room-before.png` / `p1b-room-after.png`：同一角度房间层次对照
+- `p1b-logbook-before.png`：改造前还是 40x40 琥珀方块
+- `p1b-logbook-normal/near/target.png`：值班日志的普通 / 靠近 / 当前目标三态
+- `p1b-monitor-normal/target.png`：监控显示器的普通 / 当前目标态
+- `p1b-door-target.png`：其它交互物只多括角，本体美术不变
+
+这批截图不临时打开任何剧情资产，拍的是真实 stage1 画面。
+
+```powershell
+& $g --path . --resolution 1280x720 --quit-after 1200 `
+     --script res://tools/shot_p1b.gd -- "D:/Games/NoOneAnswers/docs/screenshots/stage26-p1b"
+```

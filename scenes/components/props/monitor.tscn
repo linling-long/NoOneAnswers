@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[node name="PropVisual" type="Node2D"]
+
+[node name="Bracket" type="Polygon2D" parent="."]
+color = Color(0.1294, 0.1412, 0.1647, 1.0000)
+polygon = PackedVector2Array(-26.0, 42.0, 26.0, 42.0, 22.0, 60.0, -22.0, 60.0)
+
+[node name="BracketShadow" type="Polygon2D" parent="."]
+color = Color(0.0000, 0.0000, 0.0000, 0.3500)
+polygon = PackedVector2Array(-22.0, 56.0, 22.0, 56.0, 18.0, 66.0, -18.0, 66.0)
+
+[node name="Bezel" type="Polygon2D" parent="."]
+color = Color(0.1412, 0.1529, 0.1765, 1.0000)
+polygon = PackedVector2Array(-66.0, -52.0, 66.0, -52.0, 66.0, 44.0, -66.0, 44.0)
+
+[node name="BezeEdge" type="Polygon2D" parent="."]
+color = Color(0.1765, 0.1882, 0.2157, 1.0000)
+polygon = PackedVector2Array(-62.0, -48.0, 62.0, -48.0, 62.0, 40.0, -62.0, 40.0)
+
+[node name="Screen" type="Polygon2D" parent="."]
+color = Color(0.0627, 0.0863, 0.0863, 1.0000)
+polygon = PackedVector2Array(-56.0, -42.0, 56.0, -42.0, 56.0, 34.0, -56.0, 34.0)
+
+[node name="ScreenGlow" type="Polygon2D" parent="."]
+color = Color(0.1039, 0.1843, 0.1647, 0.5500)
+polygon = PackedVector2Array(-52.0, -38.0, 52.0, -38.0, 52.0, -6.0, -52.0, -6.0)
+
+[node name="Feed1" type="Polygon2D" parent="."]
+color = Color(0.0863, 0.1294, 0.1216, 1.0000)
+polygon = PackedVector2Array(-50.0, -36.0, -6.0, -36.0, -6.0, 2.0, -50.0, 2.0)
+
+[node name="Feed2" type="Polygon2D" parent="."]
+color = Color(0.0863, 0.1294, 0.1216, 1.0000)
+polygon = PackedVector2Array(2.0, -36.0, 46.0, -36.0, 46.0, 2.0, 2.0, 2.0)
+
+[node name="Feed3" type="Polygon2D" parent="."]
+color = Color(0.0863, 0.1294, 0.1216, 1.0000)
+polygon = PackedVector2Array(-50.0, 8.0, -6.0, 8.0, -6.0, 28.0, -50.0, 28.0)
+
+[node name="Feed4" type="Polygon2D" parent="."]
+color = Color(0.1176, 0.1451, 0.1373, 1.0000)
+polygon = PackedVector2Array(2.0, 8.0, 46.0, 8.0, 46.0, 28.0, 2.0, 28.0)
+
+[node name="Feed1Line" type="Polygon2D" parent="."]
+color = Color(0.2118, 0.3216, 0.3020, 0.6000)
+polygon = PackedVector2Array(-46.0, -28.0, -12.0, -28.0, -12.0, -26.0, -46.0, -26.0)
+
+[node name="Feed2Line" type="Polygon2D" parent="."]
+color = Color(0.2118, 0.3216, 0.3020, 0.5000)
+polygon = PackedVector2Array(6.0, -20.0, 40.0, -20.0, 40.0, -18.0, 6.0, -18.0)
+
+[node name="Feed3Line" type="Polygon2D" parent="."]
+color = Color(0.2118, 0.3216, 0.3020, 0.4500)
+polygon = PackedVector2Array(-46.0, 14.0, -16.0, 14.0, -16.0, 16.0, -46.0, 16.0)
+
+[node name="Scan1" type="Polygon2D" parent="."]
+color = Color(0.0000, 0.0000, 0.0000, 0.3500)
+polygon = PackedVector2Array(-56.0, -30.0, 56.0, -30.0, 56.0, -29.0, -56.0, -29.0)
+
+[node name="Scan2" type="Polygon2D" parent="."]
+color = Color(0.0000, 0.0000, 0.0000, 0.3500)
+polygon = PackedVector2Array(-56.0, -12.0, 56.0, -12.0, 56.0, -11.0, -56.0, -11.0)
+
+[node name="Scan3" type="Polygon2D" parent="."]
+color = Color(0.0000, 0.0000, 0.0000, 0.3500)
+polygon = PackedVector2Array(-56.0, 6.0, 56.0, 6.0, 56.0, 7.0, -56.0, 7.0)
+
+[node name="Scan4" type="Polygon2D" parent="."]
+color = Color(0.0000, 0.0000, 0.0000, 0.3500)
+polygon = PackedVector2Array(-56.0, 22.0, 56.0, 22.0, 56.0, 23.0, -56.0, 23.0)
+
+[node name="Panel" type="Polygon2D" parent="."]
+color = Color(0.1098, 0.1216, 0.1412, 1.0000)
+polygon = PackedVector2Array(-66.0, 34.0, 66.0, 34.0, 66.0, 44.0, -66.0, 44.0)
+
+[node name="PanelLine" type="Polygon2D" parent="."]
+color = Color(0.3020, 0.3255, 0.3569, 0.7000)
+polygon = PackedVector2Array(-60.0, 38.0, -16.0, 38.0, -16.0, 40.0, -60.0, 40.0)
+
+[node name="PowerLed" type="Polygon2D" parent="."]
+color = Color(0.6392, 0.1647, 0.1529, 0.9500)
+polygon = PackedVector2Array(46.0, 37.0, 52.0, 37.0, 52.0, 42.0, 46.0, 42.0)
