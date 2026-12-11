@@ -19,6 +19,9 @@ const SFX_FILES := {
 	"paper_flip": "paper_flip.wav",
 	"stamp": "stamp.wav",
 	"chair_move": "chair_move.wav",
+	"door_open": "door_open.wav",
+	"lights_out": "lights_out.wav",
+	"speaker": "speaker.wav",
 	"printer_start": "printer_start.wav",
 	"printer_feed": "printer_feed.wav",
 	"phone_pickup": "phone_pickup.wav",
@@ -31,6 +34,7 @@ const RING_FILE := "phone_ring.wav"
 const AMBIENCE_FILES := {
 	"aircon": "amb_aircon.wav",
 	"horror": "amb_horror.wav",
+	"wind": "amb_wind.wav",
 }
 
 var sfx_player: AudioStreamPlayer = null

@@ -242,6 +242,56 @@ def amb_horror():
     return body
 
 
+def door_open():
+    """门轴：低频吱呀（频率抖动）+ 门锁咔哒"""
+    dur = 1.3
+    n = int(SR * dur)
+    out = []
+    phase = 0.0
+    for i in range(n):
+        t = i / SR
+        # 吱呀声主体在 220~380Hz 之间慢慢爬升，带不规则抖动
+        f = 220.0 + 90.0 * (t / dur) + 18.0 * math.sin(2.0 * math.pi * 5.0 * t)
+        phase += 2.0 * math.pi * f / SR
+        env = math.sin(math.pi * (t / dur)) ** 1.3
+        out.append(0.45 * env * math.sin(phase))
+    creak = mix(out, gain(lowpass(noise(dur, 0.35), 900.0), 0.4))
+    latch = decay(mix(sine(1400.0, 0.04, 0.3), highpass(noise(0.04, 0.5), 2000.0)), 0.03, 6.0)
+    return mix(creak, concat(silence(0.06), latch) + silence(0.2))
+
+
+def lights_out():
+    """走廊灯灭：电流爆音 + 灯丝嗡声断掉"""
+    crackle = decay(highpass(noise(0.16, 0.9), 1800.0), 0.12, 5.0)
+    hum = decay(sine(100.0, 0.5, 0.5), 0.35, 3.0)
+    hum2 = decay(sine(50.0, 0.6, 0.4), 0.4, 3.0)
+    tail = decay(lowpass(noise(0.7, 0.25), 400.0), 0.6, 2.5)
+    return mix(concat(crackle, silence(0.4)), hum, hum2, concat(silence(0.1), tail))
+
+
+def speaker():
+    """广播提示音：两声闷响的叮，带失真和底噪"""
+    def ding(freq, dur, amp):
+        body = sine(freq, dur, amp)
+        body = lowpass(body, 1800.0)
+        return attack(decay(body, dur * 0.9, 2.2), 0.01)
+
+    chime = concat(ding(660.0, 0.45, 0.6), silence(0.12), ding(495.0, 0.7, 0.5), silence(0.2))
+    hiss = gain(lowpass(noise(len(chime) / SR, 0.25), 3000.0), 0.35)
+    return mix(chime, hiss)
+
+
+def amb_wind():
+    """走廊风声：低通噪声缓慢起伏，8 秒循环"""
+    dur = 8.0
+    body = lowpass(noise(dur, 0.6), 420.0)
+    body = tremolo(body, 0.18, 0.45)
+    fade = int(SR * 0.08)
+    for i in range(fade):
+        k = i / fade
+        body[i] = body[i] * k + body[-fade + i] * (1.0 - k)
+    return body
+
 def main():
     write_wav("phone_ring.wav", phone_ring())
     write_wav("phone_pickup.wav", phone_pickup())
@@ -254,6 +304,10 @@ def main():
     write_wav("ui_blip.wav", ui_blip())
     write_wav("amb_aircon.wav", amb_aircon())
     write_wav("amb_horror.wav", amb_horror())
+    write_wav("door_open.wav", door_open())
+    write_wav("lights_out.wav", lights_out())
+    write_wav("speaker.wav", speaker())
+    write_wav("amb_wind.wav", amb_wind())
 
 
 if __name__ == "__main__":

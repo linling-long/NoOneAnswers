@@ -1,4 +1,4 @@
-[gd_scene load_steps=42 format=3]
+[gd_scene load_steps=43 format=3]
 
 [ext_resource type="Script" path="res://scripts/office.gd" id="1_office"]
 [ext_resource type="PackedScene" path="res://scenes/components/player.tscn" id="2_player"]
@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://scripts/shift_decision_ui.gd" id="20_shift_ui"]
 [ext_resource type="Script" path="res://scripts/stages/stage21_controller.gd" id="21_stage21"]
 [ext_resource type="Script" path="res://scripts/stages/stage22_controller.gd" id="22_stage22"]
+[ext_resource type="Script" path="res://scripts/stages/stage23_controller.gd" id="23_stage23"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
 size = Vector2(1080, 30)
@@ -2051,3 +2052,199 @@ horizontal_alignment = 2
 
 [node name="Stage22Controller" type="Node" parent="."]
 script = ExtResource("22_stage22")
+[node name="FinalShiftLog" type="Area2D" parent="." groups=["interactable", "stage23_log"]]
+visible = false
+position = Vector2(560, 530)
+collision_layer = 2
+collision_mask = 0
+object_title = "值班日志"
+object_description = "自动翻开的一页。"
+
+[node name="LogBackground" type="Polygon2D" parent="FinalShiftLog"]
+color = Color(0.85098, 0.843137, 0.792157, 1)
+polygon = PackedVector2Array(-26, -20, 26, -20, 26, 20, -26, 20)
+
+[node name="LogText" type="Label" parent="FinalShiftLog"]
+offset_left = -24.0
+offset_top = -16.0
+offset_right = 24.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.2, 0.19, 0.17, 1)
+theme_override_font_sizes/font_size = 8
+text = "LOG"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FinalShiftLog"]
+shape = SubResource("RectangleShape2D_clue")
+
+[node name="ShiftOccupant" type="Node2D" parent="."]
+visible = false
+position = Vector2(650, 452)
+
+[node name="Desk" type="Polygon2D" parent="ShiftOccupant"]
+color = Color(0.156863, 0.137255, 0.121569, 1)
+polygon = PackedVector2Array(-96, 26, 96, 26, 104, 62, -104, 62)
+
+[node name="DeskEdge" type="Polygon2D" parent="ShiftOccupant"]
+color = Color(0.211765, 0.184314, 0.156863, 1)
+polygon = PackedVector2Array(-96, 26, 96, 26, 96, 32, -96, 32)
+
+[node name="Body" type="Polygon2D" parent="ShiftOccupant"]
+color = Color(0.0705882, 0.0705882, 0.0823529, 1)
+polygon = PackedVector2Array(-22, 4, 22, 4, 30, 46, -30, 46)
+
+[node name="Head" type="Polygon2D" parent="ShiftOccupant"]
+color = Color(0.0901961, 0.0901961, 0.101961, 1)
+polygon = PackedVector2Array(-12, -22, 12, -22, 13, -4, 0, 3, -13, -4)
+
+[node name="FinalRoster" type="Area2D" parent="." groups=["interactable", "stage23_roster"]]
+visible = false
+position = Vector2(780, 510)
+collision_layer = 2
+collision_mask = 0
+object_title = "名单"
+object_description = "新的排班表。"
+
+[node name="RosterBackground" type="Polygon2D" parent="FinalRoster"]
+color = Color(0.870588, 0.862745, 0.823529, 1)
+polygon = PackedVector2Array(-24, -18, 24, -18, 24, 18, -24, 18)
+
+[node name="RosterText" type="Label" parent="FinalRoster"]
+offset_left = -22.0
+offset_top = -14.0
+offset_right = 22.0
+offset_bottom = 14.0
+theme_override_colors/font_color = Color(0.2, 0.19, 0.17, 1)
+theme_override_font_sizes/font_size = 8
+text = "ROSTER"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FinalRoster"]
+shape = SubResource("RectangleShape2D_clue")
+
+[node name="Stage23SheetPanel" type="Control" parent="OfficeUI"]
+visible = false
+offset_left = 380.0
+offset_top = 130.0
+offset_right = 900.0
+offset_bottom = 490.0
+mouse_filter = 2
+
+[node name="SheetBackground" type="ColorRect" parent="OfficeUI/Stage23SheetPanel"]
+offset_right = 520.0
+offset_bottom = 360.0
+color = Color(0.0156863, 0.0156863, 0.0235294, 0.972549)
+
+[node name="SheetTitle" type="Label" parent="OfficeUI/Stage23SheetPanel"]
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 500.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(0.780392, 0.807843, 0.85098, 1)
+theme_override_font_sizes/font_size = 20
+text = "NIGHT SHIFT REPORT"
+
+[node name="SheetBody" type="RichTextLabel" parent="OfficeUI/Stage23SheetPanel"]
+offset_left = 20.0
+offset_top = 52.0
+offset_right = 500.0
+offset_bottom = 300.0
+theme_override_colors/default_color = Color(0.705882, 0.729412, 0.768627, 1)
+theme_override_font_sizes/normal_font_size = 16
+bbcode_enabled = false
+text = "EMPLOYEE: YOU"
+scroll_active = false
+
+[node name="SheetHint" type="Label" parent="OfficeUI/Stage23SheetPanel"]
+offset_left = 20.0
+offset_top = 316.0
+offset_right = 500.0
+offset_bottom = 340.0
+theme_override_colors/font_color = Color(0.427451, 0.447059, 0.486275, 1)
+theme_override_font_sizes/font_size = 13
+text = "PRESS E TO CLOSE"
+horizontal_alignment = 2
+
+[node name="Stage23EndingPanel" type="Control" parent="OfficeUI"]
+visible = false
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+
+[node name="EndingBackground" type="ColorRect" parent="OfficeUI/Stage23EndingPanel"]
+offset_right = 1280.0
+offset_bottom = 720.0
+color = Color(0.00784314, 0.00784314, 0.0117647, 0.960784)
+
+[node name="EndingTitle" type="Label" parent="OfficeUI/Stage23EndingPanel"]
+offset_left = 180.0
+offset_top = 236.0
+offset_right = 1100.0
+offset_bottom = 292.0
+theme_override_colors/font_color = Color(0.85098, 0.862745, 0.890196, 1)
+theme_override_font_sizes/font_size = 34
+text = "EMPLOYEE STATUS: ACTIVE"
+horizontal_alignment = 1
+
+[node name="EndingBody" type="RichTextLabel" parent="OfficeUI/Stage23EndingPanel"]
+offset_left = 440.0
+offset_top = 316.0
+offset_right = 840.0
+offset_bottom = 466.0
+theme_override_colors/default_color = Color(0.686275, 0.705882, 0.745098, 1)
+theme_override_font_sizes/normal_font_size = 18
+bbcode_enabled = false
+text = "SHIFT STARTED: 03:17 AM"
+scroll_active = false
+
+[node name="EndingHint" type="Label" parent="OfficeUI/Stage23EndingPanel"]
+offset_left = 260.0
+offset_top = 496.0
+offset_right = 1020.0
+offset_bottom = 524.0
+theme_override_colors/font_color = Color(0.427451, 0.447059, 0.486275, 1)
+theme_override_font_sizes/font_size = 14
+text = "E - 继续"
+horizontal_alignment = 1
+
+[node name="Stage23DecisionUI" type="CanvasLayer" parent="."]
+visible = false
+layer = 3
+
+[node name="DecisionPanel" type="Panel" parent="Stage23DecisionUI"]
+offset_left = 340.0
+offset_top = 300.0
+offset_right = 940.0
+offset_bottom = 520.0
+
+[node name="DecisionDescription" type="Label" parent="Stage23DecisionUI/DecisionPanel"]
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 576.0
+offset_bottom = 84.0
+theme_override_colors/font_color = Color(0.784314, 0.803922, 0.843137, 1)
+theme_override_font_sizes/font_size = 16
+text = "桌子后面的人抬起头，看着你。"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="ReturnToDeskButton" type="Button" parent="Stage23DecisionUI/DecisionPanel"]
+offset_left = 44.0
+offset_top = 116.0
+offset_right = 286.0
+offset_bottom = 172.0
+theme_override_font_sizes/font_size = 16
+text = "RETURN TO DESK"
+
+[node name="LeaveBuildingButton" type="Button" parent="Stage23DecisionUI/DecisionPanel"]
+offset_left = 314.0
+offset_top = 116.0
+offset_right = 556.0
+offset_bottom = 172.0
+theme_override_font_sizes/font_size = 16
+text = "LEAVE THE BUILDING"
+
+[node name="Stage23Controller" type="Node" parent="."]
+script = ExtResource("23_stage23")

@@ -81,6 +81,35 @@ var stage22_phone_finished: bool = false          # DON'T TURN AROUND.
 var stage22_id_revealed: bool = false             # 第七幕：桌上多了一张员工证
 var stage22_finished: bool = false
 
+# ---------------------------------------------------------------------------
+# 第二十三阶段：下一班是你
+# 这一段跨三个场景（值班室 → 走廊 → 走廊尽头那间一模一样的值班室），
+# 全靠这里的标记决定"这次进 office 是第几间屋"
+# ---------------------------------------------------------------------------
+
+var stage23_started: bool = false
+var stage23_door_opened: bool = false             # 值班室的门自己开了
+var stage23_log_investigated: bool = false        # 下班记录：总时长 00:00
+var stage23_hallway_entered: bool = false         # 走进走廊
+var stage23_broadcast_heard: bool = false         # 广播里的最后一次通知
+var stage23_return_room: bool = true              # 下一次进 office 是否是"走廊尽头那间"
+var stage23_roster_seen: bool = false
+var stage23_final_employee_seen: bool = false     # 桌子后面坐着的那个人
+var stage23_decision: String = "none"             # none / return_to_desk / leave_building
+var stage23_finished: bool = false
+
+
+## 结局 A：回到座位 → 你成为下一轮循环的一部分
+func choose_return_to_desk() -> void:
+	stage23_decision = "return_to_desk"
+	stage23_finished = true
+
+
+## 结局 B：离开大楼 → 身后电话响起，你没有回头
+func choose_leave_building() -> void:
+	stage23_decision = "leave_building"
+	stage23_finished = true
+
 
 ## 第二十一阶段的名单内容由第二十阶段的选择决定
 ## 注意：两种选择最后都归到 CURRENT EMPLOYEE: UNKNOWN
@@ -144,3 +173,14 @@ func reset_progress() -> void:
 	stage22_phone_finished = false
 	stage22_id_revealed = false
 	stage22_finished = false
+
+	stage23_started = false
+	stage23_door_opened = false
+	stage23_log_investigated = false
+	stage23_hallway_entered = false
+	stage23_broadcast_heard = false
+	stage23_return_room = true
+	stage23_roster_seen = false
+	stage23_final_employee_seen = false
+	stage23_decision = "none"
+	stage23_finished = false

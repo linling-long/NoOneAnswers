@@ -1,7 +1,8 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/empty_hallway.gd" id="1_hallway"]
 [ext_resource type="PackedScene" path="res://scenes/components/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/stages/stage23_hallway_controller.gd" id="3_stage23"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
 size = Vector2(1080, 30)
@@ -14,6 +15,9 @@ size = Vector2(30, 660)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_right"]
 size = Vector2(30, 660)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_exit"]
+size = Vector2(70, 150)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hallway_door"]
 size = Vector2(80, 130)
@@ -127,6 +131,58 @@ shape = SubResource("RectangleShape2D_hallway_door")
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector2(320, 300)
 
+[node name="HallwayDouble" type="Node2D" parent="."]
+visible = false
+position = Vector2(1000, 300)
+
+[node name="Body" type="Polygon2D" parent="HallwayDouble"]
+color = Color(0.294118, 0.32549, 0.376471, 1)
+polygon = PackedVector2Array(-16, 0, 16, 0, 22, 44, -22, 44)
+
+[node name="Head" type="Polygon2D" parent="HallwayDouble"]
+color = Color(0.376471, 0.407843, 0.454902, 1)
+polygon = PackedVector2Array(-11, -20, 11, -20, 12, -4, 0, 2, -12, -4)
+
+[node name="HalwayDoubleTag" type="Label" parent="HallwayDouble"]
+offset_left = -70.0
+offset_top = -54.0
+offset_right = 70.0
+offset_bottom = -34.0
+theme_override_colors/font_color = Color(0.666667, 0.686275, 0.729412, 1)
+theme_override_font_sizes/font_size = 11
+text = "EMPLOYEE #???"
+horizontal_alignment = 1
+
+[node name="HallwayExit" type="Area2D" parent="." groups=["interactable", "hallway_exit"]]
+visible = false
+position = Vector2(1130, 300)
+collision_layer = 2
+collision_mask = 0
+
+[node name="ExitPanel" type="Polygon2D" parent="HallwayExit"]
+color = Color(0.176471, 0.156863, 0.137255, 1)
+polygon = PackedVector2Array(-28, -72, 28, -72, 28, 72, -28, 72)
+
+[node name="ExitWindow" type="Polygon2D" parent="HallwayExit"]
+color = Color(0.117647, 0.133333, 0.156863, 1)
+polygon = PackedVector2Array(-14, -56, 14, -56, 14, -22, -14, -22)
+
+[node name="ExitHint" type="Label" parent="HallwayExit"]
+offset_left = -80.0
+offset_top = 82.0
+offset_right = 80.0
+offset_bottom = 104.0
+theme_override_colors/font_color = Color(0.870588, 0.780392, 0.333333, 1)
+theme_override_font_sizes/font_size = 9
+text = "E - CONTINUE"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HallwayExit"]
+shape = SubResource("RectangleShape2D_exit")
+
+[node name="Stage23Hallway" type="Node" parent="."]
+script = ExtResource("3_stage23")
+
 [node name="HallwayUI" type="CanvasLayer" parent="."]
 
 [node name="HallwayLabel" type="Label" parent="HallwayUI"]
@@ -146,3 +202,13 @@ offset_bottom = 400.0
 theme_override_colors/font_color = Color(0.870588, 0.780392, 0.333333, 1)
 theme_override_font_sizes/font_size = 9
 text = "E - RETURN"
+[node name="SpeakerLabel" type="Label" parent="HallwayUI"]
+visible = false
+offset_left = 320.0
+offset_top = 96.0
+offset_right = 960.0
+offset_bottom = 150.0
+theme_override_colors/font_color = Color(0.815686, 0.768627, 0.552941, 1)
+theme_override_font_sizes/font_size = 18
+text = "THIS IS YOUR FINAL SHIFT."
+horizontal_alignment = 1

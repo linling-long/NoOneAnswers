@@ -240,6 +240,33 @@ var _router: RefCounted = preload("res://scripts/systems/interaction_router.gd")
 @onready var stage22_sheet_body: RichTextLabel = $OfficeUI/Stage22SheetPanel/SheetBody
 @onready var stage22_sheet_hint: Label = $OfficeUI/Stage22SheetPanel/SheetHint
 
+# 第二十三阶段：下班记录 / 桌子后面的人 / 新的名单 / 两个结局
+@onready var stage23_controller = $Stage23Controller
+@onready var final_shift_log: Area2D = $FinalShiftLog
+@onready var shift_occupant: Node2D = $ShiftOccupant
+@onready var final_roster: Area2D = $FinalRoster
+@onready var stage23_sheet_panel: Control = $OfficeUI/Stage23SheetPanel
+@onready var stage23_sheet_title: Label = $OfficeUI/Stage23SheetPanel/SheetTitle
+@onready var stage23_sheet_body: RichTextLabel = $OfficeUI/Stage23SheetPanel/SheetBody
+@onready var stage23_sheet_hint: Label = $OfficeUI/Stage23SheetPanel/SheetHint
+@onready var stage23_decision_ui: CanvasLayer = $Stage23DecisionUI
+@onready var stage23_decision_panel: Panel = $Stage23DecisionUI/DecisionPanel
+@onready var stage23_decision_desc: Label = (
+	$Stage23DecisionUI/DecisionPanel/DecisionDescription
+)
+@onready var stage23_return_button: Button = (
+	$Stage23DecisionUI/DecisionPanel/ReturnToDeskButton
+)
+@onready var stage23_leave_button: Button = (
+	$Stage23DecisionUI/DecisionPanel/LeaveBuildingButton
+)
+@onready var stage23_ending_panel: Control = $OfficeUI/Stage23EndingPanel
+@onready var stage23_ending_title: Label = $OfficeUI/Stage23EndingPanel/EndingTitle
+@onready var stage23_ending_body: RichTextLabel = (
+	$OfficeUI/Stage23EndingPanel/EndingBody
+)
+@onready var stage23_ending_hint: Label = $OfficeUI/Stage23EndingPanel/EndingHint
+
 # 第一至六阶段：门牌 → 钥匙 → 地下室 —— 状态在 stage01_prologue_controller.gd 里
 var prologue: Node = preload("res://scripts/stages/stage01_prologue_controller.gd").new()
 
@@ -654,6 +681,7 @@ func _setup_subsystems() -> void:
 
 	_setup_stage21()
 	_setup_stage22()
+	_setup_stage23()
 
 	# 值班室的底噪：空调低频。重复进场景时 start_ambience 会自己跳过
 	AudioManager.start_ambience("aircon", -22.0)
@@ -726,7 +754,62 @@ func _setup_stage22() -> void:
 
 ## 第二十二阶段走完：桌上是写着"下一班是你"的员工证
 func _on_stage22_finished() -> void:
-	print("第二十二阶段已经结束，可以进入第二十三阶段。")
+	print("第二十二阶段已经结束。")
+
+	stage23_controller.begin()
+
+
+## 第二十三阶段：下班记录 / 走廊尽头那间 / 两个结局
+func _setup_stage23() -> void:
+	stage23_controller.setup({
+		"player": player,
+		"next_shift_id": next_shift_id,
+		"office_door": office_door,
+		"door_hint": door_hint,
+		"final_log": final_shift_log,
+		"shift_occupant": shift_occupant,
+		"final_roster": final_roster,
+		"decision_zone": null,
+		"sheet_panel": stage23_sheet_panel,
+		"sheet_title": stage23_sheet_title,
+		"sheet_body": stage23_sheet_body,
+		"sheet_hint": stage23_sheet_hint,
+		"decision_ui": stage23_decision_ui,
+		"decision_panel": stage23_decision_panel,
+		"decision_desc": stage23_decision_desc,
+		"return_button": stage23_return_button,
+		"leave_button": stage23_leave_button,
+		"ending_panel": stage23_ending_panel,
+		"ending_title": stage23_ending_title,
+		"ending_body": stage23_ending_body,
+		"ending_hint": stage23_ending_hint,
+		"monitor_system": monitor_system,
+		"say": play_dialogue_with,
+		"narrator": loop_dialogue.play_dialogue,
+		"inspection": interaction_ui.show_inspection,
+		"go_hallway": _enter_next_shift_hallway,
+		"go_menu": _back_to_main_menu,
+		"on_finished": _on_stage23_finished
+	})
+
+	# 从走廊尽头进来：这一间不用再演前面的东西
+	if GameState.stage23_started and GameState.stage23_return_room:
+		stage23_controller.setup_return_room()
+
+
+## 第二十三阶段的走廊：换到 empty_hallway，剧本在 stage23_hallway_controller.gd
+func _enter_next_shift_hallway() -> void:
+	GameState.stage23_hallway_entered = true
+	get_tree().change_scene_to_file("res://scenes/empty_hallway.tscn")
+
+
+func _back_to_main_menu() -> void:
+	AudioManager.stop_all()
+	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+
+
+func _on_stage23_finished() -> void:
+	print("第二十三阶段已经结束。")
 
 
 ## 场景里带默认文本、但开场要换掉的那几处。
@@ -795,6 +878,22 @@ func _on_player_inspect_requested(
 ) -> void:
 	interaction_ui.show_inspection(title, description)
 
+## 员工证：第二十二阶段看的是背面那句话，第二十三阶段看的是排班
+func _use_next_shift_id(_area: Area2D) -> void:
+	if GameState.stage23_started:
+		stage23_controller.use_id()
+		return
+
+	stage22_controller.use_id()
+
+
+## 值班室的门：第二十三阶段是走到走廊，之后才是原来那条线
+func _use_office_door(_area: Area2D) -> void:
+	if GameState.stage23_started and GameState.stage23_door_opened:
+		_enter_next_shift_hallway()
+		return
+
+	stage14.use_door()
 
 ## 第二把椅子：第十九阶段是一把多出来的椅子，第二十二阶段上面坐着人
 func _use_second_chair(_area: Area2D) -> void:
@@ -847,7 +946,7 @@ func _build_interaction_router() -> void:
 	_router.add("monitor_photo", func(_area: Area2D) -> void: stage7.investigate_name_clue("monitor_photo"))
 	_router.add("phone_note", func(_area: Area2D) -> void: stage7.investigate_name_clue("phone_note"))
 
-	_router.add("office_door", func(_area: Area2D) -> void: stage14.use_door())
+	_router.add("office_door", _use_office_door)
 	_router.add("outside_id", func(_area: Area2D) -> void: evidence.use_outside_id())
 	_router.add("archive_cabinet", func(_area: Area2D) -> void: evidence.use_archive())
 	_router.add("archive_file_02", func(_area: Area2D) -> void: evidence.use_second_archive())
@@ -873,7 +972,17 @@ func _build_interaction_router() -> void:
 	)
 	_router.add(
 		"stage22_id",
-		func(_area: Area2D) -> void: stage22_controller.use_id()
+		_use_next_shift_id
+	)
+
+	# 第二十三阶段：下班记录与新的名单
+	_router.add(
+		"stage23_log",
+		func(_area: Area2D) -> void: stage23_controller.use_log()
+	)
+	_router.add(
+		"stage23_roster",
+		func(_area: Area2D) -> void: stage23_controller.use_roster()
 	)
 
 	_router.add("story_monitor", func(_area: Area2D) -> void: use_monitor_terminal())
