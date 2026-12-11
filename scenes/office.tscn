@@ -1,4 +1,4 @@
-[gd_scene load_steps=31 format=3]
+[gd_scene load_steps=32 format=3]
 
 [ext_resource type="Script" path="res://scripts/office.gd" id="1_office"]
 [ext_resource type="PackedScene" path="res://scenes/components/player.tscn" id="2_player"]
@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://scripts/photo_anomaly.gd" id="12_photo_anomaly"]
 [ext_resource type="Script" path="res://scripts/monitor_double_anomaly.gd" id="13_double_anomaly"]
 [ext_resource type="Script" path="res://scripts/phone_future_event.gd" id="14_phone_future"]
+[ext_resource type="Script" path="res://scripts/call_history_event.gd" id="15_call_history"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
 size = Vector2(1080, 30)
@@ -833,6 +834,9 @@ script = ExtResource("13_double_anomaly")
 [node name="PhoneFutureEvent" type="Node" parent="."]
 script = ExtResource("14_phone_future")
 
+[node name="CallHistoryEvent" type="Node" parent="."]
+script = ExtResource("15_call_history")
+
 [node name="OfficeUI" type="CanvasLayer" parent="."]
 
 [node name="DoorKnockLabel" type="Label" parent="OfficeUI"]
@@ -977,3 +981,55 @@ visible = false
 offset_right = 1280.0
 offset_bottom = 720.0
 color = Color(0.878431, 0.898039, 0.921569, 1)
+
+[node name="CallHistory" type="Control" parent="OfficeUI"]
+visible = false
+offset_left = 430.0
+offset_top = 140.0
+offset_right = 850.0
+offset_bottom = 480.0
+mouse_filter = 2
+
+[node name="HistoryBackground" type="ColorRect" parent="OfficeUI/CallHistory"]
+offset_right = 420.0
+offset_bottom = 340.0
+color = Color(0.0156863, 0.0156863, 0.0235294, 0.972549)
+
+[node name="HistoryTitle" type="Label" parent="OfficeUI/CallHistory"]
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 400.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(0.780392, 0.807843, 0.85098, 1)
+theme_override_font_sizes/font_size = 20
+text = "CALL HISTORY"
+
+[node name="HistoryContent" type="RichTextLabel" parent="OfficeUI/CallHistory"]
+offset_left = 20.0
+offset_top = 48.0
+offset_right = 400.0
+offset_bottom = 286.0
+theme_override_colors/default_color = Color(0.705882, 0.729412, 0.768627, 1)
+theme_override_font_sizes/normal_font_size = 17
+bbcode_enabled = false
+text = "03:17 AM\nOUTGOING CALL\n\nRECIPIENT: EMPLOYEE #002\nDURATION: 00:00\n\nSTATUS: CONNECTED"
+scroll_active = false
+
+[node name="HistoryStatus" type="Label" parent="OfficeUI/CallHistory"]
+offset_left = 20.0
+offset_top = 290.0
+offset_right = 400.0
+offset_bottom = 314.0
+theme_override_colors/font_color = Color(0.65098, 0.117647, 0.117647, 1)
+theme_override_font_sizes/font_size = 15
+text = "RECORD FOUND"
+
+[node name="HistoryCloseHint" type="Label" parent="OfficeUI/CallHistory"]
+offset_left = 20.0
+offset_top = 316.0
+offset_right = 400.0
+offset_bottom = 336.0
+theme_override_colors/font_color = Color(0.427451, 0.447059, 0.486275, 1)
+theme_override_font_sizes/font_size = 13
+text = "PRESS E TO CLOSE"
+horizontal_alignment = 2

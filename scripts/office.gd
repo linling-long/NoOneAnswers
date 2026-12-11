@@ -101,6 +101,21 @@ extends Node2D
 @onready var phone_cable: Line2D = $Phone/PhoneCable
 @onready var phone_future_event = $PhoneFutureEvent
 
+@onready var call_history: Control = $OfficeUI/CallHistory
+@onready var history_content: RichTextLabel = (
+	$OfficeUI/CallHistory/HistoryContent
+)
+@onready var history_status: Label = (
+	$OfficeUI/CallHistory/HistoryStatus
+)
+@onready var history_close_hint: Label = (
+	$OfficeUI/CallHistory/HistoryCloseHint
+)
+# 剧情时钟直接复用原本的 GameClock/TimeLabel，
+# 不再往画面上加第二个时钟
+@onready var clock_display: Label = $GameClock/TimeLabel
+@onready var call_history_event = $CallHistoryEvent
+
 var has_basement_key: bool = false
 var has_found_404_clue: bool = false
 var basement_unlocked: bool = false
@@ -183,6 +198,25 @@ var stage16_finished: bool = false
 var stage16_intro_pending: bool = false
 var stage16_call_pending: bool = false
 var stage16_future_pending: bool = false
+
+# 第十七阶段：电话记录上的时间
+var stage17_started: bool = false
+var stage17_history_opened: bool = false
+var stage17_clock_frozen: bool = false
+var stage17_fake_call_started: bool = false
+var stage17_finished: bool = false
+
+var stage17_history_pending: bool = false
+var stage17_clock_dialogue_pending: bool = false
+var stage17_final_dialogue_pending: bool = false
+
+# 记录面板是否正被玩家看着（这时 E 只用来关闭面板）
+var stage17_record_open: bool = false
+
+# 面板刚弹出的那一下不接收 E。
+# 关掉对白和弹出面板是同一帧发生的，
+# 不做这个锁，玩家那一按会立刻把记录也关掉。
+var _stage17_e_lock_until: int = 0
 
 # 区分不同剧情对白结束后的动作
 var stage9_dialogue_pending: bool = false
@@ -326,6 +360,18 @@ func _ready() -> void:
 		_on_future_call_started
 	)
 
+	# 第十七阶段：不可能存在的通话记录
+	call_history.hide()
+	history_content.text = ""
+	history_status.text = "RECORD FOUND"
+
+	call_history_event.setup(
+		call_history,
+		history_content,
+		history_status,
+		clock_display
+	)
+
 	id_label.text = (
 		"EMPLOYEE ID"
 		+ "\n\nNAME: " + StoryConfig.employee_name
@@ -433,6 +479,18 @@ func _on_player_interactable_used(area: Area2D) -> void:
 		return
 
 	if area.is_in_group("story_phone"):
+		# 第十七阶段：调查电话旁那张纸条背面
+		if stage16_finished:
+			if stage17_finished or stage17_record_open:
+				return
+
+			if not stage17_started:
+				start_stage17()
+				return
+
+			# 阶段已经跑完，电话不再响应
+			return
+
 		# 第十六阶段：电话已经接过一次，之后走"再打一次"这条线
 		if use_phone_stage16():
 			return
@@ -809,6 +867,24 @@ func _on_loop_dialogue_finished() -> void:
 		stage16_dialogue_pending = false
 
 		reveal_stage16_note()
+
+	# 第十七阶段：纸条背面的对白结束，摊开通话记录
+	elif stage17_history_pending:
+		stage17_history_pending = false
+
+		open_stage17_history()
+
+	# 第十七阶段：发现时间停住的对白结束，电话自己开始拨号
+	elif stage17_clock_dialogue_pending:
+		stage17_clock_dialogue_pending = false
+
+		start_stage17_dial_out()
+
+	# 第十七阶段："为什么显示已经接通？"结束，补上号码与状态
+	elif stage17_final_dialogue_pending:
+		stage17_final_dialogue_pending = false
+
+		finish_stage17()
 
 
 func investigate_loop_record() -> void:
@@ -1810,3 +1886,163 @@ func reveal_stage16_note() -> void:
 	player.can_move = true
 
 	print("第十六阶段完成：纸条出现。")
+
+
+# ===== 第十七阶段：电话记录上的时间 =====
+
+func _process(_delta: float) -> void:
+	# 记录面板打开时，E 只负责关闭面板，
+	# 不能漏到玩家身上去触发电话交互
+	if not stage17_record_open:
+		return
+
+	if Time.get_ticks_msec() < _stage17_e_lock_until:
+		return
+
+	if Input.is_action_just_pressed("interact"):
+		close_stage17_record()
+
+
+func _lock_stage17_input() -> void:
+	_stage17_e_lock_until = Time.get_ticks_msec() + 350
+
+
+func start_stage17() -> void:
+	if stage17_started:
+		return
+
+	stage17_started = true
+	player.can_move = false
+
+	stage17_history_pending = true
+
+	var lines: Array[String] = [
+		"这张纸条背面还有东西。",
+		"看起来像是电话记录。",
+		"但是我没有打过这通电话。"
+	]
+
+	loop_dialogue.play_dialogue(lines)
+
+
+func open_stage17_history() -> void:
+	if stage17_history_opened:
+		return
+
+	stage17_history_opened = true
+
+	call_history_event.start_event()
+
+	call_history.show()
+	stage17_record_open = true
+	_lock_stage17_input()
+	history_close_hint.show()
+
+	# 记录摊开时，纸条正面的字先收起来，免得两行字压在一起
+	phone_card_label.hide()
+
+	player.can_move = false
+
+
+func freeze_stage17_clock() -> void:
+	if stage17_clock_frozen:
+		return
+
+	stage17_clock_frozen = true
+
+	# 原计时器必须一起停，否则它还会把文字刷回去
+	game_clock.freeze_at_0317()
+
+	clock_display.text = "03:17 AM"
+	history_status.text = "SYSTEM TIME LOCKED"
+
+	print("系统时间已锁定：03:17 AM")
+
+
+func close_stage17_record() -> void:
+	if not stage17_record_open:
+		return
+
+	stage17_record_open = false
+	call_history.hide()
+
+	# 纸条正面重新露出来
+	phone_card_label.show()
+
+	# 第一次关闭：时间冻结，电话自己拨号
+	if not stage17_fake_call_started:
+		trigger_stage17_fake_call()
+		return
+
+	# 第二次关闭（看完 UNKNOWN NUMBER CONNECTED）：放玩家走
+	player.can_move = true
+
+
+func trigger_stage17_fake_call() -> void:
+	if stage17_fake_call_started:
+		return
+
+	stage17_fake_call_started = true
+
+	player.can_move = false
+
+	freeze_stage17_clock()
+
+	stage17_clock_dialogue_pending = true
+
+	var clock_lines: Array[String] = [
+		"03:17。",
+		"还是 03:17。",
+		"为什么时间没有继续？",
+		"我的手表也停了。",
+		"不……",
+		"连监控时间也停了。"
+	]
+
+	loop_dialogue.play_dialogue(clock_lines)
+
+
+func start_stage17_dial_out() -> void:
+	player.can_move = false
+
+	await get_tree().create_timer(1.5).timeout
+
+	call_history_event.start_fake_call()
+
+	# 记录又自己弹了出来，玩家只能看着它拨号
+	call_history.show()
+	stage17_record_open = true
+	_lock_stage17_input()
+	history_close_hint.hide()
+	phone_card_label.hide()
+	player.can_move = false
+
+	stage17_final_dialogue_pending = true
+
+	var lines: Array[String] = [
+		"……",
+		"电话自己拨出去了。",
+		"我没有碰它。",
+		"这个号码不存在。",
+		"为什么显示已经接通？"
+	]
+
+	loop_dialogue.play_dialogue(lines)
+
+
+func finish_stage17() -> void:
+	if stage17_finished:
+		return
+
+	stage17_finished = true
+
+	call_history_event.finish_event()
+
+	call_history.show()
+	stage17_record_open = true
+	_lock_stage17_input()
+	history_close_hint.show()
+	phone_card_label.hide()
+	player.can_move = false
+
+	print("第十七阶段完成。")

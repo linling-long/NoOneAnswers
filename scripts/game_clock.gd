@@ -36,3 +36,10 @@ func update_clock() -> void:
 		time_label.text = "03:17 AM"
 	else:
 		time_label.text = "03:16 AM"
+
+
+func freeze_at_0317() -> void:
+	# 剧情时钟锁死：不再推进、不再刷新文字
+	event_triggered = true
+	set_process(false)
+	time_label.text = "03:17 AM"
