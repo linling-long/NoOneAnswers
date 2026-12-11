@@ -270,11 +270,17 @@ var stage15_phone_answered: bool:
 var stage15_final_record_shown: bool:
 	get: return stage15.final_record_shown
 
-# 第十六阶段：电话那头的自己
-var stage16_started: bool = false
-var stage16_call_attempted: bool = false
-var stage16_note_revealed: bool = false
-var stage16_finished: bool = false
+# 第十六阶段：电话那头的自己 —— 状态在 stage16_controller.gd 里
+var stage16: Node = preload("res://scripts/stages/stage16_controller.gd").new()
+
+var stage16_started: bool:
+	get: return stage16.started
+var stage16_call_attempted: bool:
+	get: return stage16.call_attempted
+var stage16_note_revealed: bool:
+	get: return stage16.note_revealed
+var stage16_finished: bool:
+	get: return stage16.finished
 
 
 # 第十七阶段：电话记录上的时间
@@ -310,6 +316,7 @@ func _ready() -> void:
 	get_tree().paused = false
 
 	_setup_stage15()
+	_setup_stage16()
 
 	phone_hint.hide()
 
@@ -431,13 +438,7 @@ func _ready() -> void:
 
 	phone_future_event.setup(phone_cable)
 
-	phone_future_event.cable_disconnected.connect(
-		_on_phone_cable_disconnected
-	)
-
-	phone_future_event.future_call_started.connect(
-		_on_future_call_started
-	)
+	# 断线 / 未来来电这两个信号由 Stage16Controller 自己接
 
 	# 第十七阶段：不可能存在的通话记录
 	call_history.hide()
@@ -733,7 +734,7 @@ func _use_story_phone(area: Area2D) -> bool:
 		return true
 
 	# 第十六阶段：电话已经接过一次，之后走"再打一次"这条线
-	if use_phone_stage16():
+	if stage16.try_use(area):
 		return true
 
 	# 第十五阶段：电话再次响起时先接这一通
@@ -1091,21 +1092,6 @@ func _after_stage14_handle() -> void:
 func _after_stage14_return() -> void:
 	show_stage14_monitor_anomaly()
 
-
-# 第十六阶段：第一次想再打一次
-func _after_stage16_intro() -> void:
-	# 玩家需要自己再按一次 E，才会听见"未来"
-	player.can_move = true
-
-
-# 第十六阶段："你终于打过来了"结束，电话线开始消失
-func _after_stage16_call() -> void:
-	phone_future_event.start_event()
-
-
-# 第十六阶段：断线之后仍然响起的来电
-func _after_stage16_future() -> void:
-	reveal_stage16_note()
 
 
 # 第十七阶段：纸条背面的对白结束，摊开通话记录
@@ -1898,6 +1884,20 @@ func _setup_stage15() -> void:
 	})
 
 
+func _setup_stage16() -> void:
+	stage16.name = "Stage16Controller"
+	add_child(stage16)
+
+	stage16.setup({
+		"player": player,
+		"stage15": stage15,
+		"phone_card": phone_card,
+		"phone_card_label": phone_card_label,
+		"future_event": phone_future_event,
+		"say": play_dialogue_with
+	})
+
+
 func use_monitor_terminal() -> void:
 	# 第十九阶段：监控里出现了第二个人
 	if stage19_controller.wants_monitor():
@@ -1914,111 +1914,6 @@ func use_monitor_terminal() -> void:
 
 	stage15.start_anomaly()
 
-
-
-func use_phone_stage16() -> bool:
-	if not stage15_phone_answered:
-		return false
-
-	# 阶段已经完成，电话不再响应（也避免掉回第二阶段的旧电话逻辑）
-	if stage16_finished:
-		return true
-
-	if not stage16_started:
-		start_stage16()
-		return true
-
-	if not stage16_call_attempted:
-		attempt_stage16_call()
-		return true
-
-	# 电话线正在消失 / 未来来电正在响，这期间按 E 不做任何事
-	return true
-
-
-func start_stage16() -> void:
-	if stage16_started:
-		return
-
-	stage16_started = true
-	player.can_move = false
-
-
-	var lines: Array[String] = [
-		"我想再打一次。",
-		"刚才电话里的声音……",
-		"真的是我吗？"
-	]
-
-	play_dialogue_with(lines, _after_stage16_intro)
-
-
-func attempt_stage16_call() -> void:
-	if not stage16_started:
-		return
-
-	if stage16_call_attempted:
-		return
-
-	stage16_call_attempted = true
-	player.can_move = false
-
-
-	var lines: Array[String] = [
-		"你终于打过来了。",
-		"我知道你要说什么。",
-		"你准备问我是谁。",
-		"但你不会问出口。"
-	]
-
-	play_dialogue_with(lines, _after_stage16_call)
-
-
-func _on_phone_cable_disconnected() -> void:
-	print("电话线已经断开。")
-
-
-func _on_future_call_started() -> void:
-	if stage16_finished:
-		return
-
-
-	player.can_move = false
-
-	var lines: Array[String] = [
-		"电话响了。",
-		"但是电话线已经断开了。",
-		"你为什么还在听？",
-		"因为你已经接听过了。"
-	]
-
-	play_dialogue_with(lines, _after_stage16_future)
-
-
-func reveal_stage16_note() -> void:
-	if stage16_note_revealed:
-		return
-
-	stage16_note_revealed = true
-	stage16_finished = true
-
-	phone_card.show()
-	phone_card_label.show()
-
-	phone_card.modulate.a = 0.0
-
-	var tween := create_tween()
-
-	tween.tween_property(
-		phone_card,
-		"modulate:a",
-		1.0,
-		2.0
-	)
-
-	player.can_move = true
-
-	print("第十六阶段完成：纸条出现。")
 
 
 # ===== 第十七阶段：电话记录上的时间 =====

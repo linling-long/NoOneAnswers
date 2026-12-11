@@ -97,19 +97,19 @@ func _initialize() -> void:
 	# ===== 第十六阶段：再打一次 =====
 	await wait_ms(3600)
 
-	office.start_stage16()
+	office.stage16.start()
 	await drain()
 
-	check(office.stage16_started, "第十六阶段：开场对白播完")
+	check(office.stage16.started, "第十六阶段：开场对白播完")
 	check(office.player.can_move, "第十六阶段：开场对白后可以走动")
 
-	office.attempt_stage16_call()
+	office.stage16.attempt_call()
 	await drain()
 
-	check(office.stage16_call_attempted, "第十六阶段：电话已经打出去")
+	check(office.stage16.call_attempted, "第十六阶段：电话已经打出去")
 
 	var note := await drive_until(
-		func() -> bool: return office.stage16_note_revealed,
+		func() -> bool: return office.stage16.note_revealed,
 		40000
 	)
 	check(note, "第十六阶段：断线后的来电结束，纸条出现")
