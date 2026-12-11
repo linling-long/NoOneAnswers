@@ -1,5 +1,8 @@
 extends Node2D
 
+## 交互路由表：按下 E 时该调哪个方法，全在 _build_interaction_router 里登记
+var _router: RefCounted = preload("res://scripts/systems/interaction_router.gd").new()
+
 @onready var player = $Player
 @onready var interaction_ui = $InteractionUI
 @onready var game_clock = $GameClock
@@ -638,122 +641,104 @@ func _on_player_inspect_requested(
 
 
 func _on_player_interactable_used(area: Area2D) -> void:
-	# 第二次来电的判断必须放在 story_phone 之前，
+	# 该调哪个方法由路由表决定（见 _build_interaction_router）
+	if _router.groups().is_empty():
+		_build_interaction_router()
+
+	_router.dispatch(area)
+
+
+## 注册交互路由。顺序即优先级，越靠前越先判断。
+func _build_interaction_router() -> void:
+	# 第二次来电必须排在 story_phone 之前，
 	# 但又只在从 317 号门回来后才生效，否则第一次 03:17 的电话会被它拦掉。
-	if loop_sequence_active and area.is_in_group("loop_phone"):
-		answer_loop_phone()
-		return
+	_router.add(
+		"loop_phone",
+		func(_area: Area2D) -> void: answer_loop_phone(),
+		func(_area: Area2D) -> bool: return loop_sequence_active
+	)
 
-	if area.is_in_group("loop_record"):
-		investigate_loop_record()
-		return
+	_router.add("loop_record", func(_area: Area2D) -> void: investigate_loop_record())
 
-	if area.is_in_group("stage18_clock"):
-		time_loop_event.inspect_clock()
-		return
+	_router.add("stage18_clock", func(_area: Area2D) -> void: time_loop_event.inspect_clock())
+	_router.add("employee_log", func(_area: Area2D) -> void: time_loop_event.inspect_log())
 
-	if area.is_in_group("employee_log"):
-		time_loop_event.inspect_log()
-		return
+	_router.add("second_chair", func(_area: Area2D) -> void: stage19_controller.inspect_chair())
+	_router.add(
+		"second_employee_record",
+		func(_area: Area2D) -> void: stage19_controller.inspect_record()
+	)
 
-	if area.is_in_group("second_chair"):
-		stage19_controller.inspect_chair()
-		return
+	_router.add("stage19_note", _use_stage19_note)
+	_router.add(
+		"employee_001_record",
+		func(_area: Area2D) -> void: stage20_controller.inspect_employee001()
+	)
 
-	if area.is_in_group("second_employee_record"):
-		stage19_controller.inspect_record()
-		return
+	_router.add("employee_file", func(_area: Area2D) -> void: investigate_name_clue("employee_file"))
+	_router.add("monitor_photo", func(_area: Area2D) -> void: investigate_name_clue("monitor_photo"))
+	_router.add("phone_note", func(_area: Area2D) -> void: investigate_name_clue("phone_note"))
 
-	if area.is_in_group("stage19_note"):
-		# 第二十阶段接管这张纸；还停在第十九阶段时由第二十阶段的控制器忽略
-		if GameState.stage20_started:
-			stage20_controller.inspect_request()
-		else:
-			stage19_controller.inspect_note()
-		return
+	_router.add("office_door", func(_area: Area2D) -> void: investigate_stage14_door())
+	_router.add("outside_id", func(_area: Area2D) -> void: investigate_outside_id())
+	_router.add("archive_cabinet", func(_area: Area2D) -> void: investigate_archive())
+	_router.add("archive_file_02", func(_area: Area2D) -> void: investigate_second_archive())
 
-	if area.is_in_group("employee_001_record"):
-		stage20_controller.inspect_employee001()
-		return
+	_router.add("story_monitor", func(_area: Area2D) -> void: use_monitor_terminal())
 
-	if area.is_in_group("employee_file"):
-		investigate_name_clue("employee_file")
-		return
+	# 电话这个东西横跨第六、十五、十六、十七、十八、二十阶段，
+	# 内部按阶段顺序挑一条走，所以它自己是一个方法而不是一行 lambda。
+	_router.add("story_phone", _use_story_phone)
 
-	if area.is_in_group("monitor_photo"):
-		investigate_name_clue("monitor_photo")
-		return
+	_router.add("story_404", func(_area: Area2D) -> void: investigate_404())
+	_router.add("story_key", func(_area: Area2D) -> void: collect_basement_key())
+	_router.add("basement_door", func(_area: Area2D) -> void: use_basement_door())
 
-	if area.is_in_group("phone_note"):
-		investigate_name_clue("phone_note")
-		return
 
-	if area.is_in_group("office_door"):
-		investigate_stage14_door()
-		return
+## 第二十阶段接管这张纸；还停在第十九阶段时由第二十阶段的控制器忽略
+func _use_stage19_note(_area: Area2D) -> bool:
+	if GameState.stage20_started:
+		stage20_controller.inspect_request()
+	else:
+		stage19_controller.inspect_note()
 
-	if area.is_in_group("outside_id"):
-		investigate_outside_id()
-		return
+	return true
 
-	if area.is_in_group("archive_cabinet"):
-		investigate_archive()
-		return
 
-	if area.is_in_group("archive_file_02"):
-		investigate_second_archive()
-		return
+## 电话：按阶段从新到旧挑一条线走
+func _use_story_phone(area: Area2D) -> bool:
+	# 第二十阶段：换班通知（以及拒绝之后的第二通电话）
+	if GameState.stage20_started and stage20_controller.phone_waiting:
+		stage20_controller.answer_phone()
+		return true
 
-	if area.is_in_group("story_monitor"):
-		use_monitor_terminal()
-		return
+	# 第十八阶段：电话自己响起，这时按 E 是接听
+	if time_loop_event.phone_waiting:
+		time_loop_event.answer_phone()
+		return true
 
-	if area.is_in_group("story_phone"):
-		# 第二十阶段：换班通知（以及拒绝之后的第二通电话）
-		if GameState.stage20_started and stage20_controller.phone_waiting:
-			stage20_controller.answer_phone()
-			return
+	# 第十七阶段：调查电话旁那张纸条背面
+	if stage16_finished:
+		if stage17_finished or stage17_record_open:
+			return true
 
-		# 第十八阶段：电话自己响起，这时按 E 是接听
-		if time_loop_event.phone_waiting:
-			time_loop_event.answer_phone()
-			return
+		if not stage17_started:
+			start_stage17()
 
-		# 第十七阶段：调查电话旁那张纸条背面
-		if stage16_finished:
-			if stage17_finished or stage17_record_open:
-				return
+		return true
 
-			if not stage17_started:
-				start_stage17()
-				return
+	# 第十六阶段：电话已经接过一次，之后走"再打一次"这条线
+	if use_phone_stage16():
+		return true
 
-			# 阶段已经跑完，电话不再响应
-			return
+	# 第十五阶段：电话再次响起时先接这一通
+	if stage15_phone_unlocked and not stage15_phone_answered:
+		answer_stage15_phone()
+		return true
 
-		# 第十六阶段：电话已经接过一次，之后走"再打一次"这条线
-		if use_phone_stage16():
-			return
+	phone_event.try_answer(area)
 
-		# 第十五阶段：电话再次响起时先接这一通
-		if stage15_phone_unlocked and not stage15_phone_answered:
-			answer_stage15_phone()
-			return
-
-		phone_event.try_answer(area)
-		return
-
-	if area.is_in_group("story_404"):
-		investigate_404()
-		return
-
-	if area.is_in_group("story_key"):
-		collect_basement_key()
-		return
-
-	if area.is_in_group("basement_door"):
-		use_basement_door()
-		return
+	return true
 
 
 func investigate_404() -> void:
