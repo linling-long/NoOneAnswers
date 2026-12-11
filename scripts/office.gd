@@ -220,7 +220,6 @@ var monitor_anomaly_finished: bool = false
 
 var door_event_unlocked: bool = false
 var door_opened: bool = false
-var door_figure_dialogue_pending: bool = false
 
 # 第十阶段：证件正面是否已经被查看过
 var outside_id_investigated: bool = false
@@ -232,16 +231,11 @@ var archive_unlocked: bool = false
 var archive_door_opened: bool = false
 var archive_investigated: bool = false
 
-var id_date_dialogue_pending: bool = false
-var archive_dialogue_pending: bool = false
 
 var second_archive_unlocked: bool = false
 var second_archive_investigated: bool = false
-var second_archive_dialogue_pending: bool = false
 var second_archive_photo_revealed: bool = false
 
-var photo_warning_dialogue_pending: bool = false
-var photo_view_dialogue_pending: bool = false
 var photo_knock_sequence_running: bool = false
 
 # 第十四阶段：门外没有人
@@ -251,15 +245,11 @@ var hallway_entered: bool = false
 var hallway_returned: bool = false
 var stage14_finished: bool = false
 
-var stage14_dialogue_pending: bool = false
-var stage14_monitor_pending: bool = false
 
 var door_window_checked: bool = false
 var door_handle_moved: bool = false
 var door_handle_moving: bool = false
 
-var door_window_dialogue_pending: bool = false
-var stage14_handle_dialogue_pending: bool = false
 var stage14_monitor_shown: bool = false
 
 # 第十五阶段：监控里的第二个自己
@@ -268,21 +258,14 @@ var stage15_started: bool = false
 var stage15_monitor_finished: bool = false
 var stage15_phone_unlocked: bool = false
 var stage15_phone_answered: bool = false
-var stage15_phone_dialogue_pending: bool = false
 var stage15_final_record_shown: bool = false
 
 # 第十六阶段：电话那头的自己
 var stage16_started: bool = false
 var stage16_call_attempted: bool = false
-var stage16_future_call_pending: bool = false
 var stage16_note_revealed: bool = false
-var stage16_dialogue_pending: bool = false
 var stage16_finished: bool = false
 
-# 三个独立的对白结束标记，避免电话对白互相误触发
-var stage16_intro_pending: bool = false
-var stage16_call_pending: bool = false
-var stage16_future_pending: bool = false
 
 # 第十七阶段：电话记录上的时间
 var stage17_started: bool = false
@@ -291,9 +274,6 @@ var stage17_clock_frozen: bool = false
 var stage17_fake_call_started: bool = false
 var stage17_finished: bool = false
 
-var stage17_history_pending: bool = false
-var stage17_clock_dialogue_pending: bool = false
-var stage17_final_dialogue_pending: bool = false
 
 # 记录面板是否正被玩家看着（这时 E 只用来关闭面板）
 var stage17_record_open: bool = false
@@ -311,8 +291,6 @@ var stage19_finished: bool = false
 # 不做这个锁，玩家那一按会立刻把记录也关掉。
 var _stage17_e_lock_until: int = 0
 
-# 区分不同剧情对白结束后的动作
-var stage9_dialogue_pending: bool = false
 
 # 线索节点的原始位置，出现时需要回到这里
 var _clue_home: Dictionary = {}
@@ -950,203 +928,216 @@ func answer_loop_phone() -> void:
 		"「你刚才不是一直在这里吗？」"
 	]
 
-	loop_dialogue.play_dialogue(call_lines)
+	play_dialogue_with(call_lines, _after_second_call)
+
+
+# ===== 对白结束后的统一出口 =====
+# 一段对白播完之后要做什么，由播放方在 play_dialogue_with() 里当场指定，
+# 一次只挂一个回调，播完自动清空。这样就不必再靠一堆 *_pending 布尔值
+# 去猜"刚才那段对白到底是谁的"。
+
+var _dialogue_callback: Callable = Callable()
+
+
+func play_dialogue_with(lines: Array[String], on_finished: Callable) -> void:
+	_dialogue_callback = on_finished
+	loop_dialogue.play_dialogue(lines)
 
 
 func _on_loop_dialogue_finished() -> void:
-	# 第十三阶段：看完照片的对白结束，收起照片特写
-	if photo_view_dialogue_pending:
-		photo_view_dialogue_pending = false
+	var callback := _dialogue_callback
+	_dialogue_callback = Callable()
 
-		archive_photo.hide()
+	if not callback.is_valid():
+		return
 
-	# 第七阶段：第二次电话结束
-	if loop_dialogue_stage == 1:
-		loop_dialogue_stage = 2
+	callback.call()
 
-		# 电话对白结束，出现一份新的记录
-		return_record.show()
-		return_record.set_deferred("monitoring", true)
-		return_record.set_deferred("monitorable", true)
 
-	# 第八阶段：第一次调查值班记录结束 —— 纸张翻面，背面是被涂掉的字迹
-	elif record_name_stage == 1:
-		record_name_stage = 2
+# 第七阶段：第二次电话结束，桌上出现一份新的记录
+func _after_second_call() -> void:
+	loop_dialogue_stage = 2
 
-		record_label.hide()
-		record_back_label.text = (
-			"NAME: [REDACTED]"
-			+ "\n\nYOU WERE HERE BEFORE."
-		)
-		record_back_label.show()
-		record_back_label.modulate.a = 0.0
+	return_record.global_position += Vector2(0, 2)
+	return_record.show()
+	return_record.set_deferred("monitoring", true)
+	return_record.set_deferred("monitorable", true)
 
-		var fade_in = create_tween()
-		fade_in.tween_property(
-			record_back_label,
-			"modulate:a",
-			1.0,
-			2.0
-		)
+	await get_tree().process_frame
 
-	# 第八阶段：第二次调查结束 —— 名字真正显现，并放出三处线索
-	elif record_name_stage == 3:
-		record_name_stage = 4
+	return_record.global_position -= Vector2(0, 2)
 
-		record_back_label.text = (
-			"NAME: " + StoryConfig.employee_name +
-			"\n\nYOU WERE HERE BEFORE."
-		)
-		record_back_label.modulate.a = 0.0
 
-		var name_fade = create_tween()
-		name_fade.tween_property(
-			record_back_label,
-			"modulate:a",
-			1.0,
-			2.0
-		)
+# 第八阶段：第一次调查值班记录 —— 纸张翻面，背面是被涂掉的字迹
+func _after_record_flip() -> void:
+	record_name_stage = 2
 
-		StoryConfig.name_revealed = true
-		start_name_clues()
+	record_label.hide()
+	record_back_label.text = (
+		"NAME: [REDACTED]"
+		+ "\n\nYOU WERE HERE BEFORE."
+	)
+	record_back_label.show()
+	record_back_label.modulate.a = 0.0
 
-	# 第八阶段：三处姓名线索的任意一段对白结束
-	elif active_clue_id != "":
-		active_clue_id = ""
+	var fade_in := create_tween()
+	fade_in.tween_property(record_back_label, "modulate:a", 1.0, 2.0)
 
-		if all_name_clues_investigated():
-			start_name_phone_call()
 
-	# 三处线索调查完成后的电话对白结束
-	elif name_call_started:
-		name_call_started = false
-		loop_dialogue_stage = 4
+# 第八阶段：第二次调查 —— 名字真正显现，并放出三处线索
+func _after_record_name() -> void:
+	record_name_stage = 4
 
-		start_monitor_anomaly.call_deferred()
+	record_back_label.text = (
+		"NAME: " + StoryConfig.employee_name
+		+ "\n\nYOU WERE HERE BEFORE."
+	)
+	record_back_label.modulate.a = 0.0
 
-	# 第九阶段：监控异常对白结束，恢复玩家控制并解锁值班室的门
-	elif stage9_dialogue_pending:
-		stage9_dialogue_pending = false
+	var name_fade := create_tween()
+	name_fade.tween_property(record_back_label, "modulate:a", 1.0, 2.0)
 
-		player.can_move = true
-		monitor_warning.hide()
+	StoryConfig.name_revealed = true
+	start_name_clues()
 
-		unlock_office_door()
 
-	# 第十阶段：门外人影的对白结束
-	elif door_figure_dialogue_pending:
-		door_figure_dialogue_pending = false
+# 第八阶段：任意一段姓名线索的对白结束
+func _after_clue_dialogue() -> void:
+	active_clue_id = ""
 
-		await finish_door_figure_event()
+	if all_name_clues_investigated():
+		start_name_phone_call()
 
-	# 第十一阶段：证件日期对白结束
-	elif id_date_dialogue_pending:
-		id_date_dialogue_pending = false
 
-		if id_date_stage == 2:
-			await unlock_archive_cabinet()
+# 第八阶段：三处线索之后的电话结束
+func _after_name_call() -> void:
+	name_call_started = false
+	loop_dialogue_stage = 4
 
-	# 第十一阶段：旧员工档案对白结束
-	elif archive_dialogue_pending:
-		archive_dialogue_pending = false
-		archive_investigated = true
+	start_monitor_anomaly.call_deferred()
 
-		# 第一份档案下面还压着第二份
-		second_archive_unlocked = true
 
-		archive_file_02.show()
-		archive_file_02.set_deferred("monitoring", true)
-		archive_file_02.set_deferred("monitorable", true)
+# 第九阶段：监控异常对白结束
+func _after_knock_dialogue() -> void:
+	player.can_move = true
+	monitor_warning.hide()
 
-		print("第二份员工档案已经出现。")
+	unlock_office_door()
 
-	# 第十二阶段：第二份档案首次对白结束
-	elif second_archive_dialogue_pending:
-		second_archive_dialogue_pending = false
 
-		file_02_label.text = (
-			"EMPLOYEE FILE #002"
-			+ "\nEMPLOYEE RECORD / CLASSIFIED"
-			+ "\nRECORD STATUS: ACTIVE"
-			+ "\nLOCATION: SECURITY OFFICE"
-			+ "\nEMPLOYEE #002"
-			+ "\nCURRENTLY INSIDE."
-		)
+# 第十阶段：门外人影的对白结束
+func _after_door_figure() -> void:
+	await finish_door_figure_event()
 
-		print("第二份档案的登记信息已经显示。")
 
-	# 第十三阶段：照片背面的警告对白结束
-	elif photo_warning_dialogue_pending:
-		photo_warning_dialogue_pending = false
+# 第十一阶段：证件日期对白结束
+func _after_id_date() -> void:
+	if id_date_stage == 2:
+		await unlock_archive_cabinet()
 
-		start_door_knocks()
 
-	# 第十四阶段：观察窗对白结束，收起特写
-	elif door_window_dialogue_pending:
-		door_window_dialogue_pending = false
+# 第十一阶段：旧员工档案对白结束，下面还压着第二份
+func _after_archive() -> void:
+	archive_investigated = true
+	second_archive_unlocked = true
 
-		door_window_view.hide()
+	archive_file_02.global_position += Vector2(0, 2)
+	archive_file_02.show()
+	archive_file_02.set_deferred("monitoring", true)
+	archive_file_02.set_deferred("monitorable", true)
 
-	# 第十四阶段：门把手对白结束，把移动权还给玩家
-	elif stage14_handle_dialogue_pending:
-		stage14_handle_dialogue_pending = false
+	await get_tree().process_frame
 
-		player.can_move = true
+	archive_file_02.global_position -= Vector2(0, 2)
 
-	# 第十四阶段：回到值班室的对白结束，监控出现异常
-	elif stage14_dialogue_pending:
-		stage14_dialogue_pending = false
+	print("第二份员工档案已经出现。")
 
-		show_stage14_monitor_anomaly()
 
-	# 第十五阶段：电话对白结束，监控记下两个目标
-	elif stage15_phone_dialogue_pending:
-		stage15_phone_dialogue_pending = false
+# 第十二阶段：第二份档案的登记信息
+func _show_second_archive_info() -> void:
+	file_02_label.text = (
+		"EMPLOYEE FILE #002"
+		+ "\nEMPLOYEE RECORD / CLASSIFIED"
+		+ "\nRECORD STATUS: ACTIVE"
+		+ "\nLOCATION: SECURITY OFFICE"
+		+ "\nEMPLOYEE #002"
+		+ "\nCURRENTLY INSIDE."
+	)
 
-		player.can_move = true
+	print("第二份档案的登记信息已经显示。")
 
-		show_stage15_final_record()
 
-	# 第十六阶段：第一次想再打一次
-	elif stage16_intro_pending:
-		stage16_intro_pending = false
-		stage16_dialogue_pending = false
+# 第十三阶段：照片特写收起
+func _after_photo_view() -> void:
+	archive_photo.hide()
 
-		# 玩家需要自己再按一次 E，才会听见"未来"
-		player.can_move = true
 
-	# 第十六阶段："你终于打过来了" 对白结束，电话线开始消失
-	elif stage16_call_pending:
-		stage16_call_pending = false
-		stage16_dialogue_pending = false
+# 第十三阶段：第一次看完照片 —— 顺手把 #002 的登记信息补上
+func _after_photo_first_view() -> void:
+	archive_photo.hide()
 
-		phone_future_event.start_event()
+	_show_second_archive_info()
 
-	# 第十六阶段：断线之后仍然响起的来电
-	elif stage16_future_pending:
-		stage16_future_pending = false
-		stage16_future_call_pending = false
-		stage16_dialogue_pending = false
 
-		reveal_stage16_note()
+# 第十三阶段：第三次看完照片 —— 对白结束，收特写并开始敲门
+# （背面警告本身由 warning_revealed 信号通知，不在这里重复调）
+func _after_photo_warning() -> void:
+	archive_photo.hide()
 
-	# 第十七阶段：纸条背面的对白结束，摊开通话记录
-	elif stage17_history_pending:
-		stage17_history_pending = false
+	start_door_knocks()
 
-		open_stage17_history()
 
-	# 第十七阶段：发现时间停住的对白结束，电话自己开始拨号
-	elif stage17_clock_dialogue_pending:
-		stage17_clock_dialogue_pending = false
+# 第十四阶段：观察窗对白结束，收起特写
+func _after_door_window() -> void:
+	door_window_view.hide()
 
-		start_stage17_dial_out()
 
-	# 第十七阶段："为什么显示已经接通？"结束，补上号码与状态
-	elif stage17_final_dialogue_pending:
-		stage17_final_dialogue_pending = false
+# 第十四阶段：门把手对白结束，把移动权还给玩家
+func _after_stage14_handle() -> void:
+	player.can_move = true
 
-		finish_stage17()
+
+# 第十四阶段：回到值班室的对白结束，监控出现异常
+func _after_stage14_return() -> void:
+	show_stage14_monitor_anomaly()
+
+
+# 第十五阶段：电话对白结束，监控记下两个目标
+func _after_stage15_phone() -> void:
+	player.can_move = true
+
+	show_stage15_final_record()
+
+
+# 第十六阶段：第一次想再打一次
+func _after_stage16_intro() -> void:
+	# 玩家需要自己再按一次 E，才会听见"未来"
+	player.can_move = true
+
+
+# 第十六阶段："你终于打过来了"结束，电话线开始消失
+func _after_stage16_call() -> void:
+	phone_future_event.start_event()
+
+
+# 第十六阶段：断线之后仍然响起的来电
+func _after_stage16_future() -> void:
+	reveal_stage16_note()
+
+
+# 第十七阶段：纸条背面的对白结束，摊开通话记录
+func _after_stage17_history() -> void:
+	open_stage17_history()
+
+
+# 第十七阶段：发现时间停住的对白结束，电话自己开始拨号
+func _after_stage17_clock() -> void:
+	start_stage17_dial_out()
+
+
+# 第十七阶段："为什么显示已经接通？"结束，补上号码与状态
+func _after_stage17_final() -> void:
+	finish_stage17()
 
 
 func investigate_loop_record() -> void:
@@ -1163,7 +1154,7 @@ func investigate_loop_record() -> void:
 			"字迹被什么东西刻意划掉了。"
 		]
 
-		loop_dialogue.play_dialogue(flip_lines)
+		play_dialogue_with(flip_lines, _after_record_flip)
 
 	elif record_name_stage == 2:
 		record_name_stage = 3
@@ -1177,7 +1168,7 @@ func investigate_loop_record() -> void:
 			"可是，你从来没有在这里工作过。"
 		]
 
-		loop_dialogue.play_dialogue(name_lines)
+		play_dialogue_with(name_lines, _after_record_name)
 
 
 func start_name_clues() -> void:
@@ -1248,7 +1239,7 @@ func investigate_name_clue(clue_id: String) -> void:
 				"字迹似乎还没有完全干透。"
 			]
 
-	loop_dialogue.play_dialogue(clue_lines)
+	play_dialogue_with(clue_lines, _after_clue_dialogue)
 
 
 func all_name_clues_investigated() -> bool:
@@ -1277,7 +1268,7 @@ func start_name_phone_call() -> void:
 		"「这次，不要再试图离开了。」"
 	]
 
-	loop_dialogue.play_dialogue(call_lines)
+	play_dialogue_with(call_lines, _after_name_call)
 
 func start_monitor_anomaly() -> void:
 	if monitor_anomaly_started:
@@ -1332,9 +1323,8 @@ func _on_monitor_anomaly_finished() -> void:
 		"I AM ALREADY THERE."
 	]
 
-	stage9_dialogue_pending = true
 
-	loop_dialogue.play_dialogue(knock_lines)
+	play_dialogue_with(knock_lines, _after_knock_dialogue)
 
 func unlock_office_door() -> void:
 	if door_event_unlocked:
@@ -1406,9 +1396,8 @@ func open_office_door() -> void:
 		"他看着你，露出了一个微笑。"
 	]
 
-	door_figure_dialogue_pending = true
 
-	loop_dialogue.play_dialogue(door_lines)
+	play_dialogue_with(door_lines, _after_door_figure)
 
 
 func finish_door_figure_event() -> void:
@@ -1474,7 +1463,6 @@ func investigate_outside_id() -> void:
 		id_stain.modulate.a = 1.0
 		id_stain.show()
 
-		id_date_dialogue_pending = true
 
 		var back_lines: Array[String] = [
 			"你再次拿起了员工证件。",
@@ -1483,7 +1471,7 @@ func investigate_outside_id() -> void:
 			"你试着用手擦掉上面的污渍。"
 		]
 
-		loop_dialogue.play_dialogue(back_lines)
+		play_dialogue_with(back_lines, _after_id_date)
 		return
 
 	# 第二阶段：每次交互清除一部分污渍
@@ -1517,7 +1505,6 @@ func investigate_outside_id() -> void:
 				+ "EMPLOYMENT START:\n03:17 AM"
 			)
 
-			id_date_dialogue_pending = true
 
 			var reveal_lines: Array[String] = [
 				"污渍终于被擦干净了。",
@@ -1528,7 +1515,7 @@ func investigate_outside_id() -> void:
 				"可是上面仍然是你的名字。"
 			]
 
-			loop_dialogue.play_dialogue(reveal_lines)
+			play_dialogue_with(reveal_lines, _after_id_date)
 
 		return
 
@@ -1590,7 +1577,6 @@ func investigate_archive() -> void:
 		return
 
 	archive_investigated = true
-	archive_dialogue_pending = true
 
 	var archive_lines: Array[String] = [
 		"你打开了档案柜。",
@@ -1603,7 +1589,7 @@ func investigate_archive() -> void:
 		"EMPLOYEE STATUS: NEVER LEFT."
 	]
 
-	loop_dialogue.play_dialogue(archive_lines)
+	play_dialogue_with(archive_lines, _after_archive)
 
 func investigate_second_archive() -> void:
 	if not second_archive_unlocked:
@@ -1632,8 +1618,6 @@ func investigate_second_archive() -> void:
 
 func play_photo_first_dialogue() -> void:
 	# 第一次查看结束，档案底部的登记信息才会显示
-	second_archive_dialogue_pending = true
-	photo_view_dialogue_pending = true
 
 	var lines: Array[String] = [
 		"照片上的人影……",
@@ -1647,11 +1631,10 @@ func play_photo_first_dialogue() -> void:
 		"为什么站在值班室外面？"
 	]
 
-	loop_dialogue.play_dialogue(lines)
+	play_dialogue_with(lines, _after_photo_first_view)
 
 
 func play_photo_second_dialogue() -> void:
-	photo_view_dialogue_pending = true
 
 	var lines: Array[String] = [
 		"等一下。",
@@ -1659,13 +1642,10 @@ func play_photo_second_dialogue() -> void:
 		"这张照片究竟是什么时候拍的？"
 	]
 
-	loop_dialogue.play_dialogue(lines)
+	play_dialogue_with(lines, _after_photo_view)
 
 
 func play_photo_third_dialogue() -> void:
-	second_archive_dialogue_pending = false
-	photo_warning_dialogue_pending = true
-	photo_view_dialogue_pending = true
 
 	var lines: Array[String] = [
 		"人不见了。",
@@ -1674,18 +1654,17 @@ func play_photo_third_dialogue() -> void:
 		"门外……有什么东西？"
 	]
 
-	loop_dialogue.play_dialogue(lines)
+	play_dialogue_with(lines, _after_photo_warning)
 
 
 func play_photo_repeat_dialogue() -> void:
-	photo_view_dialogue_pending = true
 
 	var lines: Array[String] = [
 		"我已经看过这张照片了。",
 		"那个人已经不在照片里了。"
 	]
 
-	loop_dialogue.play_dialogue(lines)
+	play_dialogue_with(lines, _after_photo_view)
 
 
 func _on_photo_warning_revealed() -> void:
@@ -1776,7 +1755,6 @@ func investigate_stage14_door() -> void:
 		door_window_view.show()
 		window_figure.hide()
 
-		door_window_dialogue_pending = true
 
 		var window_lines: Array[String] = [
 			"门外有人吗？",
@@ -1785,7 +1763,7 @@ func investigate_stage14_door() -> void:
 			"走廊里没有人。"
 		]
 
-		loop_dialogue.play_dialogue(window_lines)
+		play_dialogue_with(window_lines, _after_door_window)
 		return
 
 	# 第二次按 E：门把手自己转动
@@ -1822,9 +1800,8 @@ func move_door_handle() -> void:
 		"但是外面没有人。"
 	]
 
-	stage14_handle_dialogue_pending = true
 
-	loop_dialogue.play_dialogue(handle_lines)
+	play_dialogue_with(handle_lines, _after_stage14_handle)
 
 
 func open_stage14_door() -> void:
@@ -1859,7 +1836,6 @@ func start_stage14_return_event() -> void:
 		return
 
 	stage14_finished = true
-	stage14_dialogue_pending = true
 
 	player.can_move = false
 
@@ -1870,7 +1846,7 @@ func start_stage14_return_event() -> void:
 		"监控怎么还亮着？"
 	]
 
-	loop_dialogue.play_dialogue(return_lines)
+	play_dialogue_with(return_lines, _after_stage14_return)
 
 
 func show_stage14_monitor_anomaly() -> void:
@@ -1988,7 +1964,6 @@ func answer_stage15_phone() -> void:
 	stage15_phone_hint.hide()
 	player.can_move = false
 
-	stage15_phone_dialogue_pending = true
 
 	var lines: Array[String] = [
 		"喂？",
@@ -2003,7 +1978,7 @@ func answer_stage15_phone() -> void:
 		"我就在你身后。"
 	]
 
-	loop_dialogue.play_dialogue(lines)
+	play_dialogue_with(lines, _after_stage15_phone)
 
 
 func show_stage15_final_record() -> void:
@@ -2073,7 +2048,6 @@ func start_stage16() -> void:
 	stage16_started = true
 	player.can_move = false
 
-	stage16_intro_pending = true
 
 	var lines: Array[String] = [
 		"我想再打一次。",
@@ -2081,7 +2055,7 @@ func start_stage16() -> void:
 		"真的是我吗？"
 	]
 
-	loop_dialogue.play_dialogue(lines)
+	play_dialogue_with(lines, _after_stage16_intro)
 
 
 func attempt_stage16_call() -> void:
@@ -2094,7 +2068,6 @@ func attempt_stage16_call() -> void:
 	stage16_call_attempted = true
 	player.can_move = false
 
-	stage16_call_pending = true
 
 	var lines: Array[String] = [
 		"你终于打过来了。",
@@ -2103,7 +2076,7 @@ func attempt_stage16_call() -> void:
 		"但你不会问出口。"
 	]
 
-	loop_dialogue.play_dialogue(lines)
+	play_dialogue_with(lines, _after_stage16_call)
 
 
 func _on_phone_cable_disconnected() -> void:
@@ -2114,8 +2087,6 @@ func _on_future_call_started() -> void:
 	if stage16_finished:
 		return
 
-	stage16_future_call_pending = true
-	stage16_future_pending = true
 
 	player.can_move = false
 
@@ -2126,7 +2097,7 @@ func _on_future_call_started() -> void:
 		"因为你已经接听过了。"
 	]
 
-	loop_dialogue.play_dialogue(lines)
+	play_dialogue_with(lines, _after_stage16_future)
 
 
 func reveal_stage16_note() -> void:
@@ -2181,7 +2152,6 @@ func start_stage17() -> void:
 	stage17_started = true
 	player.can_move = false
 
-	stage17_history_pending = true
 
 	var lines: Array[String] = [
 		"这张纸条背面还有东西。",
@@ -2189,7 +2159,7 @@ func start_stage17() -> void:
 		"但是我没有打过这通电话。"
 	]
 
-	loop_dialogue.play_dialogue(lines)
+	play_dialogue_with(lines, _after_stage17_history)
 
 
 func open_stage17_history() -> void:
@@ -2326,7 +2296,6 @@ func trigger_stage17_fake_call() -> void:
 
 	freeze_stage17_clock()
 
-	stage17_clock_dialogue_pending = true
 
 	var clock_lines: Array[String] = [
 		"03:17。",
@@ -2337,7 +2306,7 @@ func trigger_stage17_fake_call() -> void:
 		"连监控时间也停了。"
 	]
 
-	loop_dialogue.play_dialogue(clock_lines)
+	play_dialogue_with(clock_lines, _after_stage17_clock)
 
 
 func start_stage17_dial_out() -> void:
@@ -2355,7 +2324,6 @@ func start_stage17_dial_out() -> void:
 	phone_card_label.hide()
 	player.can_move = false
 
-	stage17_final_dialogue_pending = true
 
 	var lines: Array[String] = [
 		"……",
@@ -2365,7 +2333,7 @@ func start_stage17_dial_out() -> void:
 		"为什么显示已经接通？"
 	]
 
-	loop_dialogue.play_dialogue(lines)
+	play_dialogue_with(lines, _after_stage17_final)
 
 
 func finish_stage17() -> void:
