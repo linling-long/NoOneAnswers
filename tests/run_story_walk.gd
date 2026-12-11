@@ -128,34 +128,34 @@ func _initialize() -> void:
 	check(office.outside_id.visible, "第十阶段：地上留下员工证件")
 
 	# ===== 第十一阶段：证件背面与污渍 =====
-	office.investigate_outside_id()
+	office.evidence.use_outside_id()
 	await drain()
 
-	office.investigate_outside_id()
+	office.evidence.use_outside_id()
 	await drain()
 
-	check(office.id_date_stage == 1, "第十一阶段：证件翻到背面")
+	check(office.evidence.id_date_stage == 1, "第十一阶段：证件翻到背面")
 
 	for i in range(3):
-		office.investigate_outside_id()
+		office.evidence.use_outside_id()
 
 	await drive_until(
-		func() -> bool: return office.archive_door_opened,
+		func() -> bool: return office.evidence.archive_door_opened,
 		20000
 	)
 
-	check(office.id_date_stage == 2, "第十一阶段：日期已经擦出来")
-	check(office.archive_unlocked, "第十一阶段：档案柜自动打开")
+	check(office.evidence.id_date_stage == 2, "第十一阶段：日期已经擦出来")
+	check(office.evidence.archive_unlocked, "第十一阶段：档案柜自动打开")
 
 	# ===== 第十二阶段：旧档案 -> 第二份档案 =====
-	office.investigate_archive()
+	office.evidence.use_archive()
 	await drain()
 
-	check(office.archive_investigated, "第十二阶段：旧档案已看过")
+	check(office.evidence.archive_investigated, "第十二阶段：旧档案已看过")
 	check(office.archive_file_02.visible, "第十二阶段：第二份档案出现")
 
 	# ===== 第十三阶段：三次看照片 =====
-	office.investigate_second_archive()
+	office.evidence.use_second_archive()
 	await drain()
 
 	check(
@@ -164,14 +164,14 @@ func _initialize() -> void:
 	)
 	check(not office.archive_photo.visible, "第十三阶段：照片特写收起")
 
-	office.investigate_second_archive()
+	office.evidence.use_second_archive()
 	await drain()
 
-	office.investigate_second_archive()
+	office.evidence.use_second_archive()
 	await drain()
 
 	check(
-		office.photo_knock_sequence_running
+		office.evidence.photo_knock_sequence_running
 		or office.hallway_unlocked,
 		"第十三阶段：照片背面警告之后开始敲门"
 	)
