@@ -40,6 +40,7 @@ var player: Node = null
 
 var _say: Callable
 var _narrator: Callable
+var _inspection: Callable
 var _on_finished: Callable
 
 # 面板刚弹出的那一下要吞掉同一次 E
@@ -83,6 +84,7 @@ func setup(refs: Dictionary) -> void:
 	player = refs.get("player")
 	_say = refs.get("say")
 	_narrator = refs.get("narrator")
+	_inspection = refs.get("inspection")
 	_on_finished = refs.get("on_finished")
 
 	# 从地下室绕回来时，节点是新建的，但进度还在 GameState 里
@@ -124,6 +126,11 @@ func _restore() -> void:
 	if not GameState.stage21_started:
 		return
 
+	if GameState.stage21_finished:
+		# 已经演完了：道具不再出现，也别再挂一次结束回调
+		GameState.stage21_final_printed = true
+		return
+
 	for node in [printer, computer, photo]:
 		if node == null:
 			continue
@@ -131,10 +138,12 @@ func _restore() -> void:
 		node.set_deferred("monitorable", true)
 		node.set_deferred("monitoring", true)
 
-	if GameState.stage21_finished:
-		GameState.stage21_final_printed = true
-		if _on_finished.is_valid():
-			_on_finished.call()
+	# 电话在响的时候跑去地下室再回来，提示得重新挂上，否则玩家不知道要接
+	if GameState.stage21_phone_ready and not GameState.stage21_phone_finished:
+		if phone_hint != null:
+			phone_hint.text = "电话正在响铃……"
+			phone_hint.show()
+		AudioManager.start_ringing()
 
 
 # ---------------------------------------------------------------------------
@@ -343,15 +352,30 @@ func _show_photo(revealed: bool) -> void:
 # ---------------------------------------------------------------------------
 
 ## 办公室打开监控时会先问这里：要不要接管这一眼
+## 一旦本阶段开始，监控就归这里管，绝不能再让它掉到第十九/十五阶段去：
+## 那两个阶段的监控是有自己剧本的，重放会把剧情演串。
 func try_use_monitor() -> bool:
-	if not GameState.stage21_computer_locked:
+	if not GameState.stage21_started or GameState.stage21_finished:
 		return false
 
+	if not GameState.stage21_computer_locked:
+		# 还没走到查重那一步：给一句普通描述，别让旧阶段接管
+		if _inspection.is_valid():
+			_inspection.call("监控显示器", "屏幕上显示着四个画面。\n\n一切正常。")
+		return true
+
 	if GameState.stage21_monitor_seen:
-		return false
+		return true
 
 	GameState.stage21_monitor_seen = true
 
+	_run_monitor_act.call_deferred()
+
+	return true
+
+
+## 自己开监控、自己关，不再靠"返回 false 让别人帮忙开"
+func _run_monitor_act() -> void:
 	occupant_counter.text = "OCCUPANTS DETECTED: 1"
 	occupant_counter.show()
 
@@ -361,12 +385,23 @@ func try_use_monitor() -> bool:
 
 	_place_second_employee()
 
+	monitor_system.show()
+
+	if player != null:
+		player.can_move = false
+
 	print("第二十一阶段：监控里只拍到一个人。")
 
-	# 看完监控，电话就响了
-	_ring_phone.call_deferred()
+	await get_tree().create_timer(2.2, true, false, true).timeout
 
-	return false
+	if monitor_system != null:
+		monitor_system.hide()
+
+	if player != null:
+		player.can_move = true
+
+	# 看完监控，电话就响了
+	_ring_phone()
 
 
 ## 监控里的第二个人：批准就坐进你的位置，拒绝就站在你身后
@@ -547,8 +582,20 @@ func _maybe_finish() -> void:
 	GameState.current_employee_id = "UNKNOWN"
 
 	occupant_counter.hide()
+	_close_own_relics()
 
 	print("第二十一阶段已经结束：名单上没有编号了。")
 
 	if _on_finished.is_valid():
 		_on_finished.call()
+
+
+## 本阶段的打印机、电脑、照片用完就退场：
+## 阶段结束后它们不该再能被按 E，也不该抢走下一阶段的交互
+func _close_own_relics() -> void:
+	for area in [printer, computer, photo]:
+		if area == null:
+			continue
+		area.set_deferred("monitoring", false)
+		area.set_deferred("monitorable", false)
+		area.hide()

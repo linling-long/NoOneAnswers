@@ -37,7 +37,12 @@ const AMBIENCE_FILES := {
 	"wind": "amb_wind.wav",
 }
 
-var sfx_player: AudioStreamPlayer = null
+## SFX 用一组播放器轮流发车，而不是共用一个：
+## 打印机还没走完纸、纸页声又来了的时候，两个声音应该叠在一起，不是后一个掐掉前一个。
+
+const SFX_POOL_SIZE := 6
+
+var sfx_players: Array[AudioStreamPlayer] = []
 var phone_player: AudioStreamPlayer = null
 var ambience_player: AudioStreamPlayer = null
 var horror_player: AudioStreamPlayer = null
@@ -53,7 +58,9 @@ var _horror_tween: Tween = null
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
-	sfx_player = _make_player("SFXPlayer")
+	for i in SFX_POOL_SIZE:
+		sfx_players.append(_make_player("SFXPlayer%d" % i))
+
 	phone_player = _make_player("PhonePlayer")
 	ambience_player = _make_player("AmbiencePlayer")
 	horror_player = _make_player("HorrorPlayer")
@@ -64,7 +71,7 @@ func _ready() -> void:
 ## 退出时把播放器彻底停掉并放开 stream，否则环境音还在放，引擎会报 
 ## "resources still in use at exit"
 func _exit_tree() -> void:
-	for p in [sfx_player, phone_player, ambience_player, horror_player]:
+	for p in sfx_players:
 		if p != null:
 			p.stop()
 			p.stream = null
@@ -118,6 +125,7 @@ func load_settings() -> void:
 # ---------------------------------------------------------------------------
 
 ## 播一个短音效；素材不存在就什么都不做（不报错）
+## 从池子里挑一个空闲的播放器，找不到空闲的就用轮转最久没动过的那个
 func play_sfx(sfx_name: String, volume_db: float = 0.0, pitch: float = 1.0) -> void:
 	if not SFX_FILES.has(sfx_name):
 		push_warning("AudioManager：没有登记的音效 %s" % sfx_name)
@@ -127,10 +135,34 @@ func play_sfx(sfx_name: String, volume_db: float = 0.0, pitch: float = 1.0) -> v
 	if stream == null:
 		return
 
-	sfx_player.stream = stream
-	sfx_player.volume_db = volume_db
-	sfx_player.pitch_scale = clampf(pitch, 0.1, 4.0)
-	sfx_player.play()
+	var player := _pick_sfx_player()
+	player.stream = stream
+	player.volume_db = volume_db
+	player.pitch_scale = clampf(pitch, 0.1, 4.0)
+	player.play()
+
+
+## 优先给正在响的那个留位置：先找完全空闲的，再退而求其次抢最早开始的那个
+func _pick_sfx_player() -> AudioStreamPlayer:
+	for p in sfx_players:
+		if not p.playing:
+			return p
+
+	var oldest := sfx_players[0]
+	for p in sfx_players:
+		if p.get_playback_position() > oldest.get_playback_position():
+			oldest = p
+
+	return oldest
+
+
+## 测试用：这一帧有几个 SFX 播放器在响
+func active_sfx_count() -> int:
+	var count := 0
+	for p in sfx_players:
+		if p.playing:
+			count += 1
+	return count
 
 
 # ---------------------------------------------------------------------------
@@ -138,6 +170,10 @@ func play_sfx(sfx_name: String, volume_db: float = 0.0, pitch: float = 1.0) -> v
 # ---------------------------------------------------------------------------
 
 func start_ringing(volume_db: float = -4.0) -> void:
+	# 已经在响就别重头来，否则每一句提示都会把铃声从头切一遍
+	if is_ringing():
+		return
+
 	var stream := _load_stream(RING_FILE)
 	if stream == null:
 		return
@@ -166,13 +202,23 @@ func is_ringing() -> bool:
 # ---------------------------------------------------------------------------
 
 ## 播一层常驻环境音；同一层重复调用不会重启
+## 上一次的 stop_ambience 可能还在淡出：先把那条 Tween 掐掉再决定是接着放还是重新起，
+## 否则"淡出未结束 → 又要播 → 但播放器还在 playing 就提前 return → 最后被旧 Tween 停掉"
 func start_ambience(layer: String, target_db: float = -12.0, fade_seconds: float = 1.5) -> void:
 	if not AMBIENCE_FILES.has(layer):
 		push_warning("AudioManager：没有登记的环境音 %s" % layer)
 		return
 
 	var player := horror_player if layer == "horror" else ambience_player
+
+	_kill_layer_tween(layer)
+
 	if player.playing:
+		# 已经在放：只把音量淡回目标值，不重头开始
+		var resume := create_tween()
+		resume.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		resume.tween_property(player, "volume_db", target_db, fade_seconds)
+		_store_layer_tween(layer, resume)
 		return
 
 	var stream := _load_stream(AMBIENCE_FILES[layer])
@@ -192,10 +238,7 @@ func start_ambience(layer: String, target_db: float = -12.0, fade_seconds: float
 	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	tween.tween_property(player, "volume_db", target_db, fade_seconds)
 
-	if layer == "horror":
-		_horror_tween = tween
-	else:
-		_ambience_tween = tween
+	_store_layer_tween(layer, tween)
 
 
 func stop_ambience(layer: String, fade_seconds: float = 1.5) -> void:
@@ -203,15 +246,53 @@ func stop_ambience(layer: String, fade_seconds: float = 1.5) -> void:
 	if not player.playing:
 		return
 
+	_kill_layer_tween(layer)
+
 	var tween := create_tween()
 	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	tween.tween_property(player, "volume_db", -60.0, fade_seconds)
 	tween.tween_callback(player.stop)
 
+	_store_layer_tween(layer, tween)
+
+
+## 一层环境音只留一条 Tween，新的要开就把旧的收掉
+func _kill_layer_tween(layer: String) -> void:
+	var tween := _horror_tween if layer == "horror" else _ambience_tween
+	if tween != null and tween.is_valid():
+		tween.kill()
+
+	if layer == "horror":
+		_horror_tween = null
+	else:
+		_ambience_tween = null
+
+
+func _store_layer_tween(layer: String, tween: Tween) -> void:
+	if layer == "horror":
+		_horror_tween = tween
+	else:
+		_ambience_tween = tween
+
+
+## 测试用：这一层现在音量多少（-60 表示基本听不见）
+func ambience_db(layer: String) -> float:
+	var player := horror_player if layer == "horror" else ambience_player
+	return player.volume_db
+
+
+func is_ambience_playing(layer: String) -> bool:
+	var player := horror_player if layer == "horror" else ambience_player
+	return player.playing
+
 
 func stop_all() -> void:
 	stop_ringing()
-	for p in [sfx_player, ambience_player, horror_player]:
+	for p in [ambience_player, horror_player]:
+		if p != null and p.playing:
+			p.stop()
+
+	for p in sfx_players:
 		if p != null and p.playing:
 			p.stop()
 

@@ -714,6 +714,7 @@ func _setup_stage21() -> void:
 		"photo_hint": stage21_photo_hint,
 		"say": play_dialogue_with,
 		"narrator": loop_dialogue.play_dialogue,
+		"inspection": interaction_ui.show_inspection,
 		"on_finished": _on_stage21_finished
 	})
 
@@ -796,6 +797,10 @@ func _setup_stage23() -> void:
 	if GameState.stage23_started and GameState.stage23_return_room:
 		stage23_controller.setup_return_room()
 
+	# 第二十二阶段已经演完、但又重新进了场景：补一次开场，begin() 自己有幂等
+	if GameState.stage22_finished and not GameState.stage23_started:
+		stage23_controller.begin()
+
 
 ## 第二十三阶段的走廊：换到 empty_hallway，剧本在 stage23_hallway_controller.gd
 func _enter_next_shift_hallway() -> void:
@@ -803,9 +808,15 @@ func _enter_next_shift_hallway() -> void:
 	get_tree().change_scene_to_file("res://scenes/empty_hallway.tscn")
 
 
+## 回主菜单只有这一个出口：暂停状态和音频统一在这里收
 func _back_to_main_menu() -> void:
+	get_tree().paused = false
 	AudioManager.stop_all()
-	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+
+	var result := get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+
+	if result != OK:
+		push_error("无法返回主菜单，错误代码：%s" % result)
 
 
 func _on_stage23_finished() -> void:
@@ -1097,14 +1108,7 @@ func _on_anomaly_finished() -> void:
 
 
 func _on_main_menu_requested() -> void:
-	get_tree().paused = false
-
-	var result := get_tree().change_scene_to_file(
-		"res://scenes/main_menu.tscn"
-	)
-
-	if result != OK:
-		push_error("无法返回主菜单，错误代码：%s" % result)
+	_back_to_main_menu()
 
 
 # ===== 对白结束后的统一出口 =====

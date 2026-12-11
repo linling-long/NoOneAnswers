@@ -43,6 +43,11 @@ func _process(delta: float) -> void:
 	if get_tree().paused:
 		return
 
+	# 距离判断要在"玩家在动就提前 return"之前：否则一路小跑过去会听不到最后广播
+	var distance := double_body.global_position.distance_to(player.global_position)
+	if distance <= SPEAKER_DISTANCE:
+		_broadcast()
+
 	var moved: bool = player.global_position.distance_to(_last_player_pos) > 0.5
 	_last_player_pos = player.global_position
 
@@ -57,11 +62,6 @@ func _process(delta: float) -> void:
 	if _idle_time >= 0.45:
 		_idle_time = 0.0
 		_step_toward_player()
-
-	var distance := double_body.global_position.distance_to(player.global_position)
-
-	if distance <= SPEAKER_DISTANCE:
-		_broadcast()
 
 
 func _step_toward_player() -> void:
@@ -97,6 +97,10 @@ func _broadcast() -> void:
 ## 走廊尽头 → 那间一模一样的值班室
 func enter_exit() -> void:
 	if _leaving:
+		return
+
+	# 最后一次通知没听完，不许进尽头那间
+	if not _broadcast_done:
 		return
 
 	_leaving = true

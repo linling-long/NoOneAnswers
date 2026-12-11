@@ -24,6 +24,10 @@ func _on_start_pressed() -> void:
 	# 新开一局：先清掉上一次留下的跨场景状态
 	GameState.reset_progress()
 
+	# 姓名线索的调查记录在 StoryConfig 里，属于另一份存档，得单独清
+	StoryConfig.reset_clues()
+	StoryConfig.name_revealed = false
+
 	# 底噪和铃声属于上一局，进场景前统一收掉
 	AudioManager.stop_all()
 

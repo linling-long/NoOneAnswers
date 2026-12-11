@@ -97,6 +97,16 @@ func _restore() -> void:
 	if not GameState.stage22_started:
 		return
 
+	if GameState.stage22_finished:
+		# 已经进第二十三阶段了：椅子、影子都收干净，只留员工证
+		seated_figure.hide()
+		figure_shadow.hide()
+		figure_behind.hide()
+		if GameState.stage22_id_revealed:
+			id_node.show()
+			id_node.set_deferred("monitoring", true)
+		return
+
 	second_chair.show()
 	second_chair.set_deferred("monitoring", true)
 	second_chair.set_deferred("monitorable", true)
@@ -118,8 +128,12 @@ func _restore() -> void:
 		id_node.show()
 		id_node.set_deferred("monitoring", true)
 
-	if GameState.stage22_finished and _on_finished.is_valid():
-		_on_finished.call()
+	# 电话在响的时候离开过场景：回来继续响，提示也要在
+	if GameState.stage22_phone_ready and not GameState.stage22_phone_finished:
+		if phone_hint != null:
+			phone_hint.text = "电话正在响铃……"
+			phone_hint.show()
+		AudioManager.start_ringing()
 
 
 # ---------------------------------------------------------------------------
@@ -223,16 +237,31 @@ func _reveal_log() -> void:
 # 第三幕：监控里两个人
 # ---------------------------------------------------------------------------
 
+## 第二十二阶段开始后，监控归这里管；本阶段结束后不再拦（让旧阶段自成一体）
 func try_use_monitor() -> bool:
-	if not active():
+	if not GameState.stage22_started:
+		return false
+
+	if GameState.stage22_finished:
 		return false
 
 	if GameState.stage22_monitor_checked:
-		return false
+		return true
 
 	GameState.stage22_monitor_checked = true
 
-	occupant_counter.text = "OCCUPANTS: 2\n\nEMPLOYEE #???\nEMPLOYEE #???\n\nBOTH SUBJECTS MATCH."
+	_run_monitor_act.call_deferred()
+
+	return true
+
+
+func _run_monitor_act() -> void:
+	occupant_counter.text = (
+		"OCCUPANTS: 2\n\n"
+		+ "EMPLOYEE #???\n"
+		+ "EMPLOYEE #???\n\n"
+		+ "BOTH SUBJECTS MATCH."
+	)
 	occupant_counter.show()
 
 	# 画面里两个人，其中一个永远和玩家同步
@@ -241,9 +270,20 @@ func try_use_monitor() -> bool:
 	if feed_echo != null:
 		feed_echo.show()
 
+	monitor_system.show()
+
+	if player != null:
+		player.can_move = false
+
 	print("第二十二阶段：监控里两个人，而且都对得上。")
 
-	return false
+	await get_tree().create_timer(2.4, true, false, true).timeout
+
+	if monitor_system != null:
+		monitor_system.hide()
+
+	if player != null:
+		player.can_move = true
 
 
 # ---------------------------------------------------------------------------
@@ -381,6 +421,18 @@ func use_id() -> void:
 
 func _close_id() -> void:
 	GameState.stage22_finished = true
+
+	# 日志和椅子到这里退场；员工证留着，第二十三阶段要用它翻面
+	if log_node != null:
+		log_node.set_deferred("monitoring", false)
+		log_node.set_deferred("monitorable", false)
+
+	if second_chair != null:
+		second_chair.set_deferred("monitoring", false)
+		second_chair.set_deferred("monitorable", false)
+
+	figure_shadow.hide()
+	figure_behind.hide()
 
 	print("第二十二阶段已经结束：下一班是你。")
 

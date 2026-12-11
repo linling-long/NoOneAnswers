@@ -113,6 +113,9 @@ func _run() -> void:
 	check("monitor_checked", gs.stage22_monitor_checked)
 	check("计数显示 2 人", office.occupant_counter.text.contains("OCCUPANTS: 2"))
 	check("两个人身份匹配", office.occupant_counter.text.contains("BOTH SUBJECTS MATCH"))
+	# 监控由本阶段自己开自己关，不再靠第十九/十五阶段的剧本兜底
+	await wait_ms(2600)
+	check("监控自己关掉了", not office.monitor_system.visible)
 
 	# 第四幕：它开口
 	await use(office.second_chair)
