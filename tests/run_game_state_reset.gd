@@ -47,5 +47,20 @@ func _initialize() -> void:
 	gs.shift_decision = "rejected"
 	check(gs.shift_decision == "rejected", "重置后仍可正常写入")
 
+	# 新游戏入口还有一半在 StoryConfig：姓名线索不能跨周目留着
+	var story := root.get_node("StoryConfig")
+	story.investigated_clues["employee_file"] = true
+	story.investigated_clues["monitor_photo"] = true
+	story.investigated_clues["phone_note"] = true
+	story.name_revealed = true
+
+	story.reset_clues()
+	story.name_revealed = false
+
+	check(not story.investigated_clues["employee_file"], "员工档案线索已重置")
+	check(not story.investigated_clues["monitor_photo"], "监控照片线索已重置")
+	check(not story.investigated_clues["phone_note"], "电话便签线索已重置")
+	check(not story.name_revealed, "姓名揭示状态已重置")
+
 	print("RESULT %s  (%d passed, %d failed)" % ["OK" if _fail == 0 else "FAIL", _pass, _fail])
 	quit(0 if _fail == 0 else 1)

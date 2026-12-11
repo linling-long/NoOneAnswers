@@ -51,6 +51,9 @@ var horror_player: AudioStreamPlayer = null
 var master_volume: float = 1.0
 
 var _missing: Dictionary = {}
+## 每个 SFX 播放器上次开播的时间戳（毫秒），满载时按它淘汰最早的那条
+var _sfx_started_at: Dictionary = {}
+
 var _ambience_tween: Tween = null
 var _horror_tween: Tween = null
 
@@ -71,10 +74,21 @@ func _ready() -> void:
 ## 退出时把播放器彻底停掉并放开 stream，否则环境音还在放，引擎会报 
 ## "resources still in use at exit"
 func _exit_tree() -> void:
-	for p in sfx_players:
+	for p in _all_players():
 		if p != null:
 			p.stop()
 			p.stream = null
+	_sfx_started_at.clear()
+
+
+## 所有播放器（池 + 三个专用），退出和 stop_all 都用这一份清单，免得漏掉谁
+func _all_players() -> Array[AudioStreamPlayer]:
+	var players: Array[AudioStreamPlayer] = []
+	players.append_array(sfx_players)
+	players.append(phone_player)
+	players.append(ambience_player)
+	players.append(horror_player)
+	return players
 
 
 func _make_player(node_name: String) -> AudioStreamPlayer:
@@ -140,6 +154,7 @@ func play_sfx(sfx_name: String, volume_db: float = 0.0, pitch: float = 1.0) -> v
 	player.volume_db = volume_db
 	player.pitch_scale = clampf(pitch, 0.1, 4.0)
 	player.play()
+	_sfx_started_at[player] = Time.get_ticks_msec()
 
 
 ## 优先给正在响的那个留位置：先找完全空闲的，再退而求其次抢最早开始的那个
@@ -148,10 +163,15 @@ func _pick_sfx_player() -> AudioStreamPlayer:
 		if not p.playing:
 			return p
 
+	# 全都忙着：淘汰真正最早"开始播"的那个，而不是播放位置最远的那个
+	# （5 秒的音效播到 3 秒，和 1 秒的音效播到 0.8 秒，播放位置说明不了谁先来）
 	var oldest := sfx_players[0]
+	var oldest_at := int(_sfx_started_at.get(oldest, 0))
 	for p in sfx_players:
-		if p.get_playback_position() > oldest.get_playback_position():
+		var started_at := int(_sfx_started_at.get(p, 0))
+		if started_at < oldest_at:
 			oldest = p
+			oldest_at = started_at
 
 	return oldest
 
@@ -287,14 +307,18 @@ func is_ambience_playing(layer: String) -> bool:
 
 
 func stop_all() -> void:
-	stop_ringing()
-	for p in [ambience_player, horror_player]:
+	for p in _all_players():
 		if p != null and p.playing:
 			p.stop()
 
-	for p in sfx_players:
-		if p != null and p.playing:
-			p.stop()
+	_sfx_started_at.clear()
+
+
+## 测试用：池里第 i 个播放器的开播时间戳（没播过是 0）
+func sfx_started_ms(i: int) -> int:
+	if i < 0 or i >= sfx_players.size():
+		return 0
+	return int(_sfx_started_at.get(sfx_players[i], 0))
 
 
 # ---------------------------------------------------------------------------

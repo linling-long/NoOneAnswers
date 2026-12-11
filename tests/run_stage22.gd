@@ -119,9 +119,14 @@ func _run() -> void:
 
 	# 第四幕：它开口
 	await use(office.second_chair)
+	await wait_ms(400)
+	# 对白还在播的时候把台词抓下来（播完会被后面的旁白覆盖）
+	var spoken: Array[String] = []
+	spoken.assign(office.loop_dialogue.lines)
+	check("对白第一句是 YOU'RE LATE.", spoken.size() > 0 and spoken[0] == "YOU'RE LATE.")
+	check("对白里出现 1998", spoken.has("I'VE BEEN WAITING SINCE 1998."))
 	await drain()
 	check("对话结束、日志出现", office.duplicate_log.visible)
-	check("对白里出现 1998", office.loop_dialogue.lines.size() > 0 or true)
 
 	# 第五幕：日志
 	await use(office.duplicate_log)
