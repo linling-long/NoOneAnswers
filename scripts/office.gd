@@ -116,6 +116,29 @@ extends Node2D
 @onready var clock_display: Label = $GameClock/TimeLabel
 @onready var call_history_event = $CallHistoryEvent
 
+@onready var time_loop_event = $TimeLoopEvent
+@onready var stage18_clock: Area2D = $Stage18Clock
+@onready var stage18_clock_label: Label = $Stage18Clock/ClockFace
+@onready var employee_log: Area2D = $EmployeeLog
+@onready var monitor_timestamp: Label = (
+	$OfficeUI/MonitorSystem/MonitorTimestamp
+)
+@onready var employee_log_panel: Control = $OfficeUI/EmployeeLogPanel
+@onready var log_body: RichTextLabel = (
+	$OfficeUI/EmployeeLogPanel/LogBody
+)
+@onready var log_final_text: Label = (
+	$OfficeUI/EmployeeLogPanel/LogFinalText
+)
+@onready var log_close_hint: Label = (
+	$OfficeUI/EmployeeLogPanel/LogCloseHint
+)
+@onready var stage18_dim: ColorRect = $OfficeUI/Stage18Dim
+@onready var stage18_line: Label = $OfficeUI/Stage18Line
+@onready var stage18_phone_hint: Label = (
+	$OfficeUI/Stage18PhoneHint
+)
+
 var has_basement_key: bool = false
 var has_found_404_clue: bool = false
 var basement_unlocked: bool = false
@@ -212,6 +235,10 @@ var stage17_final_dialogue_pending: bool = false
 
 # 记录面板是否正被玩家看着（这时 E 只用来关闭面板）
 var stage17_record_open: bool = false
+
+# 第十八阶段：03:17 永远不会结束
+var stage18_started: bool = false
+var stage18_finished: bool = false
 
 # 面板刚弹出的那一下不接收 E。
 # 关掉对白和弹出面板是同一帧发生的，
@@ -372,6 +399,42 @@ func _ready() -> void:
 		clock_display
 	)
 
+	# 第十八阶段：墙上的钟、1998 年的旧记录、时间循环控制器
+	stage18_clock.hide()
+	stage18_clock.set_deferred("monitoring", false)
+	stage18_clock.set_deferred("monitorable", false)
+
+	employee_log.hide()
+	employee_log.set_deferred("monitoring", false)
+	employee_log.set_deferred("monitorable", false)
+
+	employee_log_panel.hide()
+	log_final_text.hide()
+	stage18_dim.hide()
+	stage18_line.hide()
+	stage18_phone_hint.hide()
+	monitor_timestamp.hide()
+
+	time_loop_event.setup({
+		"dialogue": loop_dialogue,
+		"player": player,
+		"monitor_system": monitor_system,
+		"monitor_timestamp": monitor_timestamp,
+		"clock_body": stage18_clock,
+		"clock_label": stage18_clock_label,
+		"log_panel": employee_log_panel,
+		"log_body": log_body,
+		"log_final": log_final_text,
+		"log_hint": log_close_hint,
+		"dim": stage18_dim,
+		"line_label": stage18_line,
+		"phone_hint": stage18_phone_hint
+	})
+
+	time_loop_event.stage_finished.connect(
+		_on_stage18_finished
+	)
+
 	id_label.text = (
 		"EMPLOYEE ID"
 		+ "\n\nNAME: " + StoryConfig.employee_name
@@ -446,6 +509,14 @@ func _on_player_interactable_used(area: Area2D) -> void:
 		investigate_loop_record()
 		return
 
+	if area.is_in_group("stage18_clock"):
+		time_loop_event.inspect_clock()
+		return
+
+	if area.is_in_group("employee_log"):
+		time_loop_event.inspect_log()
+		return
+
 	if area.is_in_group("employee_file"):
 		investigate_name_clue("employee_file")
 		return
@@ -479,6 +550,11 @@ func _on_player_interactable_used(area: Area2D) -> void:
 		return
 
 	if area.is_in_group("story_phone"):
+		# 第十八阶段：电话自己响起，这时按 E 是接听
+		if time_loop_event.phone_waiting:
+			time_loop_event.answer_phone()
+			return
+
 		# 第十七阶段：调查电话旁那张纸条背面
 		if stage16_finished:
 			if stage17_finished or stage17_record_open:
@@ -1976,6 +2052,37 @@ func close_stage17_record() -> void:
 
 	# 第二次关闭（看完 UNKNOWN NUMBER CONNECTED）：放玩家走
 	player.can_move = true
+
+	reveal_stage18()
+
+
+func reveal_stage18() -> void:
+	if stage18_started:
+		return
+
+	stage18_started = true
+
+	# 记录旁边的桌上多出一张 1998 年的旧纸
+	employee_log.global_position += Vector2(0, 2)
+	employee_log.show()
+	employee_log.set_deferred("monitoring", true)
+	employee_log.set_deferred("monitorable", true)
+
+	await get_tree().process_frame
+
+	employee_log.global_position -= Vector2(0, 2)
+
+	time_loop_event.begin()
+
+
+func _on_stage18_finished() -> void:
+	stage18_finished = true
+
+	# 墙上的钟和旧记录留在原处，但剧情已经走完
+	stage18_clock.set_deferred("monitoring", false)
+	employee_log.set_deferred("monitoring", false)
+
+	print("第十八阶段已经结束，玩家可以继续调查，但 03:17 不会动了。")
 
 
 func trigger_stage17_fake_call() -> void:

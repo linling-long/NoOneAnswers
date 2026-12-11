@@ -1,4 +1,4 @@
-[gd_scene load_steps=32 format=3]
+[gd_scene load_steps=33 format=3]
 
 [ext_resource type="Script" path="res://scripts/office.gd" id="1_office"]
 [ext_resource type="PackedScene" path="res://scenes/components/player.tscn" id="2_player"]
@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://scripts/monitor_double_anomaly.gd" id="13_double_anomaly"]
 [ext_resource type="Script" path="res://scripts/phone_future_event.gd" id="14_phone_future"]
 [ext_resource type="Script" path="res://scripts/call_history_event.gd" id="15_call_history"]
+[ext_resource type="Script" path="res://scripts/time_loop_event.gd" id="16_time_loop"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
 size = Vector2(1080, 30)
@@ -173,6 +174,51 @@ theme_override_font_sizes/font_size = 20
 text = "YOU ANSWERED BEFORE IT RANG."
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Stage18Clock" parent="." instance=ExtResource("3_interactable") groups=["stage18_clock"]]
+visible = false
+monitoring = false
+monitorable = false
+position = Vector2(720, 142)
+object_title = "墙上的钟"
+object_description = "秒针停在 03:17。"
+
+[node name="Visual" parent="Stage18Clock" index="0"]
+color = Color(0.105882, 0.117647, 0.137255, 1)
+polygon = PackedVector2Array(-62, -20, 62, -20, 62, 20, -62, 20)
+
+[node name="ClockFace" type="Label" parent="Stage18Clock"]
+offset_left = -60.0
+offset_top = -17.0
+offset_right = 60.0
+offset_bottom = 17.0
+theme_override_colors/font_color = Color(0.65098, 0.117647, 0.117647, 1)
+theme_override_font_sizes/font_size = 18
+text = "03:17 AM"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EmployeeLog" parent="." instance=ExtResource("3_interactable") groups=["employee_log"]]
+visible = false
+monitoring = false
+monitorable = false
+position = Vector2(330, 470)
+object_title = "旧值班记录"
+object_description = "一张泛黄的值班记录。"
+
+[node name="Visual" parent="EmployeeLog" index="0"]
+color = Color(0.760784, 0.717647, 0.611765, 1)
+polygon = PackedVector2Array(-26, -18, 26, -18, 26, 18, -26, 18)
+
+[node name="LogTag" type="Label" parent="EmployeeLog"]
+offset_left = -50.0
+offset_top = -34.0
+offset_right = 50.0
+offset_bottom = -16.0
+theme_override_colors/font_color = Color(0.560784, 0.529412, 0.470588, 1)
+theme_override_font_sizes/font_size = 14
+text = "1998"
+horizontal_alignment = 1
 
 [node name="Monitor" parent="." instance=ExtResource("3_interactable") groups=["story_monitor"]]
 position = Vector2(850, 260)
@@ -837,6 +883,9 @@ script = ExtResource("14_phone_future")
 [node name="CallHistoryEvent" type="Node" parent="."]
 script = ExtResource("15_call_history")
 
+[node name="TimeLoopEvent" type="Node" parent="."]
+script = ExtResource("16_time_loop")
+
 [node name="OfficeUI" type="CanvasLayer" parent="."]
 
 [node name="DoorKnockLabel" type="Label" parent="OfficeUI"]
@@ -882,6 +931,17 @@ theme_override_font_sizes/font_size = 22
 text = "SECURITY SYSTEM   /   WARNING"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="MonitorTimestamp" type="Label" parent="OfficeUI/MonitorSystem"]
+visible = false
+offset_left = 960.0
+offset_top = 108.0
+offset_right = 1180.0
+offset_bottom = 136.0
+theme_override_colors/font_color = Color(0.560784, 0.898039, 0.6, 1)
+theme_override_font_sizes/font_size = 18
+text = "03:17:00"
+horizontal_alignment = 2
 
 [node name="CameraFeed01" type="SubViewportContainer" parent="OfficeUI/MonitorSystem"]
 offset_left = 240.0
@@ -1029,6 +1089,98 @@ offset_left = 20.0
 offset_top = 316.0
 offset_right = 400.0
 offset_bottom = 336.0
+theme_override_colors/font_color = Color(0.427451, 0.447059, 0.486275, 1)
+theme_override_font_sizes/font_size = 13
+text = "PRESS E TO CLOSE"
+horizontal_alignment = 2
+
+[node name="Stage18PhoneHint" type="Label" parent="OfficeUI"]
+visible = false
+offset_left = 0.0
+offset_top = 612.0
+offset_right = 1280.0
+offset_bottom = 648.0
+theme_override_colors/font_color = Color(0.870588, 0.780392, 0.333333, 1)
+theme_override_font_sizes/font_size = 20
+text = "THE PHONE IS RINGING."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Stage18Dim" type="ColorRect" parent="OfficeUI"]
+visible = false
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Stage18Line" type="Label" parent="OfficeUI"]
+visible = false
+offset_top = 300.0
+offset_right = 1280.0
+offset_bottom = 420.0
+theme_override_colors/font_color = Color(0.85098, 0.858824, 0.870588, 1)
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EmployeeLogPanel" type="Control" parent="OfficeUI"]
+visible = false
+offset_left = 380.0
+offset_top = 90.0
+offset_right = 900.0
+offset_bottom = 510.0
+mouse_filter = 2
+
+[node name="LogBackground" type="ColorRect" parent="OfficeUI/EmployeeLogPanel"]
+offset_right = 520.0
+offset_bottom = 420.0
+color = Color(0.0156863, 0.0156863, 0.0235294, 0.972549)
+
+[node name="LogTitle" type="Label" parent="OfficeUI/EmployeeLogPanel"]
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 500.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(0.780392, 0.807843, 0.85098, 1)
+theme_override_font_sizes/font_size = 20
+text = "SHIFT LOG  /  SECURITY OFFICE"
+
+[node name="LogDate" type="Label" parent="OfficeUI/EmployeeLogPanel"]
+offset_left = 20.0
+offset_top = 48.0
+offset_right = 500.0
+offset_bottom = 84.0
+theme_override_colors/font_color = Color(0.65098, 0.117647, 0.117647, 1)
+theme_override_font_sizes/font_size = 26
+text = "1998-03-17"
+
+[node name="LogBody" type="RichTextLabel" parent="OfficeUI/EmployeeLogPanel"]
+offset_left = 20.0
+offset_top = 92.0
+offset_right = 500.0
+offset_bottom = 322.0
+theme_override_colors/default_color = Color(0.705882, 0.729412, 0.768627, 1)
+theme_override_font_sizes/normal_font_size = 16
+bbcode_enabled = false
+text = "EMPLOYEE #002\nNIGHT SHIFT\n\n03:17  ANSWERED THE PHONE\n03:17  CHECKED THE MONITORS\n03:17  WENT TO THE BASEMENT\n03:17  RETURNED TO THE OFFICE\n\nNOTE: SUBJECT HAS NOT LEFT THE BUILDING."
+scroll_active = false
+
+[node name="LogFinalText" type="Label" parent="OfficeUI/EmployeeLogPanel"]
+visible = false
+offset_left = 20.0
+offset_top = 328.0
+offset_right = 500.0
+offset_bottom = 362.0
+theme_override_colors/font_color = Color(0.65098, 0.117647, 0.117647, 1)
+theme_override_font_sizes/font_size = 16
+text = "SHIFT STATUS: STILL ON DUTY."
+
+[node name="LogCloseHint" type="Label" parent="OfficeUI/EmployeeLogPanel"]
+visible = false
+offset_left = 20.0
+offset_top = 384.0
+offset_right = 500.0
+offset_bottom = 406.0
 theme_override_colors/font_color = Color(0.427451, 0.447059, 0.486275, 1)
 theme_override_font_sizes/font_size = 13
 text = "PRESS E TO CLOSE"
