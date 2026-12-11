@@ -58,3 +58,19 @@ $g = "E:\Godot\Godot_v4.7.2-stable\Godot_v4.7.2-stable_win64_console.exe"
 & $g --path . --resolution 1280x720 --quit-after 1200 `
      --script res://tools/shot_p1b.gd -- "D:/Games/NoOneAnswers/docs/screenshots/stage26-p1b"
 ```
+
+## stage26-crt
+
+第二十六阶段 26.2.5（监控画面 CRT Shader）。
+
+- `crt-off.png` / `crt-on.png`：监控面板全屏，`crt_enabled` 关 / 开的同角度对照
+- `crt-anomaly.png`：CAM 01 内两个人影，验证异常轮廓在 CRT 下仍可辨
+- `crt-timecode.png`：时间码 + 标签在 CRT 开启时保持清晰
+
+`shot_crt.gd` 会手动 `show()` `MonitorSystem`（平时由剧情事件打开），并于异常图临时打开第二个人影，只用于证明 shader 的渲染效果，不作为剧情流程验收证据。
+
+```powershell
+& $g --path . --resolution 1280x720 --quit-after 1400 `
+     --script res://tools/shot_crt.gd -- "D:/Games/NoOneAnswers/docs/screenshots/stage26-crt"
+```
+

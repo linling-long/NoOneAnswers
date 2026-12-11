@@ -1,4 +1,4 @@
-[gd_scene load_steps=54 format=3]
+[gd_scene load_steps=56 format=3]
 
 [ext_resource type="Script" path="res://scripts/office.gd" id="1_office"]
 [ext_resource type="PackedScene" path="res://scenes/components/player.tscn" id="2_player"]
@@ -33,6 +33,7 @@
 [ext_resource type="PackedScene" path="res://scenes/components/props/logbook.tscn" id="prop_logbook"]
 [ext_resource type="PackedScene" path="res://scenes/components/props/monitor.tscn" id="prop_monitor"]
 [ext_resource type="PackedScene" path="res://scenes/components/interact_prompt.tscn" id="prop_prompt"]
+[ext_resource type="Shader" path="res://shaders/crt_feed.gdshader" id="crt_feed"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
 size = Vector2(1080, 30)
@@ -153,6 +154,20 @@ shader_parameter/pulse_amount = 0.06
 shader_parameter/grain_amount = 0.05
 shader_parameter/grain_scale = 1.0
 shader_parameter/grain_fps = 24.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_crt"]
+shader = ExtResource("crt_feed")
+shader_parameter/crt_enabled = true
+shader_parameter/scanline_strength = 0.14
+shader_parameter/scanline_count = 190.0
+shader_parameter/noise_strength = 0.045
+shader_parameter/noise_scale = 1.0
+shader_parameter/chroma_offset = 0.0011
+shader_parameter/tint = Color(0.93, 1, 0.96, 1)
+shader_parameter/vignette_strength = 0.3
+shader_parameter/vignette_inner = 0.62
+shader_parameter/flicker_amount = 0.012
+shader_parameter/brightness = 1.05
 
 [node name="Office" type="Node2D"]
 script = ExtResource("1_office")
@@ -706,6 +721,7 @@ offset_bottom = 49.0
 color = Color(0.0705882, 0.0784314, 0.0901961, 1)
 
 [node name="MonitorFeed" type="SubViewportContainer" parent="MonitorAnomaly"]
+material = SubResource("ShaderMaterial_crt")
 offset_left = -160.0
 offset_top = -90.0
 offset_right = 160.0
@@ -1077,6 +1093,7 @@ text = "03:17:00"
 horizontal_alignment = 2
 
 [node name="CameraFeed01" type="SubViewportContainer" parent="OfficeUI/MonitorSystem"]
+material = SubResource("ShaderMaterial_crt")
 offset_left = 240.0
 offset_top = 200.0
 offset_right = 560.0
@@ -1120,6 +1137,7 @@ theme_override_font_sizes/font_size = 13
 text = "CAM 01   /   SUBJECT DETECTED"
 
 [node name="CameraFeed02" type="SubViewportContainer" parent="OfficeUI/MonitorSystem"]
+material = SubResource("ShaderMaterial_crt")
 offset_left = 720.0
 offset_top = 200.0
 offset_right = 1040.0
