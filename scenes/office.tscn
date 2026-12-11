@@ -1,4 +1,4 @@
-[gd_scene load_steps=45 format=3]
+[gd_scene load_steps=50 format=3]
 
 [ext_resource type="Script" path="res://scripts/office.gd" id="1_office"]
 [ext_resource type="PackedScene" path="res://scenes/components/player.tscn" id="2_player"]
@@ -24,6 +24,11 @@
 [ext_resource type="Script" path="res://scripts/stages/stage22_controller.gd" id="22_stage22"]
 [ext_resource type="Script" path="res://scripts/stages/stage23_controller.gd" id="23_stage23"]
 [ext_resource type="Shader" path="res://shaders/vignette_grain.gdshader" id="900_postfx"]
+[ext_resource type="PackedScene" path="res://scenes/components/props/desk.tscn" id="prop_desk"]
+[ext_resource type="PackedScene" path="res://scenes/components/props/phone.tscn" id="prop_phone"]
+[ext_resource type="PackedScene" path="res://scenes/components/props/computer.tscn" id="prop_computer"]
+[ext_resource type="PackedScene" path="res://scenes/components/props/printer.tscn" id="prop_printer"]
+[ext_resource type="PackedScene" path="res://scenes/components/props/chair.tscn" id="prop_chair"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
 size = Vector2(1080, 30)
@@ -211,6 +216,9 @@ collision_mask = 1
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/WallRight"]
 shape = SubResource("RectangleShape2D_wall_right")
 
+[node name="Desk" parent="Environment" instance=ExtResource("prop_desk")]
+position = Vector2(860, 520)
+
 [node name="RoomLighting" type="CanvasModulate" parent="."]
 color = Color(0.68, 0.74, 0.86, 1)
 
@@ -222,6 +230,9 @@ position = Vector2(640, 360)
 position = Vector2(400, 280)
 object_title = "值班电话"
 object_description = "一部老式黑色电话。\n电话线已经有些老化。\n显示屏上没有来电号码。\n可是听筒里，似乎传来了微弱的呼吸声。"
+
+[node name="Visual" parent="Phone" index="0"]
+visible = false
 
 [node name="PhoneCable" type="Line2D" parent="Phone"]
 points = PackedVector2Array(-10, 12, -26, 30, -44, 44, -58, 58)
@@ -241,6 +252,9 @@ theme_override_font_sizes/font_size = 20
 text = "YOU ANSWERED BEFORE IT RANG."
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="PhoneArt" parent="Phone" instance=ExtResource("prop_phone")]
+position = Vector2(0, 2)
 
 [node name="Stage18Clock" parent="." instance=ExtResource("3_interactable") groups=["stage18_clock"]]
 visible = false
@@ -1306,6 +1320,7 @@ object_title = "多出来的椅子"
 object_description = "有人坐过这里。"
 
 [node name="Visual" parent="SecondChair" index="0"]
+visible = false
 color = Color(0.243137, 0.211765, 0.176471, 1)
 polygon = PackedVector2Array(-26, -22, 26, -22, 22, 22, -22, 22)
 
@@ -1796,6 +1811,7 @@ object_title = "员工打印机"
 object_description = "它自己吐出了一张纸。"
 
 [node name="PrinterBody" type="Polygon2D" parent="EmployeePrinter"]
+visible = false
 color = Color(0.203922, 0.211765, 0.239216, 1)
 polygon = PackedVector2Array(-34, -16, 34, -16, 34, 20, -34, 20)
 
@@ -1821,6 +1837,9 @@ horizontal_alignment = 1
 [node name="CollisionShape2D" type="CollisionShape2D" parent="EmployeePrinter"]
 shape = SubResource("RectangleShape2D_clue")
 
+[node name="PrinterArt" parent="EmployeePrinter" instance=ExtResource("prop_printer")]
+position = Vector2(0, -16)
+
 [node name="EmployeeComputer" type="Area2D" parent="." groups=["interactable", "stage21_computer"]]
 visible = false
 position = Vector2(740, 560)
@@ -1830,6 +1849,7 @@ object_title = "员工资料电脑"
 object_description = "屏幕还亮着，员工数据库没有退出。"
 
 [node name="ComputerBody" type="Polygon2D" parent="EmployeeComputer"]
+visible = false
 color = Color(0.203922, 0.211765, 0.239216, 1)
 polygon = PackedVector2Array(-38, -24, 38, -24, 38, 16, -38, 16)
 
@@ -1850,6 +1870,9 @@ horizontal_alignment = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="EmployeeComputer"]
 shape = SubResource("RectangleShape2D_clue")
+
+[node name="ComputerArt" parent="EmployeeComputer" instance=ExtResource("prop_computer")]
+position = Vector2(0, -14)
 
 [node name="Stage21Photo" type="Area2D" parent="." groups=["interactable", "stage21_photo"]]
 visible = false
@@ -2024,6 +2047,9 @@ polygon = PackedVector2Array(-20, 6, 20, 6, 26, 26, -26, 26)
 [node name="Head" type="Polygon2D" parent="SecondChair/SeatedFigure"]
 color = Color(0.0901961, 0.0901961, 0.101961, 1)
 polygon = PackedVector2Array(-11, -18, 11, -18, 12, -2, 0, 4, -12, -2)
+
+[node name="ChairArt" parent="SecondChair" instance=ExtResource("prop_chair")]
+position = Vector2(0, 12)
 
 [node name="FigureShadow" type="Node2D" parent="."]
 visible = false

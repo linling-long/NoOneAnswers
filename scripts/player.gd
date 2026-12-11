@@ -9,8 +9,13 @@ signal interactable_used(area: Area2D)
 
 var can_move: bool = true
 
+## 当前朝向（单位向量），默认朝下（面向镜头）
+var facing: Vector2 = Vector2.DOWN
+
 var nearby_interactables: Array[Area2D] = []
 var current_interactable: Area2D = null
+
+@onready var _visual: Node2D = $Visual
 
 # 上一步是否处于"被锁住"状态（暂停、对话或剧情动画中）。
 # 用来吞掉解锁那一帧残留的 E，避免刚关掉对话就立刻重新触发交互。
@@ -18,6 +23,9 @@ var _was_locked_last_frame: bool = false
 
 
 func _ready() -> void:
+	# 让视觉初始朝向和 facing 一致（素材基础朝向是正上方）
+	set_facing(facing)
+
 	# 配置玩家交互检测区域
 	var interaction_area: Area2D = $InteractionArea
 
@@ -43,6 +51,19 @@ func _physics_process(_delta: float) -> void:
 
 	velocity = input_direction * move_speed
 	move_and_slide()
+
+	if input_direction.length() > 0.01:
+		set_facing(input_direction)
+
+
+## 把角色视觉旋转到朝向；视觉素材的基础朝向是正上方(-Y)
+func set_facing(direction: Vector2) -> void:
+	if direction.length() < 0.01:
+		return
+
+	facing = direction.normalized()
+	if _visual:
+		_visual.rotation = facing.angle() + PI / 2
 
 
 func _process(_delta: float) -> void:

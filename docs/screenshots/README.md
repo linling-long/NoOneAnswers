@@ -24,3 +24,20 @@ $g = "E:\Godot\Godot_v4.7.2-stable\Godot_v4.7.2-stable_win64_console.exe"
 ```
 
 注意：`shot_scene.gd` 走的是真实渲染管线，**不能加 `--headless`**（headless 下抓不到画面）。
+
+## stage26-p1
+
+第二十六阶段 P1 第一批（值班室家具 / 玩家朝向 / 玩家影子）。这批截图需要临时摆位和放大，用专用脚本拍：
+
+- `p1-before-office.png`：本批改动前的值班室全景（与下面同一场景、同一分辨率）
+- `p1-office-furniture.png`：家具接入后的全景，玩家站在房间左侧朝右
+- `p1-desk-closeup.png`：值班桌 2 倍特写，看桌面、电脑、打印机、椅子、电话的层次
+- `p1-player-up/right/down/left.png`：玩家四方向朝向，3.2 倍跟拍
+
+`shot_p1.gd` 会临时打开 `EmployeeComputer` / `EmployeePrinter` / `SecondChair`（剧情里它们要等 stage21/22 才现形），并临时隐藏 `SeatedFigure` 与 `PrinterLabel` / `ComputerLabel` 这些剧情专用资产，只为看清家具本身。
+
+```powershell
+& $g --path . --resolution 1280x720 --quit-after 900 `
+     --script res://tools/shot_p1.gd -- "D:/Games/NoOneAnswers/docs/screenshots/stage26-p1"
+```
+
