@@ -338,15 +338,31 @@ var stage19_finished: bool = false
 # 面板刚弹出的那一下不接收 E —— 这条锁现在归 Stage17Controller 自己管
 
 
+## 值班室的入场顺序：先建控制器，再把场景摆回初始状态，
+## 然后连信号、装配子系统、写初始文本，最后才处理"这次是从哪儿进来的"。
+
 func _ready() -> void:
 	get_tree().paused = false
 
+	_setup_controllers()
+	_hide_initial_state()
+	_connect_scene_signals()
+	_setup_subsystems()
+	_prepare_initial_text()
+	_resume_from_scene_switch()
+
+
+## 各阶段的剧情控制器。越早建越好，后面所有装配都依赖它们的信号连接。
+func _setup_controllers() -> void:
 	_setup_stage07()
 	_setup_stage15()
 	_setup_stage16()
 	_setup_stage17()
 	_setup_evidence()
 
+
+## 场景里所有"剧情开始前不该出现"的东西，一次性收起来。
+func _hide_initial_state() -> void:
 	phone_hint.hide()
 
 	room_404_clue.hide()
@@ -363,50 +379,17 @@ func _ready() -> void:
 
 	anomaly_silhouette.hide()
 
-	anomaly_event.anomaly_finished.connect(
-		_on_anomaly_finished
-	)
-
-	player.inspect_requested.connect(
-		_on_player_inspect_requested
-	)
-
-	player.interactable_used.connect(
-		_on_player_interactable_used
-	)
-
-	interaction_ui.main_menu_requested.connect(
-		_on_main_menu_requested
-	)
-
-	game_clock.time_reached_0317.connect(
-		_on_time_reached_0317
-	)
-
-	phone_event.phone_started.connect(
-		_on_phone_started
-	)
-
-	dialogue_ui.dialogue_finished.connect(
-		_on_dialogue_finished
-	)
-
+	# 第七阶段：从 317 号门回来之后才会有这张记录
 	return_phone_hint.hide()
 	return_record.hide()
-
 	return_record.set_deferred("monitoring", false)
 	return_record.set_deferred("monitorable", false)
-
-	loop_dialogue.dialogue_finished.connect(
-		_on_loop_dialogue_finished
-	)
 
 	monitor_anomaly.hide()
 	monitor_warning.hide()
 	monitor_static.hide()
 
-	# 监控异常的结束信号由 Stage7Controller 自己接
-
+	# 第十阶段：门与门外的人影、证件
 	door_hint.hide()
 	outside_figure.hide()
 	outside_id.hide()
@@ -417,23 +400,19 @@ func _ready() -> void:
 	outside_id.set_deferred("monitoring", false)
 	outside_id.set_deferred("monitorable", false)
 
-	# 证件背面（污渍与日期）在第一次翻面前不可见
+	# 第十一阶段：证件背面（污渍与日期）在第一次翻面前不可见
 	id_back_label.hide()
 	id_stain.hide()
 
 	archive_cabinet.hide()
 	archive_label.hide()
-
 	archive_cabinet.set_deferred("monitoring", false)
 	archive_cabinet.set_deferred("monitorable", false)
 
 	archive_file_02.hide()
 	archive_photo.hide()
-
 	archive_file_02.set_deferred("monitoring", false)
 	archive_file_02.set_deferred("monitorable", false)
-
-	photo_anomaly.setup(photo_figure, photo_back_text)
 
 	door_knock_label.hide()
 
@@ -441,43 +420,22 @@ func _ready() -> void:
 	door_window_view.hide()
 	window_figure.hide()
 
-	# 照片背面的警告由 EvidenceController 自己接
-
 	# 第十五阶段：双画面上监控
 	monitor_system.hide()
 	system_static.hide()
 	stage15_phone_hint.hide()
-
-	monitor_double_anomaly.setup(
-		monitor_first_echo,
-		second_echo,
-		system_warning,
-		system_status,
-		system_feed_label_02
-	)
 
 	# 第十六阶段：电话线与断线后的来电
 	phone_card.hide()
 	phone_card_label.hide()
 	phone_cable.show()
 
-	phone_future_event.setup(phone_cable)
-
-	# 断线 / 未来来电这两个信号由 Stage16Controller 自己接
-
 	# 第十七阶段：不可能存在的通话记录
 	call_history.hide()
 	history_content.text = ""
 	history_status.text = "RECORD FOUND"
 
-	call_history_event.setup(
-		call_history,
-		history_content,
-		history_status,
-		clock_display
-	)
-
-	# 第十八阶段：墙上的钟、1998 年的旧记录、时间循环控制器
+	# 第十八阶段：墙上的钟、1998 年的旧记录
 	stage18_clock.hide()
 	stage18_clock.set_deferred("monitoring", false)
 	stage18_clock.set_deferred("monitorable", false)
@@ -492,26 +450,6 @@ func _ready() -> void:
 	stage18_line.hide()
 	stage18_phone_hint.hide()
 	monitor_timestamp.hide()
-
-	time_loop_event.setup({
-		"dialogue": loop_dialogue,
-		"player": player,
-		"monitor_system": monitor_system,
-		"monitor_timestamp": monitor_timestamp,
-		"clock_body": stage18_clock,
-		"clock_label": stage18_clock_label,
-		"log_panel": employee_log_panel,
-		"log_body": log_body,
-		"log_final": log_final_text,
-		"log_hint": log_close_hint,
-		"dim": stage18_dim,
-		"line_label": stage18_line,
-		"phone_hint": stage18_phone_hint
-	})
-
-	time_loop_event.stage_finished.connect(
-		_on_stage18_finished
-	)
 
 	# 第十九阶段：第二把椅子、第二份记录、那个人影
 	second_chair.hide()
@@ -536,6 +474,73 @@ func _ready() -> void:
 	stage19_line.hide()
 	stage19_dim.hide()
 
+	# 第二十阶段：换班申请、#001 的档案、两枚印章
+	employee001_record.hide()
+	employee001_record.set_deferred("monitoring", false)
+	employee001_record.set_deferred("monitorable", false)
+
+	employee001_panel.hide()
+	shift_request_panel.hide()
+	roster_panel.hide()
+	roster_hint.hide()
+	stage20_line.hide()
+	stage20_flash.hide()
+	shift_decision_ui.close()
+
+
+## 办公室自己不处理剧情、只负责转发的那些信号。
+func _connect_scene_signals() -> void:
+	anomaly_event.anomaly_finished.connect(_on_anomaly_finished)
+	player.inspect_requested.connect(_on_player_inspect_requested)
+	player.interactable_used.connect(_on_player_interactable_used)
+	interaction_ui.main_menu_requested.connect(_on_main_menu_requested)
+	game_clock.time_reached_0317.connect(_on_time_reached_0317)
+	phone_event.phone_started.connect(_on_phone_started)
+	dialogue_ui.dialogue_finished.connect(_on_dialogue_finished)
+	loop_dialogue.dialogue_finished.connect(_on_loop_dialogue_finished)
+
+	time_loop_event.stage_finished.connect(_on_stage18_finished)
+	stage19_controller.stage_finished.connect(_on_stage19_finished)
+	stage20_controller.stage_finished.connect(_on_stage20_finished)
+
+
+## 那些自带剧本、只需要把节点喂给它们的子系统。
+func _setup_subsystems() -> void:
+	photo_anomaly.setup(photo_figure, photo_back_text)
+
+	monitor_double_anomaly.setup(
+		monitor_first_echo,
+		second_echo,
+		system_warning,
+		system_status,
+		system_feed_label_02
+	)
+
+	phone_future_event.setup(phone_cable)
+
+	call_history_event.setup(
+		call_history,
+		history_content,
+		history_status,
+		clock_display
+	)
+
+	time_loop_event.setup({
+		"dialogue": loop_dialogue,
+		"player": player,
+		"monitor_system": monitor_system,
+		"monitor_timestamp": monitor_timestamp,
+		"clock_body": stage18_clock,
+		"clock_label": stage18_clock_label,
+		"log_panel": employee_log_panel,
+		"log_body": log_body,
+		"log_final": log_final_text,
+		"log_hint": log_close_hint,
+		"dim": stage18_dim,
+		"line_label": stage18_line,
+		"phone_hint": stage18_phone_hint
+	})
+
 	stage19_controller.setup({
 		"dialogue": loop_dialogue,
 		"player": player,
@@ -558,23 +563,6 @@ func _ready() -> void:
 		"line_label": stage19_line,
 		"dim": stage19_dim
 	})
-
-	stage19_controller.stage_finished.connect(
-		_on_stage19_finished
-	)
-
-	# 第二十阶段：换班申请、#001 的档案、两枚印章
-	employee001_record.hide()
-	employee001_record.set_deferred("monitoring", false)
-	employee001_record.set_deferred("monitorable", false)
-
-	employee001_panel.hide()
-	shift_request_panel.hide()
-	roster_panel.hide()
-	roster_hint.hide()
-	stage20_line.hide()
-	stage20_flash.hide()
-	shift_decision_ui.close()
 
 	stage20_controller.setup({
 		"dialogue": loop_dialogue,
@@ -604,10 +592,9 @@ func _ready() -> void:
 		"roster_hint": roster_hint
 	})
 
-	stage20_controller.stage_finished.connect(
-		_on_stage20_finished
-	)
 
+## 场景里带默认文本、但开场要换掉的那几处。
+func _prepare_initial_text() -> void:
 	id_label.text = (
 		"EMPLOYEE ID"
 		+ "\n\nNAME: " + StoryConfig.employee_name
@@ -623,6 +610,9 @@ func _ready() -> void:
 		clue.monitoring = false
 		clue.monitorable = false
 
+
+## 场景可能不是从主菜单进来的：317 号门之后、或者从空走廊回来。
+func _resume_from_scene_switch() -> void:
 	if GameState.returning_from_door_317:
 		start_return_sequence.call_deferred()
 
