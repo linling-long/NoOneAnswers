@@ -752,6 +752,10 @@ func _setup_stage22() -> void:
 		"on_finished": _on_stage22_finished
 	})
 
+	# 第二十一阶段已经演完、第二十二阶段却没接上（重进场景的窄窗口）：补一次开场
+	if GameState.stage21_finished and not GameState.stage22_started:
+		stage22_controller.begin()
+
 
 ## 第二十二阶段走完：桌上是写着"下一班是你"的员工证
 func _on_stage22_finished() -> void:
