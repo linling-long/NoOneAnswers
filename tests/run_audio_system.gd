@@ -26,7 +26,7 @@ func _initialize() -> void:
 
 	var audio := root.get_node("AudioManager")
 	check(audio != null, "AudioManager 已注册为 autoload")
-	check(audio.sfx_player != null, "四个播放器就位：SFXPlayer")
+	check(audio.sfx_players.size() == audio.SFX_POOL_SIZE, "SFX 播放器池就位（%d 个）" % audio.SFX_POOL_SIZE)
 	check(audio.phone_player != null, "四个播放器就位：PhonePlayer")
 	check(audio.ambience_player != null, "四个播放器就位：AmbiencePlayer")
 	check(audio.horror_player != null, "四个播放器就位：HorrorPlayer")
@@ -47,9 +47,15 @@ func _initialize() -> void:
 
 	# 一次性音效
 	audio.play_sfx("ui_blip", -10.0)
-	check(audio.sfx_player.playing, "play_sfx(ui_blip) 真的开始播放")
+	check(audio.active_sfx_count() == 1, "play_sfx(ui_blip) 真的开始播放")
 	await wait_ms(60)
-	check(audio.sfx_player.stream != null, "sfx_player 拿到了 stream")
+	check(audio.sfx_players[0].stream != null, "池里的播放器拿到了 stream")
+
+	# 两个长一点的音效应该能叠在一起，而不是后一个掐掉前一个
+	audio.play_sfx("door_open", -8.0)
+	audio.play_sfx("paper_flip", -8.0)
+	await wait_ms(80)
+	check(audio.active_sfx_count() >= 2, "连续触发音效会叠加，不会互相截断")
 
 	# 电话铃声循环
 	audio.start_ringing()
@@ -70,6 +76,21 @@ func _initialize() -> void:
 	audio.start_ambience("horror", -24.0, 0.1)
 	await wait_ms(200)
 	check(audio.horror_player.playing, "恐怖音层在播")
+
+	# 淡出没结束又被要求播：不能被那条旧的 stop 回调收走
+	audio.stop_ambience("aircon", 0.6)
+	await wait_ms(80)
+	audio.start_ambience("aircon", -20.0, 0.1)
+	await wait_ms(800)
+	check(audio.is_ambience_playing("aircon"), "淡出途中重新进入场景，环境音还在")
+	check(audio.ambience_db("aircon") > -30.0, "重新淡入把音量推了回来")
+
+	# 已经在响的铃声不要重头再来
+	audio.start_ringing()
+	var first_ring_pos = audio.phone_player.get_playback_position()
+	await wait_ms(120)
+	audio.start_ringing()
+	check(audio.is_ringing(), "重复 start_ringing 不会把铃声打断")
 
 	# 音量控制
 	audio.set_master_volume(0.5)

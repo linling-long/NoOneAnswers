@@ -192,11 +192,9 @@ func _initialize() -> void:
 		"批准换班：第二个人坐在主角的位置上"
 	)
 
-	# 关掉监控（顺手关掉那句"查看监控"的描述），椅子又回来了
-	await press_e_quick()
-	await wait_ms(120)
-	office.monitor_system.hide()
-	await wait_ms(300)
+	# 监控自己会在 2.2 秒后关掉（不再靠后面阶段的剧本兜底），椅子跟着回来
+	await wait_ms(2600)
+	check(not office.monitor_system.visible, "监控自己关掉了")
 	check(office.second_chair.visible, "关上监控再看房间，第二把椅子又出现了")
 
 	# ===== 第七幕：电话里的身份确认 =====

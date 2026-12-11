@@ -383,6 +383,13 @@ func _advance_ending() -> void:
 
 	AudioManager.stop_ringing()
 
+	# 结局已经落地：这间屋里能按的东西都退场
+	for area in [final_log, final_roster, next_shift_id]:
+		if area == null:
+			continue
+		area.set_deferred("monitoring", false)
+		area.set_deferred("monitorable", false)
+
 	if _on_finished.is_valid():
 		_on_finished.call()
 
