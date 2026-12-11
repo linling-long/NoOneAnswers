@@ -65,9 +65,18 @@ func _go() -> void:
 	await wait_ms(200)
 
 	# 4) 墙角近景（左上角：墙面 / 墙裙 / 地板 / 接触阴影 / 角落阴影）
-	await shot(out_dir + "/p131-corner-detail.png", Rect2i(56, 56, 420, 320))
+	# 角落本来就被 PostFX 的暗角压得很低，这两张细节图临时关掉暗角读层，
+	# 只用于看结构，不作为"实际观感"证据。
+	var vignette: CanvasItem = _scene.get_node_or_null("PostFX/Vignette")
+	if vignette != null:
+		vignette.visible = false
+		await wait_ms(60)
+	await shot(out_dir + "/p131-corner-detail.png", Rect2i(56, 56, 340, 220))
 
 	# 5) 灯与天花板灯槽近景
 	await shot(out_dir + "/p131-lamp-detail.png", Rect2i(470, 76, 360, 240))
+	if vignette != null:
+		vignette.visible = true
+		await wait_ms(60)
 
 	quit(0)
