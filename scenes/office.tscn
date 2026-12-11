@@ -1,4 +1,4 @@
-[gd_scene load_steps=33 format=3]
+[gd_scene load_steps=35 format=3]
 
 [ext_resource type="Script" path="res://scripts/office.gd" id="1_office"]
 [ext_resource type="PackedScene" path="res://scenes/components/player.tscn" id="2_player"]
@@ -16,6 +16,8 @@
 [ext_resource type="Script" path="res://scripts/phone_future_event.gd" id="14_phone_future"]
 [ext_resource type="Script" path="res://scripts/call_history_event.gd" id="15_call_history"]
 [ext_resource type="Script" path="res://scripts/time_loop_event.gd" id="16_time_loop"]
+[ext_resource type="Script" path="res://scripts/second_employee_event.gd" id="17_second_emp"]
+[ext_resource type="Script" path="res://scripts/second_employee_figure.gd" id="18_second_fig"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
 size = Vector2(1080, 30)
@@ -490,6 +492,7 @@ vertical_alignment = 1
 shape = SubResource("RectangleShape2D_record")
 
 [node name="LoopDialogue" type="CanvasLayer" parent="."]
+layer = 2
 visible = false
 process_mode = 3
 script = ExtResource("9_loop")
@@ -886,6 +889,9 @@ script = ExtResource("15_call_history")
 [node name="TimeLoopEvent" type="Node" parent="."]
 script = ExtResource("16_time_loop")
 
+[node name="Stage19Controller" type="Node" parent="."]
+script = ExtResource("17_second_emp")
+
 [node name="OfficeUI" type="CanvasLayer" parent="."]
 
 [node name="DoorKnockLabel" type="Label" parent="OfficeUI"]
@@ -967,6 +973,13 @@ color = Color(0.235294, 0.85098, 0.470588, 0.06)
 position = Vector2(120, 92)
 scale = Vector2(1.6, 1.6)
 color = Color(0.75, 0.8, 0.85, 1)
+polygon = PackedVector2Array(-5, -15, 5, -15, 7, -8, 6, 8, 10, 15, -10, 15, -6, 8, -7, -8)
+
+[node name="SecondEmployeeEcho" type="Polygon2D" parent="OfficeUI/MonitorSystem/CameraFeed01/SubViewport"]
+visible = false
+position = Vector2(202, 114)
+scale = Vector2(1.6, 1.6)
+color = Color(0.58, 0.62, 0.68, 1)
 polygon = PackedVector2Array(-5, -15, 5, -15, 7, -8, 6, 8, 10, 15, -10, 15, -6, 8, -7, -8)
 
 [node name="FeedLabel01" type="Label" parent="OfficeUI/MonitorSystem"]
@@ -1185,3 +1198,193 @@ theme_override_colors/font_color = Color(0.427451, 0.447059, 0.486275, 1)
 theme_override_font_sizes/font_size = 13
 text = "PRESS E TO CLOSE"
 horizontal_alignment = 2
+[node name="SecondChair" parent="." instance=ExtResource("3_interactable") groups=["second_chair"]]
+visible = false
+monitoring = false
+monitorable = false
+position = Vector2(780, 430)
+object_title = "多出来的椅子"
+object_description = "有人坐过这里。"
+
+[node name="Visual" parent="SecondChair" index="0"]
+color = Color(0.243137, 0.211765, 0.176471, 1)
+polygon = PackedVector2Array(-26, -22, 26, -22, 22, 22, -22, 22)
+
+[node name="Cup" type="Polygon2D" parent="SecondChair"]
+color = Color(0.807843, 0.768627, 0.65098, 1)
+polygon = PackedVector2Array(-6, -6, 6, -6, 4, 6, -4, 6)
+
+[node name="ChairHint" type="Label" parent="SecondChair"]
+visible = false
+offset_left = -110.0
+offset_top = -52.0
+offset_right = 110.0
+offset_bottom = -30.0
+theme_override_colors/font_color = Color(0.65098, 0.117647, 0.117647, 1)
+theme_override_font_sizes/font_size = 14
+text = "Someone is sitting here."
+horizontal_alignment = 1
+
+[node name="SecondEmployeeRecord" parent="." instance=ExtResource("3_interactable") groups=["second_employee_record"]]
+visible = false
+monitoring = false
+monitorable = false
+position = Vector2(500, 420)
+object_title = "第二份员工记录"
+object_description = "两个人的值班时间完全相同。"
+
+[node name="Visual" parent="SecondEmployeeRecord" index="0"]
+color = Color(0.803922, 0.788235, 0.741176, 1)
+polygon = PackedVector2Array(-24, -16, 24, -16, 24, 16, -24, 16)
+
+[node name="RecordTag" type="Label" parent="SecondEmployeeRecord"]
+offset_left = -80.0
+offset_top = -34.0
+offset_right = 80.0
+offset_bottom = -16.0
+theme_override_colors/font_color = Color(0.560784, 0.529412, 0.470588, 1)
+theme_override_font_sizes/font_size = 13
+text = "EMPLOYEE RECORD"
+horizontal_alignment = 1
+
+[node name="SecondEmployeeFigure" type="Node2D" parent="."]
+visible = false
+position = Vector2(780, 430)
+script = ExtResource("18_second_fig")
+
+[node name="FigureVisual" type="Node2D" parent="SecondEmployeeFigure"]
+
+[node name="Body" type="Polygon2D" parent="SecondEmployeeFigure/FigureVisual"]
+color = Color(0.152941, 0.160784, 0.176471, 1)
+polygon = PackedVector2Array(-16, 18, 16, 18, 12, -12, -12, -12)
+
+[node name="Head" type="Polygon2D" parent="SecondEmployeeFigure/FigureVisual"]
+position = Vector2(0, 10)
+rotation = 0.2094
+color = Color(0.176471, 0.184314, 0.203922, 1)
+polygon = PackedVector2Array(-9, -10, 9, -10, 9, 8, -9, 8)
+
+[node name="Stage19Note" parent="." instance=ExtResource("3_interactable") groups=["stage19_note"]]
+visible = false
+monitoring = false
+monitorable = false
+position = Vector2(420, 560)
+object_title = "换班申请"
+object_description = "一张还没被批准的申请。"
+
+[node name="Visual" parent="Stage19Note" index="0"]
+color = Color(0.85098, 0.843137, 0.792157, 1)
+polygon = PackedVector2Array(-20, -14, 20, -14, 20, 14, -20, 14)
+
+[node name="NoteTag" type="Label" parent="Stage19Note"]
+offset_left = -70.0
+offset_top = -32.0
+offset_right = 70.0
+offset_bottom = -14.0
+theme_override_colors/font_color = Color(0.560784, 0.529412, 0.470588, 1)
+theme_override_font_sizes/font_size = 13
+text = "SHIFT CHANGE"
+horizontal_alignment = 1
+[node name="SecondEmployeeRecordPanel" type="Control" parent="OfficeUI"]
+visible = false
+offset_left = 400.0
+offset_top = 150.0
+offset_right = 880.0
+offset_bottom = 450.0
+mouse_filter = 2
+
+[node name="RecordBackground" type="ColorRect" parent="OfficeUI/SecondEmployeeRecordPanel"]
+offset_right = 480.0
+offset_bottom = 300.0
+color = Color(0.0156863, 0.0156863, 0.0235294, 0.972549)
+
+[node name="RecordTitle" type="Label" parent="OfficeUI/SecondEmployeeRecordPanel"]
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 460.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(0.780392, 0.807843, 0.85098, 1)
+theme_override_font_sizes/font_size = 20
+text = "EMPLOYEE RECORD"
+
+[node name="RecordText" type="RichTextLabel" parent="OfficeUI/SecondEmployeeRecordPanel"]
+offset_left = 20.0
+offset_top = 52.0
+offset_right = 460.0
+offset_bottom = 246.0
+theme_override_colors/default_color = Color(0.705882, 0.729412, 0.768627, 1)
+theme_override_font_sizes/normal_font_size = 17
+bbcode_enabled = false
+text = "EMPLOYEE #001\nSTATUS: ON DUTY\nSHIFT START: 03:17 AM\n\nEMPLOYEE #002\nSTATUS: ON DUTY\nSHIFT START: 03:17 AM"
+scroll_active = false
+
+[node name="RecordHint" type="Label" parent="OfficeUI/SecondEmployeeRecordPanel"]
+offset_left = 20.0
+offset_top = 262.0
+offset_right = 460.0
+offset_bottom = 284.0
+theme_override_colors/font_color = Color(0.427451, 0.447059, 0.486275, 1)
+theme_override_font_sizes/font_size = 13
+text = "PRESS E TO CLOSE"
+horizontal_alignment = 2
+
+[node name="ShiftChangePanel" type="Control" parent="OfficeUI"]
+visible = false
+offset_left = 400.0
+offset_top = 150.0
+offset_right = 880.0
+offset_bottom = 450.0
+mouse_filter = 2
+
+[node name="SheetBackground" type="ColorRect" parent="OfficeUI/ShiftChangePanel"]
+offset_right = 480.0
+offset_bottom = 300.0
+color = Color(0.0156863, 0.0156863, 0.0235294, 0.972549)
+
+[node name="SheetTitle" type="Label" parent="OfficeUI/ShiftChangePanel"]
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 460.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(0.780392, 0.807843, 0.85098, 1)
+theme_override_font_sizes/font_size = 20
+text = "SHIFT CHANGE REQUEST"
+
+[node name="SheetText" type="RichTextLabel" parent="OfficeUI/ShiftChangePanel"]
+offset_left = 20.0
+offset_top = 52.0
+offset_right = 460.0
+offset_bottom = 240.0
+theme_override_colors/default_color = Color(0.705882, 0.729412, 0.768627, 1)
+theme_override_font_sizes/normal_font_size = 17
+bbcode_enabled = false
+text = "EMPLOYEE #001\nREQUEST: REPLACE EMPLOYEE #002\nSTATUS: PENDING\n\nDO NOT APPROVE."
+scroll_active = false
+
+[node name="SheetHint" type="Label" parent="OfficeUI/ShiftChangePanel"]
+offset_left = 20.0
+offset_top = 262.0
+offset_right = 460.0
+offset_bottom = 284.0
+theme_override_colors/font_color = Color(0.427451, 0.447059, 0.486275, 1)
+theme_override_font_sizes/font_size = 13
+text = "PRESS E TO CLOSE"
+horizontal_alignment = 2
+
+[node name="Stage19Line" type="Label" parent="OfficeUI"]
+visible = false
+offset_top = 300.0
+offset_right = 1280.0
+offset_bottom = 400.0
+theme_override_colors/font_color = Color(0.85098, 0.858824, 0.870588, 1)
+theme_override_font_sizes/font_size = 36
+text = "YOU'RE NOT SUPPOSED TO BE HERE."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Stage19Dim" type="ColorRect" parent="OfficeUI"]
+visible = false
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)

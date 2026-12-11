@@ -139,6 +139,38 @@ extends Node2D
 	$OfficeUI/Stage18PhoneHint
 )
 
+# 第十九阶段：值班室里的第二个人
+@onready var stage19_controller = $Stage19Controller
+@onready var second_chair: Area2D = $SecondChair
+@onready var second_chair_hint: Label = $SecondChair/ChairHint
+@onready var second_record: Area2D = $SecondEmployeeRecord
+@onready var second_figure: Node2D = $SecondEmployeeFigure
+@onready var stage19_note: Area2D = $Stage19Note
+
+@onready var second_record_panel: Control = (
+	$OfficeUI/SecondEmployeeRecordPanel
+)
+@onready var second_record_text: RichTextLabel = (
+	$OfficeUI/SecondEmployeeRecordPanel/RecordText
+)
+@onready var second_record_hint: Label = (
+	$OfficeUI/SecondEmployeeRecordPanel/RecordHint
+)
+
+@onready var shift_change_panel: Control = $OfficeUI/ShiftChangePanel
+@onready var shift_change_text: RichTextLabel = (
+	$OfficeUI/ShiftChangePanel/SheetText
+)
+@onready var shift_change_hint: Label = (
+	$OfficeUI/ShiftChangePanel/SheetHint
+)
+
+@onready var stage19_echo: Polygon2D = (
+	$OfficeUI/MonitorSystem/CameraFeed01/SubViewport/SecondEmployeeEcho
+)
+@onready var stage19_line: Label = $OfficeUI/Stage19Line
+@onready var stage19_dim: ColorRect = $OfficeUI/Stage19Dim
+
 var has_basement_key: bool = false
 var has_found_404_clue: bool = false
 var basement_unlocked: bool = false
@@ -239,6 +271,10 @@ var stage17_record_open: bool = false
 # 第十八阶段：03:17 永远不会结束
 var stage18_started: bool = false
 var stage18_finished: bool = false
+
+# 第十九阶段：值班室里的第二个人
+var stage19_started: bool = false
+var stage19_finished: bool = false
 
 # 面板刚弹出的那一下不接收 E。
 # 关掉对白和弹出面板是同一帧发生的，
@@ -435,6 +471,56 @@ func _ready() -> void:
 		_on_stage18_finished
 	)
 
+	# 第十九阶段：第二把椅子、第二份记录、那个人影
+	second_chair.hide()
+	second_chair.set_deferred("monitoring", false)
+	second_chair.set_deferred("monitorable", false)
+	second_chair_hint.hide()
+
+	second_record.hide()
+	second_record.set_deferred("monitoring", false)
+	second_record.set_deferred("monitorable", false)
+
+	stage19_note.hide()
+	stage19_note.set_deferred("monitoring", false)
+	stage19_note.set_deferred("monitorable", false)
+
+	second_figure.reset_figure()
+
+	second_record_panel.hide()
+	shift_change_panel.hide()
+	second_echo.hide()
+	stage19_echo.hide()
+	stage19_line.hide()
+	stage19_dim.hide()
+
+	stage19_controller.setup({
+		"dialogue": loop_dialogue,
+		"player": player,
+		"chair": second_chair,
+		"chair_hint": second_chair_hint,
+		"record_node": second_record,
+		"figure": second_figure,
+		"note_node": stage19_note,
+		"record_panel": second_record_panel,
+		"record_text": second_record_text,
+		"record_hint": second_record_hint,
+		"sheet_panel": shift_change_panel,
+		"sheet_text": shift_change_text,
+		"sheet_hint": shift_change_hint,
+		"monitor_system": monitor_system,
+		"feed_echo": stage19_echo,
+		"player_echo": monitor_first_echo,
+		"feed_label_01": system_feed_label_01,
+		"system_status": system_status,
+		"line_label": stage19_line,
+		"dim": stage19_dim
+	})
+
+	stage19_controller.stage_finished.connect(
+		_on_stage19_finished
+	)
+
 	id_label.text = (
 		"EMPLOYEE ID"
 		+ "\n\nNAME: " + StoryConfig.employee_name
@@ -515,6 +601,18 @@ func _on_player_interactable_used(area: Area2D) -> void:
 
 	if area.is_in_group("employee_log"):
 		time_loop_event.inspect_log()
+		return
+
+	if area.is_in_group("second_chair"):
+		stage19_controller.inspect_chair()
+		return
+
+	if area.is_in_group("second_employee_record"):
+		stage19_controller.inspect_record()
+		return
+
+	if area.is_in_group("stage19_note"):
+		stage19_controller.inspect_note()
 		return
 
 	if area.is_in_group("employee_file"):
@@ -1734,7 +1832,12 @@ func show_stage14_monitor_anomaly() -> void:
 
 
 func use_monitor_terminal() -> void:
-	# 第十五阶段还没开放时，保持最早那套"查看监控"的描述
+	# 第十九阶段：监控里出现了第二个人
+	if stage19_controller.wants_monitor():
+		stage19_controller.start_monitor_act()
+		return
+
+	# 第十五阶段还没开放时，保持最早那套“查看监控”的描述
 	if not stage15_ready:
 		interaction_ui.show_inspection(
 			monitor.object_title,
@@ -2083,6 +2186,26 @@ func _on_stage18_finished() -> void:
 	employee_log.set_deferred("monitoring", false)
 
 	print("第十八阶段已经结束，玩家可以继续调查，但 03:17 不会动了。")
+
+	reveal_stage19()
+
+
+func reveal_stage19() -> void:
+	if stage19_started:
+		return
+
+	stage19_started = true
+
+	stage19_controller.begin()
+
+
+func _on_stage19_finished() -> void:
+	stage19_finished = true
+
+	second_chair.set_deferred("monitoring", false)
+	second_record.set_deferred("monitoring", false)
+
+	print("第十九阶段已经结束。")
 
 
 func trigger_stage17_fake_call() -> void:
