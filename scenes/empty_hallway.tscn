@@ -1,8 +1,10 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/empty_hallway.gd" id="1_hallway"]
 [ext_resource type="PackedScene" path="res://scenes/components/player.tscn" id="2_player"]
 [ext_resource type="Script" path="res://scripts/stages/stage23_hallway_controller.gd" id="3_stage23"]
+[ext_resource type="PackedScene" path="res://scenes/components/room_shell.tscn" id="4_shell"]
+[ext_resource type="PackedScene" path="res://scenes/components/interact_prompt.tscn" id="5_prompt"]
 [ext_resource type="Shader" path="res://shaders/vignette_grain.gdshader" id="900_postfx"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
@@ -49,29 +51,64 @@ shader_parameter/grain_fps = 24.0
 script = ExtResource("1_hallway")
 
 [node name="Background" type="Polygon2D" parent="."]
+z_index = -20
 color = Color(0.105882, 0.109804, 0.117647, 1)
 polygon = PackedVector2Array(-200, -200, 1480, -200, 1480, 920, -200, 920)
 
 [node name="HallwayLighting" type="CanvasModulate" parent="."]
 color = Color(0.58, 0.6, 0.66, 1)
 
+[node name="RoomShell" parent="." instance=ExtResource("4_shell")]
+position = Vector2(640, 360)
+wall_top_color = Color(0.2118, 0.2275, 0.2588, 1)
+wall_bottom_color = Color(0.1569, 0.1686, 0.1961, 1)
+wall_side_color = Color(0.1804, 0.1922, 0.2235, 1)
+wall_top_shade_color = Color(0.0863, 0.0941, 0.1137, 1)
+wall_top_shade_soft_color = Color(0.1529, 0.1647, 0.1922, 0.85)
+wall_side_shade_color = Color(0.1412, 0.1529, 0.1804, 1)
+skirting_color = Color(0.102, 0.1137, 0.1373, 1)
+skirting_edge_color = Color(0.2706, 0.2941, 0.3333, 0.7)
+floor_base_color = Color(0.1608, 0.1725, 0.1961, 1)
+floor_light_color = Color(0.2118, 0.2275, 0.2588, 0.42)
+floor_dark_color = Color(0.0863, 0.0941, 0.1098, 0.55)
+seam_color = Color(0.0863, 0.0941, 0.1137, 0.6)
+top_shade_height = 26.0
+top_shade_soft_height = 18.0
+side_shade_width = 16.0
+seam_vertical_offsets = PackedFloat32Array(-270, 0, 270)
+seam_horizontal_offsets = PackedFloat32Array(-120, 40, 200)
+seam_half_width = 1.0
+contact_top_alpha = 0.2
+contact_bottom_alpha = 0.3
+contact_side_alpha = 0.18
+corner_alpha_top = 0.2
+corner_alpha_bottom = 0.24
+end_fade_width = 150.0
+end_fade_steps = 4
+end_fade_alpha = 0.18
+
 [node name="Floor" type="Polygon2D" parent="."]
+visible = false
 color = Color(0.113725, 0.121569, 0.137255, 1)
 polygon = PackedVector2Array(100, 100, 1180, 100, 1180, 620, 100, 620)
 
 [node name="WallTopVisual" type="Polygon2D" parent="."]
+visible = false
 color = Color(0.196078, 0.203922, 0.223529, 1)
 polygon = PackedVector2Array(70, 70, 1210, 70, 1210, 100, 70, 100)
 
 [node name="WallBottomVisual" type="Polygon2D" parent="."]
+visible = false
 color = Color(0.196078, 0.203922, 0.223529, 1)
 polygon = PackedVector2Array(70, 620, 1210, 620, 1210, 650, 70, 650)
 
 [node name="LeftWall" type="Polygon2D" parent="."]
+visible = false
 color = Color(0.176471, 0.184314, 0.203922, 1)
 polygon = PackedVector2Array(70, 70, 100, 70, 100, 650, 70, 650)
 
 [node name="RightWall" type="Polygon2D" parent="."]
+visible = false
 color = Color(0.176471, 0.184314, 0.203922, 1)
 polygon = PackedVector2Array(1180, 70, 1210, 70, 1210, 650, 1180, 650)
 
@@ -113,27 +150,73 @@ energy = 1.4
 texture = SubResource("GradientTexture2D_light")
 texture_scale = 3.4
 
+[node name="CeilingHousing" type="Polygon2D" parent="."]
+color = Color(0.0941, 0.102, 0.1216, 1)
+polygon = PackedVector2Array(546, 100, 734, 100, 734, 132, 546, 132)
+
+[node name="CeilingHousingEdge" type="Polygon2D" parent="."]
+color = Color(0.2196, 0.2392, 0.2784, 1)
+polygon = PackedVector2Array(546, 100, 734, 100, 734, 104, 546, 104)
+
 [node name="CeilingLamp" type="Polygon2D" parent="."]
 color = Color(0.729412, 0.752941, 0.792157, 1)
 polygon = PackedVector2Array(560, 112, 720, 112, 720, 124, 560, 124)
+
+[node name="CeilingLampCore" type="Polygon2D" parent="."]
+color = Color(0.909804, 0.929412, 0.960784, 1)
+polygon = PackedVector2Array(566, 114, 714, 114, 714, 120, 566, 120)
 
 [node name="HallwayDoor" type="Area2D" parent="." groups=["interactable", "hallway_door"]]
 position = Vector2(150, 300)
 collision_layer = 2
 collision_mask = 0
 
+[node name="DoorRecessShadowL" type="Polygon2D" parent="HallwayDoor"]
+color = Color(0, 0, 0, 0.35)
+polygon = PackedVector2Array(-14, -78, -10, -78, -10, 78, -14, 78)
+
+[node name="DoorRecessShadowT" type="Polygon2D" parent="HallwayDoor"]
+color = Color(0, 0, 0, 0.3)
+polygon = PackedVector2Array(-14, -78, 78, -78, 78, -74, -14, -74)
+
+[node name="DoorFrame" type="Polygon2D" parent="HallwayDoor"]
+color = Color(0.1569, 0.149, 0.1373, 1)
+polygon = PackedVector2Array(-8, -72, 72, -72, 72, 72, -8, 72)
+
+[node name="DoorFrameEdge" type="Polygon2D" parent="HallwayDoor"]
+color = Color(0.2784, 0.2627, 0.2392, 1)
+polygon = PackedVector2Array(-8, -72, 72, -72, 72, -68, -8, -68)
+
+[node name="DoorFrameInner" type="Polygon2D" parent="HallwayDoor"]
+color = Color(0.1098, 0.102, 0.0941, 1)
+polygon = PackedVector2Array(-1, -66, 65, -66, 65, 66, -1, 66)
+
+[node name="DoorThreshold" type="Polygon2D" parent="HallwayDoor"]
+color = Color(0, 0, 0, 0.22)
+polygon = PackedVector2Array(-14, 78, 78, 78, 78, 88, -14, 88)
+
 [node name="DoorPanel" type="Polygon2D" parent="HallwayDoor"]
 color = Color(0.176471, 0.156863, 0.137255, 1)
 polygon = PackedVector2Array(0, -65, 64, -65, 64, 65, 0, 65)
+
+[node name="DoorPanelShade" type="Polygon2D" parent="HallwayDoor"]
+color = Color(0, 0, 0, 0.2)
+polygon = PackedVector2Array(0, -65, 10, -65, 10, 65, 0, 65)
 
 [node name="DoorWindow" type="Polygon2D" parent="HallwayDoor"]
 color = Color(0.117647, 0.133333, 0.156863, 1)
 polygon = PackedVector2Array(14, -50, 50, -50, 50, -18, 14, -18)
 
+[node name="DoorWindowGlint" type="Polygon2D" parent="HallwayDoor"]
+color = Color(0.2353, 0.2667, 0.3137, 0.55)
+polygon = PackedVector2Array(16, -48, 30, -48, 24, -20, 16, -20)
+
 [node name="DoorHandle" type="Polygon2D" parent="HallwayDoor"]
 position = Vector2(52, 0)
 color = Color(0.552941, 0.470588, 0.278431, 1)
 polygon = PackedVector2Array(-6, -8, 6, -8, 6, 8, -6, 8)
+
+[node name="Prompt" parent="HallwayDoor" instance=ExtResource("5_prompt")]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HallwayDoor"]
 position = Vector2(32, 0)
@@ -171,6 +254,18 @@ position = Vector2(1130, 300)
 collision_layer = 2
 collision_mask = 0
 
+[node name="ExitFrame" type="Polygon2D" parent="HallwayExit"]
+color = Color(0.1569, 0.149, 0.1373, 1)
+polygon = PackedVector2Array(-36, -80, 36, -80, 36, 80, -36, 80)
+
+[node name="ExitFrameEdge" type="Polygon2D" parent="HallwayExit"]
+color = Color(0.2784, 0.2627, 0.2392, 1)
+polygon = PackedVector2Array(-36, -80, 36, -80, 36, -76, -36, -76)
+
+[node name="ExitFrameInner" type="Polygon2D" parent="HallwayExit"]
+color = Color(0.1098, 0.102, 0.0941, 1)
+polygon = PackedVector2Array(-30, -74, 30, -74, 30, 74, -30, 74)
+
 [node name="ExitPanel" type="Polygon2D" parent="HallwayExit"]
 color = Color(0.176471, 0.156863, 0.137255, 1)
 polygon = PackedVector2Array(-28, -72, 28, -72, 28, 72, -28, 72)
@@ -189,6 +284,8 @@ theme_override_colors/font_color = Color(0.870588, 0.780392, 0.333333, 1)
 theme_override_font_sizes/font_size = 9
 text = "E - CONTINUE"
 horizontal_alignment = 1
+
+[node name="Prompt" parent="HallwayExit" instance=ExtResource("5_prompt")]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HallwayExit"]
 shape = SubResource("RectangleShape2D_exit")
@@ -227,6 +324,7 @@ offset_bottom = 400.0
 theme_override_colors/font_color = Color(0.870588, 0.780392, 0.333333, 1)
 theme_override_font_sizes/font_size = 9
 text = "E - RETURN"
+
 [node name="SpeakerLabel" type="Label" parent="HallwayUI"]
 visible = false
 offset_left = 320.0

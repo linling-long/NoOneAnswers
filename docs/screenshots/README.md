@@ -74,3 +74,21 @@ $g = "E:\Godot\Godot_v4.7.2-stable\Godot_v4.7.2-stable_win64_console.exe"
      --script res://tools/shot_crt.gd -- "D:/Games/NoOneAnswers/docs/screenshots/stage26-crt"
 ```
 
+
+## stage26-p131
+
+第二十六阶段 26.3.1（走廊视觉收尾）。
+
+- `p131-hallway-before.png` / `p131-hallway-after.png`：同角度全景对照
+- `p131-hallway-walk.png`：正常行走状态（朝右）
+- `p131-hallway-walk-far.png`：远端压暗区特写，确认玩家仍可辨认
+- `p131-door-target.png`：门前近景，门框 / 门槛阴影 / target 态括角
+- `p131-corner-detail.png`：左上墙角近景
+- `p131-lamp-detail.png`：灯槽与灯管近景
+
+改前图由 `shot_scene.gd` 在改动前的场景上拍，与改后图同分辨率、同定帧时间。
+
+```powershell
+& $g --path . --resolution 1280x720 --quit-after 1800 `
+     --script res://tools/shot_p131.gd -- "D:/Games/NoOneAnswers/docs/screenshots/stage26-p131"
+```
