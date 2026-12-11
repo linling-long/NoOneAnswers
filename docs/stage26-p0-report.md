@@ -45,13 +45,17 @@ Noto 的中文字形做了 fallback 链（缺字回落到等宽），避免出�
 
 ## 四、截图对比（同角度 1280×720）
 
+图片已随仓库提交，在 `docs/screenshots/stage26-p0/`：
+
 | 场景 | 改前 | 改后 |
 |---|---|---|
-| 值班室 | `E:\Godot\v26_office.png` | `E:\Godot\v26b_office.png` |
-| 走廊 | `E:\Godot\v26_hallway.png` | `E:\Godot\v26b_hallway.png` |
-| 地下室 | `E:\Godot\v26_basement.png` | `E:\Godot\v26b_basement.png` |
-| 主菜单 | `E:\Godot\v26_menu.png` | `E:\Godot\v26b_menu.png` |
-| 中文 UI 实测 | — | `E:\Godot\v26b_ui.png` |
+| 值班室 | `before-office.png` | `after-office.png` |
+| 走廊 | `before-hallway.png` | `after-hallway.png` |
+| 地下室 | `before-basement.png` | `after-basement.png` |
+| 主菜单 | `before-menu.png` | `after-menu.png` |
+| 中文 UI 实测 | — | `after-ui-cn.png` |
+
+`before-*` 是 `d4abb17`（P0 之前）的渲染，`after-*` 是 `eedd7e3`（P0 之后）的渲染，都是场景加载后定帧 1.2–1.4 秒抓的初始状态，没有手动摆位、没有后期处理。
 
 重拍命令（`tools/shot_scene.gd`）：
 
