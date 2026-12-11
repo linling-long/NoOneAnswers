@@ -1,4 +1,4 @@
-[gd_scene load_steps=30 format=3]
+[gd_scene load_steps=31 format=3]
 
 [ext_resource type="Script" path="res://scripts/office.gd" id="1_office"]
 [ext_resource type="PackedScene" path="res://scenes/components/player.tscn" id="2_player"]
@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://scripts/monitor_anomaly.gd" id="11_monitor_anomaly"]
 [ext_resource type="Script" path="res://scripts/photo_anomaly.gd" id="12_photo_anomaly"]
 [ext_resource type="Script" path="res://scripts/monitor_double_anomaly.gd" id="13_double_anomaly"]
+[ext_resource type="Script" path="res://scripts/phone_future_event.gd" id="14_phone_future"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
 size = Vector2(1080, 30)
@@ -152,6 +153,25 @@ position = Vector2(640, 360)
 position = Vector2(400, 280)
 object_title = "值班电话"
 object_description = "一部老式黑色电话。\n电话线已经有些老化。\n显示屏上没有来电号码。\n可是听筒里，似乎传来了微弱的呼吸声。"
+
+[node name="PhoneCable" type="Line2D" parent="Phone"]
+points = PackedVector2Array(-10, 12, -26, 30, -44, 44, -58, 58)
+width = 3.0
+default_color = Color(0.247059, 0.254902, 0.27451, 1)
+
+[node name="PhoneNote" type="Node2D" parent="Phone"]
+visible = false
+
+[node name="NoteLabel" type="Label" parent="Phone/PhoneNote"]
+offset_left = -180.0
+offset_top = -74.0
+offset_right = 180.0
+offset_bottom = -40.0
+theme_override_colors/font_color = Color(0.65098, 0.117647, 0.117647, 1)
+theme_override_font_sizes/font_size = 20
+text = "YOU ANSWERED BEFORE IT RANG."
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Monitor" parent="." instance=ExtResource("3_interactable") groups=["story_monitor"]]
 position = Vector2(850, 260)
@@ -809,6 +829,9 @@ script = ExtResource("12_photo_anomaly")
 
 [node name="MonitorDoubleAnomaly" type="Node" parent="."]
 script = ExtResource("13_double_anomaly")
+
+[node name="PhoneFutureEvent" type="Node" parent="."]
+script = ExtResource("14_phone_future")
 
 [node name="OfficeUI" type="CanvasLayer" parent="."]
 

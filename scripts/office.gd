@@ -96,6 +96,11 @@ extends Node2D
 @onready var monitor_double_anomaly = $MonitorDoubleAnomaly
 @onready var stage15_phone_hint = $OfficeUI/Stage15PhoneHint
 
+@onready var phone_card: Node2D = $Phone/PhoneNote
+@onready var phone_card_label: Label = $Phone/PhoneNote/NoteLabel
+@onready var phone_cable: Line2D = $Phone/PhoneCable
+@onready var phone_future_event = $PhoneFutureEvent
+
 var has_basement_key: bool = false
 var has_found_404_clue: bool = false
 var basement_unlocked: bool = false
@@ -165,6 +170,19 @@ var stage15_phone_unlocked: bool = false
 var stage15_phone_answered: bool = false
 var stage15_phone_dialogue_pending: bool = false
 var stage15_final_record_shown: bool = false
+
+# 第十六阶段：电话那头的自己
+var stage16_started: bool = false
+var stage16_call_attempted: bool = false
+var stage16_future_call_pending: bool = false
+var stage16_note_revealed: bool = false
+var stage16_dialogue_pending: bool = false
+var stage16_finished: bool = false
+
+# 三个独立的对白结束标记，避免电话对白互相误触发
+var stage16_intro_pending: bool = false
+var stage16_call_pending: bool = false
+var stage16_future_pending: bool = false
 
 # 区分不同剧情对白结束后的动作
 var stage9_dialogue_pending: bool = false
@@ -293,6 +311,21 @@ func _ready() -> void:
 		_on_stage15_monitor_finished
 	)
 
+	# 第十六阶段：电话线与断线后的来电
+	phone_card.hide()
+	phone_card_label.hide()
+	phone_cable.show()
+
+	phone_future_event.setup(phone_cable)
+
+	phone_future_event.cable_disconnected.connect(
+		_on_phone_cable_disconnected
+	)
+
+	phone_future_event.future_call_started.connect(
+		_on_future_call_started
+	)
+
 	id_label.text = (
 		"EMPLOYEE ID"
 		+ "\n\nNAME: " + StoryConfig.employee_name
@@ -400,6 +433,10 @@ func _on_player_interactable_used(area: Area2D) -> void:
 		return
 
 	if area.is_in_group("story_phone"):
+		# 第十六阶段：电话已经接过一次，之后走"再打一次"这条线
+		if use_phone_stage16():
+			return
+
 		# 第十五阶段：电话再次响起时先接这一通
 		if stage15_phone_unlocked and not stage15_phone_answered:
 			answer_stage15_phone()
@@ -749,6 +786,29 @@ func _on_loop_dialogue_finished() -> void:
 		player.can_move = true
 
 		show_stage15_final_record()
+
+	# 第十六阶段：第一次想再打一次
+	elif stage16_intro_pending:
+		stage16_intro_pending = false
+		stage16_dialogue_pending = false
+
+		# 玩家需要自己再按一次 E，才会听见"未来"
+		player.can_move = true
+
+	# 第十六阶段："你终于打过来了" 对白结束，电话线开始消失
+	elif stage16_call_pending:
+		stage16_call_pending = false
+		stage16_dialogue_pending = false
+
+		phone_future_event.start_event()
+
+	# 第十六阶段：断线之后仍然响起的来电
+	elif stage16_future_pending:
+		stage16_future_pending = false
+		stage16_future_call_pending = false
+		stage16_dialogue_pending = false
+
+		reveal_stage16_note()
 
 
 func investigate_loop_record() -> void:
@@ -1632,3 +1692,121 @@ func show_stage15_final_record() -> void:
 	flash.tween_callback(system_static.hide)
 
 	print("第十五阶段完成：监控检测到两个目标。")
+
+	# 这份记录不会一直挡着视野：看完之后退回值班室
+	player.can_move = false
+
+	await get_tree().create_timer(3.2).timeout
+
+	monitor_system.hide()
+
+	player.can_move = true
+
+
+func use_phone_stage16() -> bool:
+	if not stage15_phone_answered:
+		return false
+
+	# 阶段已经完成，电话不再响应（也避免掉回第二阶段的旧电话逻辑）
+	if stage16_finished:
+		return true
+
+	if not stage16_started:
+		start_stage16()
+		return true
+
+	if not stage16_call_attempted:
+		attempt_stage16_call()
+		return true
+
+	# 电话线正在消失 / 未来来电正在响，这期间按 E 不做任何事
+	return true
+
+
+func start_stage16() -> void:
+	if stage16_started:
+		return
+
+	stage16_started = true
+	player.can_move = false
+
+	stage16_intro_pending = true
+
+	var lines: Array[String] = [
+		"我想再打一次。",
+		"刚才电话里的声音……",
+		"真的是我吗？"
+	]
+
+	loop_dialogue.play_dialogue(lines)
+
+
+func attempt_stage16_call() -> void:
+	if not stage16_started:
+		return
+
+	if stage16_call_attempted:
+		return
+
+	stage16_call_attempted = true
+	player.can_move = false
+
+	stage16_call_pending = true
+
+	var lines: Array[String] = [
+		"你终于打过来了。",
+		"我知道你要说什么。",
+		"你准备问我是谁。",
+		"但你不会问出口。"
+	]
+
+	loop_dialogue.play_dialogue(lines)
+
+
+func _on_phone_cable_disconnected() -> void:
+	print("电话线已经断开。")
+
+
+func _on_future_call_started() -> void:
+	if stage16_finished:
+		return
+
+	stage16_future_call_pending = true
+	stage16_future_pending = true
+
+	player.can_move = false
+
+	var lines: Array[String] = [
+		"电话响了。",
+		"但是电话线已经断开了。",
+		"你为什么还在听？",
+		"因为你已经接听过了。"
+	]
+
+	loop_dialogue.play_dialogue(lines)
+
+
+func reveal_stage16_note() -> void:
+	if stage16_note_revealed:
+		return
+
+	stage16_note_revealed = true
+	stage16_finished = true
+
+	phone_card.show()
+	phone_card_label.show()
+
+	phone_card.modulate.a = 0.0
+
+	var tween := create_tween()
+
+	tween.tween_property(
+		phone_card,
+		"modulate:a",
+		1.0,
+		2.0
+	)
+
+	player.can_move = true
+
+	print("第十六阶段完成：纸条出现。")
