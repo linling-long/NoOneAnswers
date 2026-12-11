@@ -12,6 +12,9 @@ func _ready() -> void:
 
 
 func _on_start_pressed() -> void:
+	# 新开一局：先清掉上一次留下的跨场景状态
+	GameState.reset_progress()
+
 	var result := get_tree().change_scene_to_file(
 		"res://scenes/office.tscn"
 	)
