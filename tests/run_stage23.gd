@@ -153,6 +153,12 @@ func _run() -> void:
 		absf(hall.hallway_double.global_position.x - x_before) <= 30.0
 	)
 
+	# 广播之前就想走人：走廊尽头的门不放行
+	hall.player.interactable_used.emit(hall.hallway_exit)
+	await wait_ms(400)
+	check("广播之前进不去下一间", current_scene == hall)
+	check("广播还没响", not gs.stage23_broadcast_heard)
+
 	# 走近 → 广播
 	hall.player.global_position = hall.hallway_double.global_position + Vector2(120, 0)
 	await wait_ms(300)

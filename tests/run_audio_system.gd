@@ -57,6 +57,21 @@ func _initialize() -> void:
 	await wait_ms(80)
 	check(audio.active_sfx_count() >= 2, "连续触发音效会叠加，不会互相截断")
 
+	# 池满之后淘汰谁：按真实开播时间，而不是播放位置
+	audio.stop_all()
+	await wait_ms(60)
+	for i in audio.SFX_POOL_SIZE:
+		audio.play_sfx("printer_start", -8.0)
+		await wait_ms(40)
+	var first_started: int = audio.sfx_started_ms(0)
+	audio.play_sfx("ui_blip", -8.0)
+	check(audio.active_sfx_count() == audio.SFX_POOL_SIZE, "池满时最多只有 6 个在响")
+	check(audio.sfx_started_ms(0) > first_started, "满载时淘汰的是最早开播的那个")
+	check(
+		audio._all_players().size() == audio.SFX_POOL_SIZE + 3,
+		"退出清理覆盖全部播放器（池 + 电话 + 环境 + 恐怖）"
+	)
+
 	# 电话铃声循环
 	audio.start_ringing()
 	check(audio.is_ringing(), "start_ringing 后处于响铃状态")
