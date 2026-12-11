@@ -77,19 +77,19 @@ func _initialize() -> void:
 	game_state.stage14_returned_from_hallway = false
 
 	# ===== 第十五阶段：监控里出现两个自己 =====
-	office.start_stage15_anomaly()
+	office.stage15.start_anomaly()
 
 	var phone_ready := await drive_until(
-		func() -> bool: return office.stage15_phone_unlocked,
+		func() -> bool: return office.stage15.phone_unlocked,
 		30000
 	)
 	check(phone_ready, "第十五阶段：监控异常结束后电话响起")
 
-	office.answer_stage15_phone()
+	office.stage15.answer_phone()
 	await drain()
 
 	var record_shown := await drive_until(
-		func() -> bool: return office.stage15_final_record_shown,
+		func() -> bool: return office.stage15.final_record_shown,
 		20000
 	)
 	check(record_shown, "第十五阶段：电话对白结束后写下 SUBJECTS: 2")

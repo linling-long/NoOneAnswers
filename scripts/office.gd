@@ -255,13 +255,20 @@ var door_handle_moving: bool = false
 
 var stage14_monitor_shown: bool = false
 
-# 第十五阶段：监控里的第二个自己
-var stage15_ready: bool = false
-var stage15_started: bool = false
-var stage15_monitor_finished: bool = false
-var stage15_phone_unlocked: bool = false
-var stage15_phone_answered: bool = false
-var stage15_final_record_shown: bool = false
+# 第十五阶段：监控里的第二个自己 —— 状态在 stage15_controller.gd 里
+var stage15: Node = preload("res://scripts/stages/stage15_controller.gd").new()
+
+# 只读别名，方便老代码和测试继续按原名字读
+var stage15_started: bool:
+	get: return stage15.started
+var stage15_monitor_finished: bool:
+	get: return stage15.monitor_finished
+var stage15_phone_unlocked: bool:
+	get: return stage15.phone_unlocked
+var stage15_phone_answered: bool:
+	get: return stage15.phone_answered
+var stage15_final_record_shown: bool:
+	get: return stage15.final_record_shown
 
 # 第十六阶段：电话那头的自己
 var stage16_started: bool = false
@@ -301,6 +308,8 @@ var _clue_home: Dictionary = {}
 
 func _ready() -> void:
 	get_tree().paused = false
+
+	_setup_stage15()
 
 	phone_hint.hide()
 
@@ -413,10 +422,6 @@ func _ready() -> void:
 		system_warning,
 		system_status,
 		system_feed_label_02
-	)
-
-	monitor_double_anomaly.anomaly_finished.connect(
-		_on_stage15_monitor_finished
 	)
 
 	# 第十六阶段：电话线与断线后的来电
@@ -732,8 +737,8 @@ func _use_story_phone(area: Area2D) -> bool:
 		return true
 
 	# 第十五阶段：电话再次响起时先接这一通
-	if stage15_phone_unlocked and not stage15_phone_answered:
-		answer_stage15_phone()
+	if stage15.phone_is_waiting():
+		stage15.answer_phone()
 		return true
 
 	phone_event.try_answer(area)
@@ -1085,13 +1090,6 @@ func _after_stage14_handle() -> void:
 # 第十四阶段：回到值班室的对白结束，监控出现异常
 func _after_stage14_return() -> void:
 	show_stage14_monitor_anomaly()
-
-
-# 第十五阶段：电话对白结束，监控记下两个目标
-func _after_stage15_phone() -> void:
-	player.can_move = true
-
-	show_stage15_final_record()
 
 
 # 第十六阶段：第一次想再打一次
@@ -1877,7 +1875,27 @@ func show_stage14_monitor_anomaly() -> void:
 	print("第十四阶段：监控显示玩家站在门外。")
 
 	# 第十五阶段：玩家可以再去看一眼监控
-	stage15_ready = true
+	stage15.ready_for_player = true
+
+
+func _setup_stage15() -> void:
+	stage15.name = "Stage15Controller"
+	add_child(stage15)
+
+	stage15.setup({
+		"player": player,
+		"monitor_system": monitor_system,
+		"system_header": system_header,
+		"system_status": system_status,
+		"feed_label_01": system_feed_label_01,
+		"feed_label_02": system_feed_label_02,
+		"system_warning": system_warning,
+		"system_static": system_static,
+		"phone_hint": stage15_phone_hint,
+		"second_echo": second_echo,
+		"anomaly": monitor_double_anomaly,
+		"say": play_dialogue_with
+	})
 
 
 func use_monitor_terminal() -> void:
@@ -1887,123 +1905,15 @@ func use_monitor_terminal() -> void:
 		return
 
 	# 第十五阶段还没开放时，保持最早那套“查看监控”的描述
-	if not stage15_ready:
+	if not stage15.ready_for_player:
 		interaction_ui.show_inspection(
 			monitor.object_title,
 			monitor.object_description
 		)
 		return
 
-	start_stage15_anomaly()
+	stage15.start_anomaly()
 
-
-func start_stage15_anomaly() -> void:
-	if stage15_started:
-		return
-
-	stage15_started = true
-	player.can_move = false
-
-	monitor_system.show()
-	system_static.hide()
-	system_warning.hide()
-	system_warning.text = ""
-	system_header.text = "SECURITY SYSTEM   /   WARNING"
-	system_status.text = "CAM 01  /  SIGNAL ACTIVE"
-	system_feed_label_01.text = "CAM 01   /   SUBJECT DETECTED"
-	system_feed_label_02.text = "CAM 02   /   NO SIGNAL"
-
-	monitor_double_anomaly.start_anomaly()
-
-
-func _on_stage15_monitor_finished() -> void:
-	if stage15_monitor_finished:
-		return
-
-	stage15_monitor_finished = true
-
-	# 让 SUBJECTS: 2 在画面上停一会儿再退回值班室
-	await get_tree().create_timer(1.4).timeout
-
-	stage15_phone_unlocked = true
-
-	player.can_move = true
-
-	# 让玩家回到值班室，只留下茶几上的电话在响
-	monitor_system.hide()
-
-	stage15_phone_hint.show()
-
-	print("第十五阶段：电话再次响起。")
-
-
-func answer_stage15_phone() -> void:
-	if not stage15_phone_unlocked:
-		return
-
-	if stage15_phone_answered:
-		return
-
-	stage15_phone_answered = true
-
-	stage15_phone_hint.hide()
-	player.can_move = false
-
-
-	var lines: Array[String] = [
-		"喂？",
-		"……",
-		"你终于回来了。",
-		"不要看监控。",
-		"你看见第二个我了吗？",
-		"……",
-		"不要相信它。",
-		"它已经知道你的位置了。",
-		"……",
-		"我就在你身后。"
-	]
-
-	play_dialogue_with(lines, _after_stage15_phone)
-
-
-func show_stage15_final_record() -> void:
-	if stage15_final_record_shown:
-		return
-
-	stage15_final_record_shown = true
-
-	monitor_system.show()
-
-	system_header.text = "SECURITY SYSTEM   /   WARNING"
-	system_feed_label_01.text = "CAM 01   /   SUBJECT DETECTED"
-	system_feed_label_02.text = "CAM 02   /   SUBJECT DETECTED"
-
-	second_echo.show()
-
-	system_warning.text = "SUBJECTS: 2"
-	system_warning.show()
-
-	system_status.text = "LOCATION: SECURITY OFFICE   /   STATUS: BOTH ACTIVE"
-
-	# 整个监控画面闪一次
-	system_static.show()
-	system_static.modulate.a = 0.0
-
-	var flash := create_tween()
-	flash.tween_property(system_static, "modulate:a", 0.75, 0.12)
-	flash.tween_property(system_static, "modulate:a", 0.0, 0.45)
-	flash.tween_callback(system_static.hide)
-
-	print("第十五阶段完成：监控检测到两个目标。")
-
-	# 这份记录不会一直挡着视野：看完之后退回值班室
-	player.can_move = false
-
-	await get_tree().create_timer(3.2).timeout
-
-	monitor_system.hide()
-
-	player.can_move = true
 
 
 func use_phone_stage16() -> bool:
