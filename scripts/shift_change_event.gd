@@ -611,6 +611,12 @@ func _reveal_roster() -> void:
 	_e_lock_until = Time.get_ticks_msec() + 400
 	player.can_move = false
 
+	# 打印机先启动，纸张随后才出来，两段音效错开
+	AudioManager.play_sfx("printer_start", -6.0)
+	get_tree().create_timer(0.9, true, false, true).timeout.connect(
+		func() -> void: AudioManager.play_sfx("printer_feed", -6.0)
+	)
+
 	print("第二十阶段：打印机自己吐出了一张员工名单。")
 
 

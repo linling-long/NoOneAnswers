@@ -99,6 +99,7 @@ func open_history() -> void:
 	call_history_event.start_event()
 
 	call_history.show()
+	AudioManager.play_sfx("paper_flip", -10.0)
 	record_open = true
 	_lock_input()
 	history_close_hint.show()
@@ -180,6 +181,7 @@ func start_dial_out() -> void:
 
 	# 记录又自己弹了出来，玩家只能看着它拨号
 	call_history.show()
+	AudioManager.play_sfx("paper_flip", -10.0)
 	record_open = true
 	_lock_input()
 	history_close_hint.hide()
@@ -210,6 +212,7 @@ func finish() -> void:
 	call_history_event.finish_event()
 
 	call_history.show()
+	AudioManager.play_sfx("paper_flip", -10.0)
 	record_open = true
 	_lock_input()
 	history_close_hint.show()

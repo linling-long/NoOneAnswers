@@ -39,7 +39,6 @@ var horror_player: AudioStreamPlayer = null
 ## 0.0 ~ 1.0，由设置界面调，一次性作用到 Master 总线
 var master_volume: float = 1.0
 
-var _cache: Dictionary = {}
 var _missing: Dictionary = {}
 var _ambience_tween: Tween = null
 var _horror_tween: Tween = null
@@ -52,6 +51,15 @@ func _ready() -> void:
 	phone_player = _make_player("PhonePlayer")
 	ambience_player = _make_player("AmbiencePlayer")
 	horror_player = _make_player("HorrorPlayer")
+
+
+## 退出时把播放器彻底停掉并放开 stream，否则环境音还在放，引擎会报 
+## "resources still in use at exit"
+func _exit_tree() -> void:
+	for p in [sfx_player, phone_player, ambience_player, horror_player]:
+		if p != null:
+			p.stop()
+			p.stream = null
 
 
 func _make_player(node_name: String) -> AudioStreamPlayer:
@@ -189,11 +197,10 @@ func stop_all() -> void:
 # 资源加载
 # ---------------------------------------------------------------------------
 
+## 资源交给引擎自己的 ResourceLoader 缓存，这里只记"哪些文件不存在"，免得反复探测
 func _load_stream(file_name: String) -> AudioStream:
 	if _missing.has(file_name):
 		return null
-	if _cache.has(file_name):
-		return _cache[file_name]
 
 	var path := AUDIO_DIR + file_name
 	if not ResourceLoader.exists(path):
@@ -205,7 +212,6 @@ func _load_stream(file_name: String) -> AudioStream:
 		_missing[file_name] = true
 		return null
 
-	_cache[file_name] = stream
 	return stream
 
 
