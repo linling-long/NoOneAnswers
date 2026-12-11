@@ -171,6 +171,36 @@ extends Node2D
 @onready var stage19_line: Label = $OfficeUI/Stage19Line
 @onready var stage19_dim: ColorRect = $OfficeUI/Stage19Dim
 
+# 第二十阶段：换班申请
+@onready var stage20_controller = $Stage20Controller
+@onready var employee001_record: Area2D = $Employee001Record
+
+# 第二十阶段用一张单独的申请表面板：它要能翻面、还要能被黑色污迹盖住
+@onready var shift_request_panel: Control = $OfficeUI/ShiftRequestPanel
+@onready var shift_request_body: RichTextLabel = (
+	$OfficeUI/ShiftRequestPanel/RequestBody
+)
+@onready var shift_request_hint: Label = (
+	$OfficeUI/ShiftRequestPanel/RequestHint
+)
+
+@onready var employee001_panel: Control = $OfficeUI/Employee001Panel
+@onready var employee001_body: RichTextLabel = (
+	$OfficeUI/Employee001Panel/FileBody
+)
+@onready var employee001_hint: Label = (
+	$OfficeUI/Employee001Panel/FileHint
+)
+@onready var employee001_photo_label: Label = (
+	$OfficeUI/Employee001Panel/PhotoLabel
+)
+
+@onready var shift_decision_ui: Control = $OfficeUI/ShiftDecisionUI
+@onready var roster_panel: Control = $OfficeUI/RosterPanel
+@onready var roster_hint: Label = $OfficeUI/RosterPanel/RosterHint
+@onready var stage20_line: Label = $OfficeUI/Stage20Line
+@onready var stage20_flash: ColorRect = $OfficeUI/Stage20Flash
+
 var has_basement_key: bool = false
 var has_found_404_clue: bool = false
 var basement_unlocked: bool = false
@@ -521,6 +551,51 @@ func _ready() -> void:
 		_on_stage19_finished
 	)
 
+	# 第二十阶段：换班申请、#001 的档案、两枚印章
+	employee001_record.hide()
+	employee001_record.set_deferred("monitoring", false)
+	employee001_record.set_deferred("monitorable", false)
+
+	employee001_panel.hide()
+	shift_request_panel.hide()
+	roster_panel.hide()
+	roster_hint.hide()
+	stage20_line.hide()
+	stage20_flash.hide()
+	shift_decision_ui.close()
+
+	stage20_controller.setup({
+		"dialogue": loop_dialogue,
+		"player": player,
+		"request_node": stage19_note,
+		"employee001_node": employee001_record,
+		"sheet_panel": shift_request_panel,
+		"sheet_text": shift_request_body,
+		"sheet_hint": shift_request_hint,
+		"file_panel": employee001_panel,
+		"file_body": employee001_body,
+		"file_hint": employee001_hint,
+		"photo_label": employee001_photo_label,
+		"decision_ui": shift_decision_ui,
+		"monitor_system": monitor_system,
+		"monitor_timestamp": monitor_timestamp,
+		"system_header": system_header,
+		"system_status": system_status,
+		"feed_label_01": system_feed_label_01,
+		"feed_label_02": system_feed_label_02,
+		"feed_echo": stage19_echo,
+		"player_echo": monitor_first_echo,
+		"line_label": stage20_line,
+		"flash": stage20_flash,
+		"phone_hint": stage18_phone_hint,
+		"roster_panel": roster_panel,
+		"roster_hint": roster_hint
+	})
+
+	stage20_controller.stage_finished.connect(
+		_on_stage20_finished
+	)
+
 	id_label.text = (
 		"EMPLOYEE ID"
 		+ "\n\nNAME: " + StoryConfig.employee_name
@@ -612,7 +687,15 @@ func _on_player_interactable_used(area: Area2D) -> void:
 		return
 
 	if area.is_in_group("stage19_note"):
-		stage19_controller.inspect_note()
+		# 第二十阶段接管这张纸；还停在第十九阶段时由第二十阶段的控制器忽略
+		if GameState.stage20_started:
+			stage20_controller.inspect_request()
+		else:
+			stage19_controller.inspect_note()
+		return
+
+	if area.is_in_group("employee_001_record"):
+		stage20_controller.inspect_employee001()
 		return
 
 	if area.is_in_group("employee_file"):
@@ -648,6 +731,11 @@ func _on_player_interactable_used(area: Area2D) -> void:
 		return
 
 	if area.is_in_group("story_phone"):
+		# 第二十阶段：换班通知（以及拒绝之后的第二通电话）
+		if GameState.stage20_started and stage20_controller.phone_waiting:
+			stage20_controller.answer_phone()
+			return
+
 		# 第十八阶段：电话自己响起，这时按 E 是接听
 		if time_loop_event.phone_waiting:
 			time_loop_event.answer_phone()
@@ -2206,6 +2294,26 @@ func _on_stage19_finished() -> void:
 	second_record.set_deferred("monitoring", false)
 
 	print("第十九阶段已经结束。")
+
+	reveal_stage20()
+
+
+func reveal_stage20() -> void:
+	if GameState.stage20_started:
+		return
+
+	stage20_controller.begin()
+
+
+func _on_stage20_finished() -> void:
+	# 第二十阶段只保存选择的结果，结局留给后面的阶段
+	employee001_record.set_deferred("monitoring", false)
+
+	print(
+		"第二十阶段已经结束，换班申请的结果："
+		+ GameState.shift_decision
+		+ "。"
+	)
 
 
 func trigger_stage17_fake_call() -> void:

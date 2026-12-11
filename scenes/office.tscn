@@ -1,4 +1,4 @@
-[gd_scene load_steps=35 format=3]
+[gd_scene load_steps=40 format=3]
 
 [ext_resource type="Script" path="res://scripts/office.gd" id="1_office"]
 [ext_resource type="PackedScene" path="res://scenes/components/player.tscn" id="2_player"]
@@ -18,6 +18,8 @@
 [ext_resource type="Script" path="res://scripts/time_loop_event.gd" id="16_time_loop"]
 [ext_resource type="Script" path="res://scripts/second_employee_event.gd" id="17_second_emp"]
 [ext_resource type="Script" path="res://scripts/second_employee_figure.gd" id="18_second_fig"]
+[ext_resource type="Script" path="res://scripts/shift_change_event.gd" id="19_shift_event"]
+[ext_resource type="Script" path="res://scripts/shift_decision_ui.gd" id="20_shift_ui"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
 size = Vector2(1080, 30)
@@ -106,6 +108,29 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_p20_normal"]
+bg_color = Color(0.0431373, 0.0470588, 0.0588235, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.180392, 0.196078, 0.223529, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_p20_hover"]
+bg_color = Color(0.0941176, 0.101961, 0.117647, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.313726, 0.337255, 0.372549, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_p20_focus"]
+bg_color = Color(0.121569, 0.133333, 0.152941, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+
 [node name="Office" type="Node2D"]
 script = ExtResource("1_office")
 
@@ -150,6 +175,7 @@ shape = SubResource("RectangleShape2D_wall_right")
 [node name="RoomLighting" type="CanvasModulate" parent="."]
 color = Color(1, 1, 1, 1)
 
+border_color = Color(0.74902, 0.768627, 0.803922, 1)
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector2(640, 360)
 
@@ -1388,3 +1414,275 @@ offset_right = 1280.0
 offset_bottom = 720.0
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
+[node name="Employee001Record" parent="." instance=ExtResource("3_interactable") groups=["employee_001_record"]]
+visible = false
+monitoring = false
+monitorable = false
+position = Vector2(990, 260)
+object_title = "员工档案 #001"
+object_description = "照片被人撕掉了。"
+
+[node name="Visual" parent="Employee001Record" index="0"]
+color = Color(0.788235, 0.768627, 0.698039, 1)
+polygon = PackedVector2Array(-24, -16, 24, -16, 24, 16, -24, 16)
+
+[node name="FileTag" type="Label" parent="Employee001Record"]
+offset_left = -80.0
+offset_top = -34.0
+offset_right = 80.0
+offset_bottom = -16.0
+theme_override_colors/font_color = Color(0.560784, 0.529412, 0.470588, 1)
+theme_override_font_sizes/font_size = 13
+text = "EMPLOYEE #001"
+horizontal_alignment = 1
+
+[node name="ShiftRequestPanel" type="Control" parent="OfficeUI"]
+visible = false
+offset_left = 380.0
+offset_top = 120.0
+offset_right = 900.0
+offset_bottom = 480.0
+mouse_filter = 2
+
+[node name="RequestBackground" type="ColorRect" parent="OfficeUI/ShiftRequestPanel"]
+offset_right = 520.0
+offset_bottom = 360.0
+color = Color(0.0156863, 0.0156863, 0.0235294, 0.972549)
+
+[node name="RequestTitle" type="Label" parent="OfficeUI/ShiftRequestPanel"]
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 500.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(0.780392, 0.807843, 0.85098, 1)
+theme_override_font_sizes/font_size = 20
+text = "SHIFT CHANGE REQUEST"
+
+[node name="RequestBody" type="RichTextLabel" parent="OfficeUI/ShiftRequestPanel"]
+offset_left = 20.0
+offset_top = 52.0
+offset_right = 500.0
+offset_bottom = 300.0
+theme_override_colors/default_color = Color(0.705882, 0.729412, 0.768627, 1)
+theme_override_font_sizes/normal_font_size = 16
+bbcode_enabled = false
+text = "FROM: EMPLOYEE #001\nTO: EMPLOYEE #002\n\nREASON: EMPLOYEE #002 HAS BEEN HERE TOO LONG.\n\nSTATUS: PENDING"
+scroll_active = false
+
+[node name="RequestHint" type="Label" parent="OfficeUI/ShiftRequestPanel"]
+offset_left = 20.0
+offset_top = 316.0
+offset_right = 500.0
+offset_bottom = 340.0
+theme_override_colors/font_color = Color(0.427451, 0.447059, 0.486275, 1)
+theme_override_font_sizes/font_size = 13
+text = "PRESS E TO CONTINUE"
+horizontal_alignment = 2
+
+[node name="BlackStain" type="ColorRect" parent="OfficeUI/ShiftRequestPanel"]
+visible = false
+offset_right = 520.0
+offset_bottom = 360.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="Employee001Panel" type="Control" parent="OfficeUI"]
+visible = false
+offset_left = 380.0
+offset_top = 120.0
+offset_right = 900.0
+offset_bottom = 480.0
+mouse_filter = 2
+
+[node name="FileBackground" type="ColorRect" parent="OfficeUI/Employee001Panel"]
+offset_right = 520.0
+offset_bottom = 360.0
+color = Color(0.0156863, 0.0156863, 0.0235294, 0.972549)
+
+[node name="FileTitle" type="Label" parent="OfficeUI/Employee001Panel"]
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 500.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(0.780392, 0.807843, 0.85098, 1)
+theme_override_font_sizes/font_size = 20
+text = "EMPLOYEE FILE  /  #001"
+
+[node name="EmployeePhoto" type="ColorRect" parent="OfficeUI/Employee001Panel"]
+offset_left = 20.0
+offset_top = 56.0
+offset_right = 180.0
+offset_bottom = 216.0
+color = Color(0.101961, 0.109804, 0.12549, 1)
+
+[node name="PhotoTear" type="Polygon2D" parent="OfficeUI/Employee001Panel"]
+color = Color(0.729412, 0.717647, 0.678431, 1)
+polygon = PackedVector2Array(20, 56, 74, 56, 92, 104, 62, 128, 20, 116)
+
+[node name="PhotoLabel" type="Label" parent="OfficeUI/Employee001Panel"]
+offset_left = 24.0
+offset_top = 160.0
+offset_right = 176.0
+offset_bottom = 200.0
+theme_override_colors/font_color = Color(0.560784, 0.529412, 0.470588, 1)
+theme_override_font_sizes/font_size = 13
+text = "PHOTO REMOVED"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="FileBody" type="RichTextLabel" parent="OfficeUI/Employee001Panel"]
+offset_left = 200.0
+offset_top = 56.0
+offset_right = 500.0
+offset_bottom = 300.0
+theme_override_colors/default_color = Color(0.705882, 0.729412, 0.768627, 1)
+theme_override_font_sizes/normal_font_size = 16
+bbcode_enabled = false
+text = "EMPLOYEE #001\nSTART DATE: 1998-03-17\nLAST SHIFT: 03:17 AM\nSTATUS: UNKNOWN"
+scroll_active = false
+
+[node name="FileHint" type="Label" parent="OfficeUI/Employee001Panel"]
+offset_left = 20.0
+offset_top = 316.0
+offset_right = 500.0
+offset_bottom = 340.0
+theme_override_colors/font_color = Color(0.427451, 0.447059, 0.486275, 1)
+theme_override_font_sizes/font_size = 13
+text = "PRESS E TO CONTINUE"
+horizontal_alignment = 2
+
+[node name="ShiftDecisionUI" type="Control" parent="OfficeUI"]
+script = ExtResource("20_shift_ui")
+visible = false
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+
+[node name="DecisionBackdrop" type="ColorRect" parent="OfficeUI/ShiftDecisionUI"]
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.72)
+
+[node name="DecisionPanel" type="ColorRect" parent="OfficeUI/ShiftDecisionUI"]
+offset_left = 320.0
+offset_top = 180.0
+offset_right = 960.0
+offset_bottom = 540.0
+color = Color(0.0196078, 0.0196078, 0.027451, 0.988235)
+
+[node name="DecisionTitle" type="Label" parent="OfficeUI/ShiftDecisionUI"]
+offset_left = 340.0
+offset_top = 200.0
+offset_right = 940.0
+offset_bottom = 236.0
+theme_override_colors/font_color = Color(0.780392, 0.807843, 0.85098, 1)
+theme_override_font_sizes/font_size = 22
+text = "SHIFT CHANGE REQUEST"
+
+[node name="DecisionDescription" type="Label" parent="OfficeUI/ShiftDecisionUI"]
+offset_left = 340.0
+offset_top = 246.0
+offset_right = 940.0
+offset_bottom = 420.0
+theme_override_colors/font_color = Color(0.705882, 0.729412, 0.768627, 1)
+theme_override_font_sizes/font_size = 17
+text = "Someone is waiting for your answer."
+autowrap_mode = 3
+
+[node name="ApproveButton" type="Button" parent="OfficeUI/ShiftDecisionUI"]
+offset_left = 360.0
+offset_top = 430.0
+offset_right = 620.0
+offset_bottom = 496.0
+focus_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_p20_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_p20_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_p20_focus")
+theme_override_styles/focus = SubResource("StyleBoxFlat_p20_focus")
+theme_override_colors/font_color = Color(0.560784, 0.898039, 0.6, 1)
+theme_override_colors/font_hover_color = Color(0.85, 1, 0.87, 1)
+theme_override_colors/font_focus_color = Color(0.85, 1, 0.87, 1)
+theme_override_colors/font_pressed_color = Color(0.35, 0.7, 0.4, 1)
+theme_override_font_sizes/font_size = 26
+text = "APPROVE"
+
+[node name="RejectButton" type="Button" parent="OfficeUI/ShiftDecisionUI"]
+offset_left = 660.0
+offset_top = 430.0
+offset_right = 920.0
+offset_bottom = 496.0
+focus_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_p20_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_p20_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_p20_focus")
+theme_override_styles/focus = SubResource("StyleBoxFlat_p20_focus")
+theme_override_colors/font_color = Color(0.65098, 0.117647, 0.117647, 1)
+theme_override_colors/font_hover_color = Color(0.95, 0.35, 0.35, 1)
+theme_override_colors/font_focus_color = Color(0.95, 0.35, 0.35, 1)
+theme_override_colors/font_pressed_color = Color(0.45, 0.08, 0.08, 1)
+theme_override_font_sizes/font_size = 26
+text = "REJECT"
+
+[node name="RosterPanel" type="Control" parent="OfficeUI"]
+visible = false
+offset_left = 400.0
+offset_top = 170.0
+offset_right = 880.0
+offset_bottom = 470.0
+mouse_filter = 2
+
+[node name="RosterBackground" type="ColorRect" parent="OfficeUI/RosterPanel"]
+offset_right = 480.0
+offset_bottom = 300.0
+color = Color(0.0156863, 0.0156863, 0.0235294, 0.972549)
+
+[node name="RosterTitle" type="Label" parent="OfficeUI/RosterPanel"]
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 460.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(0.780392, 0.807843, 0.85098, 1)
+theme_override_font_sizes/font_size = 20
+text = "NIGHT SHIFT ROSTER"
+
+[node name="RosterBody" type="RichTextLabel" parent="OfficeUI/RosterPanel"]
+offset_left = 20.0
+offset_top = 52.0
+offset_right = 460.0
+offset_bottom = 246.0
+theme_override_colors/default_color = Color(0.705882, 0.729412, 0.768627, 1)
+theme_override_font_sizes/normal_font_size = 17
+bbcode_enabled = false
+text = "EMPLOYEE #001\nEMPLOYEE #002\n\nTOTAL EMPLOYEES: 1\nERROR: TWO RECORDS FOUND."
+scroll_active = false
+
+[node name="RosterHint" type="Label" parent="OfficeUI/RosterPanel"]
+offset_left = 20.0
+offset_top = 262.0
+offset_right = 460.0
+offset_bottom = 284.0
+theme_override_colors/font_color = Color(0.427451, 0.447059, 0.486275, 1)
+theme_override_font_sizes/font_size = 13
+text = "PRESS E TO CLOSE"
+horizontal_alignment = 2
+
+[node name="Stage20Line" type="Label" parent="OfficeUI"]
+visible = false
+offset_top = 300.0
+offset_right = 1280.0
+offset_bottom = 400.0
+theme_override_colors/font_color = Color(0.85098, 0.858824, 0.870588, 1)
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Stage20Flash" type="ColorRect" parent="OfficeUI"]
+visible = false
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+color = Color(0.878431, 0.898039, 0.921569, 1)
+
+[node name="Stage20Controller" type="Node" parent="."]
+script = ExtResource("19_shift_event")
