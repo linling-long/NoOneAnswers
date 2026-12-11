@@ -176,6 +176,7 @@ var _router: RefCounted = preload("res://scripts/systems/interaction_router.gd")
 
 # 第二十阶段：换班申请
 @onready var stage20_controller = $Stage20Controller
+@onready var stage21_controller = $Stage21Controller
 @onready var employee001_record: Area2D = $Employee001Record
 
 # 第二十阶段用一张单独的申请表面板：它要能翻面、还要能被黑色污迹盖住
@@ -203,6 +204,29 @@ var _router: RefCounted = preload("res://scripts/systems/interaction_router.gd")
 @onready var roster_hint: Label = $OfficeUI/RosterPanel/RosterHint
 @onready var stage20_line: Label = $OfficeUI/Stage20Line
 @onready var stage20_flash: ColorRect = $OfficeUI/Stage20Flash
+
+# 第二十一阶段：打印机 / 电脑 / 档案照片 / 监控人数
+@onready var employee_printer: Area2D = $EmployeePrinter
+@onready var employee_computer: Area2D = $EmployeeComputer
+@onready var stage21_photo: Area2D = $Stage21Photo
+@onready var occupant_counter: Label = $OfficeUI/MonitorSystem/OccupantCounter
+@onready var stage21_phone_hint: Label = $OfficeUI/Stage18PhoneHint
+@onready var stage21_roster_panel: Control = $OfficeUI/Stage21RosterPanel
+@onready var stage21_roster_title: Label = $OfficeUI/Stage21RosterPanel/PaperTitle
+@onready var stage21_roster_body: RichTextLabel = $OfficeUI/Stage21RosterPanel/PaperBody
+@onready var stage21_roster_hint: Label = $OfficeUI/Stage21RosterPanel/PaperHint
+@onready var stage21_terminal_panel: Control = $OfficeUI/Stage21TerminalPanel
+@onready var stage21_terminal_title: Label = $OfficeUI/Stage21TerminalPanel/ScreenTitle
+@onready var stage21_terminal_body: RichTextLabel = $OfficeUI/Stage21TerminalPanel/ScreenBody
+@onready var stage21_terminal_hint: Label = $OfficeUI/Stage21TerminalPanel/ScreenHint
+@onready var stage21_photo_panel: Control = $OfficeUI/Stage21PhotoPanel
+@onready var stage21_photo_face: Polygon2D = (
+	$OfficeUI/Stage21PhotoPanel/FaceSilhouette
+)
+@onready var stage21_photo_back: Label = (
+	$OfficeUI/Stage21PhotoPanel/PhotoBackText
+)
+@onready var stage21_photo_hint: Label = $OfficeUI/Stage21PhotoPanel/PhotoHint
 
 # 第一至六阶段：门牌 → 钥匙 → 地下室 —— 状态在 stage01_prologue_controller.gd 里
 var prologue: Node = preload("res://scripts/stages/stage01_prologue_controller.gd").new()
@@ -616,8 +640,45 @@ func _setup_subsystems() -> void:
 		"roster_hint": roster_hint
 	})
 
+	_setup_stage21()
+
 	# 值班室的底噪：空调低频。重复进场景时 start_ambience 会自己跳过
 	AudioManager.start_ambience("aircon", -22.0)
+
+
+## 第二十一阶段：打印机 / 电脑 / 档案照片 / 监控人数 / 电话
+func _setup_stage21() -> void:
+	stage21_controller.setup({
+		"player": player,
+		"printer": employee_printer,
+		"computer": employee_computer,
+		"photo": stage21_photo,
+		"second_chair": second_chair,
+		"monitor_system": monitor_system,
+		"occupant_counter": occupant_counter,
+		"phone_hint": stage21_phone_hint,
+		"roster_panel": stage21_roster_panel,
+		"roster_title": stage21_roster_title,
+		"roster_body": stage21_roster_body,
+		"roster_hint": stage21_roster_hint,
+		"terminal_panel": stage21_terminal_panel,
+		"terminal_title": stage21_terminal_title,
+		"terminal_body": stage21_terminal_body,
+		"terminal_hint": stage21_terminal_hint,
+		"photo_panel": stage21_photo_panel,
+		"photo_face": stage21_photo_face,
+		"photo_back_text": stage21_photo_back,
+		"photo_hint": stage21_photo_hint,
+		"say": play_dialogue_with,
+		"narrator": loop_dialogue.play_dialogue,
+		"on_finished": _on_stage21_finished
+	})
+
+
+## 第二十一阶段走完：名单上没有编号了，留给第二十二阶段
+func _on_stage21_finished() -> void:
+	GameState.current_employee_id = "UNKNOWN"
+	print("第二十一阶段已经结束，可以进入第二十二阶段。")
 
 
 ## 场景里带默认文本、但开场要换掉的那几处。
@@ -732,6 +793,20 @@ func _build_interaction_router() -> void:
 	_router.add("archive_cabinet", func(_area: Area2D) -> void: evidence.use_archive())
 	_router.add("archive_file_02", func(_area: Area2D) -> void: evidence.use_second_archive())
 
+	# 第二十一阶段的三样新东西：打印机、电脑、档案照片
+	_router.add(
+		"stage21_printer",
+		func(_area: Area2D) -> void: stage21_controller.use_printer()
+	)
+	_router.add(
+		"stage21_computer",
+		func(_area: Area2D) -> void: stage21_controller.use_computer()
+	)
+	_router.add(
+		"stage21_photo",
+		func(_area: Area2D) -> void: stage21_controller.use_photo()
+	)
+
 	_router.add("story_monitor", func(_area: Area2D) -> void: use_monitor_terminal())
 
 	# 电话这个东西横跨第六、十五、十六、十七、十八、二十阶段，
@@ -755,6 +830,10 @@ func _use_stage19_note(_area: Area2D) -> bool:
 
 ## 电话：按阶段从新到旧挑一条线走
 func _use_story_phone(area: Area2D) -> bool:
+	# 第二十一阶段：电话在问员工编号
+	if stage21_controller.try_use_phone(area):
+		return true
+
 	# 第二十阶段：换班通知（以及拒绝之后的第二通电话）
 	if GameState.stage20_started and stage20_controller.phone_waiting:
 		stage20_controller.answer_phone()
@@ -1030,6 +1109,10 @@ func _setup_stage17() -> void:
 
 
 func use_monitor_terminal() -> void:
+	# 第二十一阶段：监控里少了一把椅子
+	if stage21_controller.try_use_monitor():
+		return
+
 	# 第十九阶段：监控里出现了第二个人
 	if stage19_controller.wants_monitor():
 		stage19_controller.start_monitor_act()
@@ -1115,3 +1198,6 @@ func _on_stage20_finished() -> void:
 		+ GameState.shift_decision
 		+ "。"
 	)
+
+	# 打印机开始吐新的员工名单
+	stage21_controller.begin()

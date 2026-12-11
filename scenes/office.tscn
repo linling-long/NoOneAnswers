@@ -1,4 +1,4 @@
-[gd_scene load_steps=40 format=3]
+[gd_scene load_steps=41 format=3]
 
 [ext_resource type="Script" path="res://scripts/office.gd" id="1_office"]
 [ext_resource type="PackedScene" path="res://scenes/components/player.tscn" id="2_player"]
@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://scripts/second_employee_figure.gd" id="18_second_fig"]
 [ext_resource type="Script" path="res://scripts/shift_change_event.gd" id="19_shift_event"]
 [ext_resource type="Script" path="res://scripts/shift_decision_ui.gd" id="20_shift_ui"]
+[ext_resource type="Script" path="res://scripts/stages/stage21_controller.gd" id="21_stage21"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
 size = Vector2(1080, 30)
@@ -1686,3 +1687,234 @@ color = Color(0.878431, 0.898039, 0.921569, 1)
 
 [node name="Stage20Controller" type="Node" parent="."]
 script = ExtResource("19_shift_event")
+
+[node name="OccupantCounter" type="Label" parent="OfficeUI/MonitorSystem"]
+visible = false
+offset_left = 700.0
+offset_top = 470.0
+offset_right = 980.0
+offset_bottom = 494.0
+theme_override_colors/font_color = Color(0.894118, 0.358824, 0.329412, 1)
+theme_override_font_sizes/font_size = 15
+text = "OCCUPANTS DETECTED: 1"
+horizontal_alignment = 2
+
+[node name="EmployeePrinter" type="Area2D" parent="." groups=["interactable", "stage21_printer"]]
+visible = false
+position = Vector2(900, 560)
+collision_layer = 2
+collision_mask = 0
+object_title = "员工打印机"
+object_description = "它自己吐出了一张纸。"
+
+[node name="PrinterBody" type="Polygon2D" parent="EmployeePrinter"]
+color = Color(0.203922, 0.211765, 0.239216, 1)
+polygon = PackedVector2Array(-34, -16, 34, -16, 34, 20, -34, 20)
+
+[node name="PrinterSlot" type="Polygon2D" parent="EmployeePrinter"]
+color = Color(0.0705882, 0.0705882, 0.0862745, 1)
+polygon = PackedVector2Array(-24, -12, 24, -12, 24, -4, -24, -4)
+
+[node name="PrintedPaper" type="Polygon2D" parent="EmployeePrinter"]
+color = Color(0.85098, 0.843137, 0.792157, 1)
+polygon = PackedVector2Array(-20, -34, 20, -34, 20, -14, -20, -14)
+
+[node name="PrinterLabel" type="Label" parent="EmployeePrinter"]
+offset_left = -70.0
+offset_top = 24.0
+offset_right = 70.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(0.560784, 0.529412, 0.470588, 1)
+theme_override_font_sizes/font_size = 12
+text = "PRINTER"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EmployeePrinter"]
+shape = SubResource("RectangleShape2D_clue")
+
+[node name="EmployeeComputer" type="Area2D" parent="." groups=["interactable", "stage21_computer"]]
+visible = false
+position = Vector2(740, 560)
+collision_layer = 2
+collision_mask = 0
+object_title = "员工资料电脑"
+object_description = "屏幕还亮着，员工数据库没有退出。"
+
+[node name="ComputerBody" type="Polygon2D" parent="EmployeeComputer"]
+color = Color(0.203922, 0.211765, 0.239216, 1)
+polygon = PackedVector2Array(-38, -24, 38, -24, 38, 16, -38, 16)
+
+[node name="ComputerScreen" type="Polygon2D" parent="EmployeeComputer"]
+color = Color(0.0980392, 0.145098, 0.14902, 1)
+polygon = PackedVector2Array(-30, -18, 30, -18, 30, 8, -30, 8)
+
+[node name="ComputerLabel" type="Label" parent="EmployeeComputer"]
+offset_left = -70.0
+offset_top = 20.0
+offset_right = 70.0
+offset_bottom = 40.0
+theme_override_colors/font_color = Color(0.560784, 0.529412, 0.470588, 1)
+theme_override_font_sizes/font_size = 12
+text = "DATABASE"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EmployeeComputer"]
+shape = SubResource("RectangleShape2D_clue")
+
+[node name="Stage21Photo" type="Area2D" parent="." groups=["interactable", "stage21_photo"]]
+visible = false
+position = Vector2(1100, 380)
+collision_layer = 2
+collision_mask = 0
+object_title = "员工 #001 的档案照片"
+object_description = "一张空白的证件照。"
+
+[node name="PhotoCard" type="Polygon2D" parent="Stage21Photo"]
+color = Color(0.760784, 0.756863, 0.721569, 1)
+polygon = PackedVector2Array(-22, -28, 22, -28, 22, 28, -22, 28)
+
+[node name="PhotoInner" type="Polygon2D" parent="Stage21Photo"]
+color = Color(0.45098, 0.47451, 0.513725, 1)
+polygon = PackedVector2Array(-18, -24, 18, -24, 18, 24, -18, 24)
+
+[node name="PhotoLabel" type="Label" parent="Stage21Photo"]
+offset_left = -70.0
+offset_top = 34.0
+offset_right = 70.0
+offset_bottom = 54.0
+theme_override_colors/font_color = Color(0.560784, 0.529412, 0.470588, 1)
+theme_override_font_sizes/font_size = 12
+text = "FILE PHOTO"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Stage21Photo"]
+shape = SubResource("RectangleShape2D_clue")
+
+[node name="Stage21RosterPanel" type="Control" parent="OfficeUI"]
+visible = false
+offset_left = 400.0
+offset_top = 150.0
+offset_right = 880.0
+offset_bottom = 470.0
+mouse_filter = 2
+
+[node name="PaperBackground" type="ColorRect" parent="OfficeUI/Stage21RosterPanel"]
+offset_right = 480.0
+offset_bottom = 320.0
+color = Color(0.0156863, 0.0156863, 0.0235294, 0.972549)
+
+[node name="PaperTitle" type="Label" parent="OfficeUI/Stage21RosterPanel"]
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 460.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(0.780392, 0.807843, 0.85098, 1)
+theme_override_font_sizes/font_size = 20
+text = "NIGHT SHIFT ROSTER"
+
+[node name="PaperBody" type="RichTextLabel" parent="OfficeUI/Stage21RosterPanel"]
+offset_left = 20.0
+offset_top = 52.0
+offset_right = 460.0
+offset_bottom = 266.0
+theme_override_colors/default_color = Color(0.705882, 0.729412, 0.768627, 1)
+theme_override_font_sizes/normal_font_size = 17
+bbcode_enabled = false
+text = "EMPLOYEE #001\nEMPLOYEE #002\n\nTOTAL EMPLOYEES: 1\n\nSYSTEM STATUS: NORMAL"
+scroll_active = false
+
+[node name="PaperHint" type="Label" parent="OfficeUI/Stage21RosterPanel"]
+offset_left = 20.0
+offset_top = 284.0
+offset_right = 460.0
+offset_bottom = 306.0
+theme_override_colors/font_color = Color(0.427451, 0.447059, 0.486275, 1)
+theme_override_font_sizes/font_size = 13
+text = "PRESS E TO CLOSE"
+horizontal_alignment = 2
+
+[node name="Stage21TerminalPanel" type="Control" parent="OfficeUI"]
+visible = false
+offset_left = 380.0
+offset_top = 130.0
+offset_right = 900.0
+offset_bottom = 490.0
+mouse_filter = 2
+
+[node name="ScreenBackground" type="ColorRect" parent="OfficeUI/Stage21TerminalPanel"]
+offset_right = 520.0
+offset_bottom = 360.0
+color = Color(0.0117647, 0.0313726, 0.0313726, 0.984314)
+
+[node name="ScreenTitle" type="Label" parent="OfficeUI/Stage21TerminalPanel"]
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 500.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(0.454902, 0.792157, 0.694118, 1)
+theme_override_font_sizes/font_size = 20
+text = "EMPLOYEE DATABASE"
+
+[node name="ScreenBody" type="RichTextLabel" parent="OfficeUI/Stage21TerminalPanel"]
+offset_left = 20.0
+offset_top = 52.0
+offset_right = 500.0
+offset_bottom = 300.0
+theme_override_colors/default_color = Color(0.560784, 0.780392, 0.709804, 1)
+theme_override_font_sizes/normal_font_size = 16
+bbcode_enabled = false
+text = "EMPLOYEE #001\nSTATUS: UNKNOWN\n\nEMPLOYEE #002\nSTATUS: UNKNOWN\n\nCURRENT EMPLOYEE: UNKNOWN"
+scroll_active = false
+
+[node name="ScreenHint" type="Label" parent="OfficeUI/Stage21TerminalPanel"]
+offset_left = 20.0
+offset_top = 316.0
+offset_right = 500.0
+offset_bottom = 340.0
+theme_override_colors/font_color = Color(0.32549, 0.505882, 0.454902, 1)
+theme_override_font_sizes/font_size = 13
+text = "PRESS E TO CLOSE"
+horizontal_alignment = 2
+
+[node name="Stage21PhotoPanel" type="Control" parent="OfficeUI"]
+visible = false
+offset_left = 400.0
+offset_top = 140.0
+offset_right = 880.0
+offset_bottom = 500.0
+mouse_filter = 2
+
+[node name="PhotoBackground" type="ColorRect" parent="OfficeUI/Stage21PhotoPanel"]
+offset_left = 130.0
+offset_top = 0.0
+offset_right = 350.0
+offset_bottom = 280.0
+color = Color(0.560784, 0.560784, 0.560784, 1)
+
+[node name="FaceSilhouette" type="Polygon2D" parent="OfficeUI/Stage21PhotoPanel"]
+modulate = Color(1, 1, 1, 0)
+polygon = PackedVector2Array(240, 74, 262, 96, 268, 130, 258, 158, 240, 172, 222, 158, 212, 130, 218, 96)
+
+[node name="PhotoBackText" type="Label" parent="OfficeUI/Stage21PhotoPanel"]
+visible = false
+offset_left = 20.0
+offset_top = 300.0
+offset_right = 460.0
+offset_bottom = 328.0
+theme_override_colors/font_color = Color(0.894118, 0.894118, 0.878431, 1)
+theme_override_font_sizes/font_size = 18
+text = "ONE FACE. TWO RECORDS."
+horizontal_alignment = 1
+
+[node name="PhotoHint" type="Label" parent="OfficeUI/Stage21PhotoPanel"]
+offset_left = 20.0
+offset_top = 336.0
+offset_right = 460.0
+offset_bottom = 358.0
+theme_override_colors/font_color = Color(0.427451, 0.447059, 0.486275, 1)
+theme_override_font_sizes/font_size = 13
+text = "PRESS E TO CLOSE"
+horizontal_alignment = 2
+
+[node name="Stage21Controller" type="Node" parent="."]
+script = ExtResource("21_stage21")

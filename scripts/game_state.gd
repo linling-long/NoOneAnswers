@@ -41,6 +41,52 @@ var stage20_finished: bool = false
 # 玩家最终的选择：none / approved / rejected
 var shift_decision: String = "none"
 
+# ---------------------------------------------------------------------------
+# 第二十一阶段：员工名单上只有一个人
+# 这一段要穿过打印机、电脑、照片、监控、电话五样东西，
+# 中途玩家还可能跑一趟地下室，所以进度留在这里
+# ---------------------------------------------------------------------------
+
+var stage21_started: bool = false
+var stage21_roster_printed: bool = false          # 第一张名单（两份记录 / 一个员工）
+var stage21_sheet2_printed: bool = false          # 第二张：要求删掉一份记录
+var stage21_computer_investigated: bool = false   # 看过电脑里的两份状态
+var stage21_photo_seen: bool = false              # 看过空白照片
+var stage21_photo_revealed: bool = false          # 照片里出现了自己的脸
+var stage21_computer_locked: bool = false         # 电脑查重失败、锁死
+var stage21_monitor_seen: bool = false            # 监控里只拍到一个人
+var stage21_phone_ready: bool = false             # 电话在响，等玩家接
+var stage21_phone_finished: bool = false          # YOU ARE BOTH.
+var stage21_final_printed: bool = false           # 最终名单 EMPLOYEE #???
+var stage21_finished: bool = false
+
+# 系统眼里的"当前员工"，第二十一阶段走到最后就是 UNKNOWN
+var current_employee_id: String = "UNKNOWN"
+
+
+## 第二十一阶段的名单内容由第二十阶段的选择决定
+## 注意：两种选择最后都归到 CURRENT EMPLOYEE: UNKNOWN
+func get_stage21_roster() -> Dictionary:
+	if shift_decision == "approved":
+		return {
+			"employee_001": "ACTIVE",
+			"employee_002": "REPLACED",
+			"current_employee": "UNKNOWN"
+		}
+
+	if shift_decision == "rejected":
+		return {
+			"employee_001": "DENIED",
+			"employee_002": "ACTIVE",
+			"current_employee": "UNKNOWN"
+		}
+
+	return {
+		"employee_001": "UNKNOWN",
+		"employee_002": "UNKNOWN",
+		"current_employee": "UNKNOWN"
+	}
+
 
 ## 新开一局：把本文件所有字段恢复成初始值
 ## 主菜单每次开始游戏时调用，否则第二次玩会继承上一次的进度
@@ -55,3 +101,17 @@ func reset_progress() -> void:
 	stage20_phone_finished = false
 	stage20_finished = false
 	shift_decision = "none"
+
+	stage21_started = false
+	stage21_roster_printed = false
+	stage21_sheet2_printed = false
+	stage21_computer_investigated = false
+	stage21_photo_seen = false
+	stage21_photo_revealed = false
+	stage21_computer_locked = false
+	stage21_monitor_seen = false
+	stage21_phone_ready = false
+	stage21_phone_finished = false
+	stage21_final_printed = false
+	stage21_finished = false
+	current_employee_id = "UNKNOWN"

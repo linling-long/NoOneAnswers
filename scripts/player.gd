@@ -130,6 +130,9 @@ func interact_with_object() -> void:
 		or current_interactable.is_in_group("second_employee_record")
 		or current_interactable.is_in_group("stage19_note")
 		or current_interactable.is_in_group("employee_001_record")
+		or current_interactable.is_in_group("stage21_printer")
+		or current_interactable.is_in_group("stage21_computer")
+		or current_interactable.is_in_group("stage21_photo")
 	):
 		interactable_used.emit(current_interactable)
 		return

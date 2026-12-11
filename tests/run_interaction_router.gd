@@ -52,7 +52,7 @@ func _initialize() -> void:
 	var router = office._router
 	var groups: Array = router.groups()
 
-	check(groups.size() == 20, "路由表条目数量为 20（实际 %d）" % groups.size())
+	check(groups.size() == 23, "路由表条目数量为 23（实际 %d）" % groups.size())
 	check(groups[0] == "loop_phone", "第二条来电的判断排在最前面")
 	check(
 		groups.find("story_phone") < groups.find("story_404"),
