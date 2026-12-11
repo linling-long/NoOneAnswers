@@ -267,19 +267,33 @@ var second_archive_photo_revealed: bool:
 var photo_knock_sequence_running: bool:
 	get: return evidence.photo_knock_sequence_running
 
-# 第十四阶段：门外没有人
-var hallway_unlocked: bool = false
-var office_door_opened_stage14: bool = false
-var hallway_entered: bool = false
-var hallway_returned: bool = false
-var stage14_finished: bool = false
+# 第十四阶段：门外没有人 —— 状态在 stage14_controller.gd 里
+var stage14: Node = preload("res://scripts/stages/stage14_controller.gd").new()
 
+var hallway_unlocked: bool:
+	get: return stage14.hallway_unlocked
+var office_door_opened_stage14: bool:
+	get: return stage14.office_door_opened_stage14
+var hallway_entered: bool:
+	get: return stage14.hallway_entered
+var hallway_returned: bool:
+	get: return stage14.hallway_returned
+	set(value):
+		stage14.hallway_returned = value
+var stage14_finished: bool:
+	get: return stage14.stage14_finished
+	set(value):
+		stage14.stage14_finished = value
 
-var door_window_checked: bool = false
-var door_handle_moved: bool = false
-var door_handle_moving: bool = false
+var door_window_checked: bool:
+	get: return stage14.door_window_checked
+var door_handle_moved: bool:
+	get: return stage14.door_handle_moved
+var door_handle_moving: bool:
+	get: return stage14.door_handle_moving
 
-var stage14_monitor_shown: bool = false
+var stage14_monitor_shown: bool:
+	get: return stage14.stage14_monitor_shown
 
 # 第十五阶段：监控里的第二个自己 —— 状态在 stage15_controller.gd 里
 var stage15: Node = preload("res://scripts/stages/stage15_controller.gd").new()
@@ -355,6 +369,7 @@ func _ready() -> void:
 ## 各阶段的剧情控制器。越早建越好，后面所有装配都依赖它们的信号连接。
 func _setup_controllers() -> void:
 	_setup_stage07()
+	_setup_stage14()
 	_setup_stage15()
 	_setup_stage16()
 	_setup_stage17()
@@ -621,7 +636,7 @@ func _resume_from_scene_switch() -> void:
 		GameState.stage14_returned_from_hallway = false
 		hallway_returned = true
 
-		start_stage14_return_event.call_deferred()
+		stage14.begin_return_event.call_deferred()
 
 
 func start_return_sequence() -> void:
@@ -699,7 +714,7 @@ func _build_interaction_router() -> void:
 	_router.add("monitor_photo", func(_area: Area2D) -> void: stage7.investigate_name_clue("monitor_photo"))
 	_router.add("phone_note", func(_area: Area2D) -> void: stage7.investigate_name_clue("phone_note"))
 
-	_router.add("office_door", func(_area: Area2D) -> void: investigate_stage14_door())
+	_router.add("office_door", func(_area: Area2D) -> void: stage14.use_door())
 	_router.add("outside_id", func(_area: Area2D) -> void: evidence.use_outside_id())
 	_router.add("archive_cabinet", func(_area: Area2D) -> void: evidence.use_archive())
 	_router.add("archive_file_02", func(_area: Area2D) -> void: evidence.use_second_archive())
@@ -933,209 +948,6 @@ func _on_loop_dialogue_finished() -> void:
 	callback.call()
 
 
-# 第十四阶段：观察窗对白结束，收起特写
-func _after_door_window() -> void:
-	door_window_view.hide()
-
-
-# 第十四阶段：门把手对白结束，把移动权还给玩家
-func _after_stage14_handle() -> void:
-	player.can_move = true
-
-
-# 第十四阶段：回到值班室的对白结束，监控出现异常
-func _after_stage14_return() -> void:
-	show_stage14_monitor_anomaly()
-
-
-
-func unlock_stage14_door() -> void:
-	if hallway_unlocked:
-		return
-
-	hallway_unlocked = true
-
-	door_hint.hide()
-
-	# 第十阶段里门是被打开过的，这里让它自己慢慢合上
-	await get_tree().create_timer(0.6).timeout
-
-	var close_tween := create_tween()
-	close_tween.tween_property(
-		door_visual,
-		"rotation_degrees",
-		0.0,
-		1.0
-	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-
-	await close_tween.finished
-
-	if is_instance_valid(office_door):
-		office_door.show()
-		office_door.set_deferred("monitoring", true)
-		office_door.set_deferred("monitorable", true)
-
-	door_hint.text = "E - OPEN DOOR"
-	door_hint.show()
-
-	print("第十四阶段：值班室门已经解锁。")
-
-
-func investigate_stage14_door() -> void:
-	# 还没进入第十四阶段时，沿用第十阶段的开门事件
-	if not hallway_unlocked:
-		stage7.open_office_door()
-		return
-
-	if stage14_finished:
-		return
-
-	# 第一次按 E：透过观察窗往外看
-	if not door_window_checked:
-		door_window_checked = true
-
-		door_window_view.show()
-		window_figure.hide()
-
-
-		var window_lines: Array[String] = [
-			"门外有人吗？",
-			"……",
-			"什么都看不见。",
-			"走廊里没有人。"
-		]
-
-		play_dialogue_with(window_lines, _after_door_window)
-		return
-
-	# 第二次按 E：门把手自己转动
-	if not door_handle_moved:
-		door_handle_moved = true
-		move_door_handle()
-		return
-
-	# 第三次按 E：开门进入走廊
-	open_stage14_door()
-
-
-func move_door_handle() -> void:
-	if door_handle_moving:
-		return
-
-	door_handle_moving = true
-	player.can_move = false
-
-	var tween := create_tween()
-
-	tween.tween_property(
-		door_handle,
-		"rotation_degrees",
-		-25.0,
-		0.8
-	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-
-	await tween.finished
-
-	var handle_lines: Array[String] = [
-		"……",
-		"门把手动了。",
-		"但是外面没有人。"
-	]
-
-
-	play_dialogue_with(handle_lines, _after_stage14_handle)
-
-
-func open_stage14_door() -> void:
-	if office_door_opened_stage14:
-		return
-
-	office_door_opened_stage14 = true
-	player.can_move = false
-
-	door_hint.hide()
-
-	var tween := create_tween()
-
-	tween.tween_property(
-		door_visual,
-		"rotation_degrees",
-		-85.0,
-		1.2
-	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-
-	await tween.finished
-
-	hallway_entered = true
-
-	GameState.stage14_entered_hallway = true
-
-	get_tree().change_scene_to_file("res://scenes/empty_hallway.tscn")
-
-
-func start_stage14_return_event() -> void:
-	if stage14_finished:
-		return
-
-	stage14_finished = true
-
-	player.can_move = false
-
-	var return_lines: Array[String] = [
-		"走廊里没有人。",
-		"门外什么都没有。",
-		"可是……",
-		"监控怎么还亮着？"
-	]
-
-	play_dialogue_with(return_lines, _after_stage14_return)
-
-
-func show_stage14_monitor_anomaly() -> void:
-	if stage14_monitor_shown:
-		return
-
-	stage14_monitor_shown = true
-
-	monitor_anomaly.show()
-	monitor_warning.hide()
-	monitor_static.hide()
-
-	var echoes := get_tree().get_nodes_in_group("stage14_monitor_echo")
-
-	if echoes.is_empty():
-		push_warning("没有找到 stage14_monitor_echo 节点。")
-		player.can_move = true
-		return
-
-	var echo = echoes[0]
-
-	# 钉在监控画面里，不再跟随玩家
-	echo.stage14_locked = true
-	echo.stage14_position = Vector2(250, 92)
-	echo.rotation = 0.0
-	echo.modulate = Color(1.0, 1.0, 1.0, 1.0)
-	echo.show()
-
-	# 对白会暂停场景树，先把坐标落到位，人影不会停在 (0,0)
-	echo.position = echo.stage14_position
-
-	var monitor_lines: Array[String] = [
-		"等等。",
-		"那个人……",
-		"为什么站在门外？",
-		"那明明是我。"
-	]
-
-	loop_dialogue.play_dialogue(monitor_lines)
-
-	player.can_move = true
-
-	print("第十四阶段：监控显示玩家站在门外。")
-
-	# 第十五阶段：玩家可以再去看一眼监控
-	stage15.ready_for_player = true
-
 
 func _setup_stage07() -> void:
 	stage7.name = "Stage7Controller"
@@ -1162,6 +974,40 @@ func _setup_stage07() -> void:
 		"outside_id": outside_id,
 		"say": play_dialogue_with
 	})
+
+
+func _setup_stage14() -> void:
+	stage14.name = "Stage14Controller"
+	add_child(stage14)
+
+	stage14.setup({
+		"player": player,
+		"office_door": office_door,
+		"door_visual": door_visual,
+		"door_hint": door_hint,
+		"door_handle": door_handle,
+		"door_window_view": door_window_view,
+		"window_figure": window_figure,
+		"monitor_anomaly": monitor_anomaly,
+		"monitor_warning": monitor_warning,
+		"monitor_static": monitor_static,
+		"say": play_dialogue_with,
+		"narrator": loop_dialogue.play_dialogue,
+		"on_enter_hallway": _enter_empty_hallway,
+		"on_finished": _on_stage14_monitor_shown,
+		"fallback_open_door": stage7.open_office_door
+	})
+
+
+## 第十四阶段第三次按 E：真的换到空走廊
+func _enter_empty_hallway() -> void:
+	GameState.stage14_entered_hallway = true
+	get_tree().change_scene_to_file("res://scenes/empty_hallway.tscn")
+
+
+## 第十四阶段讲完，第十五阶段的监控才可以看
+func _on_stage14_monitor_shown() -> void:
+	stage15.set_ready_for_player()
 
 
 func _setup_stage15() -> void:
@@ -1218,7 +1064,7 @@ func _setup_evidence() -> void:
 		"door_knock_label": door_knock_label,
 		"say": play_dialogue_with,
 		"narrator": loop_dialogue.play_dialogue,
-		"on_knocks_finished": unlock_stage14_door
+		"on_knocks_finished": stage14.unlock_door
 	})
 
 

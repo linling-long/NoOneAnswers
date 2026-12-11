@@ -48,6 +48,11 @@ func setup(refs: Dictionary) -> void:
 	anomaly.anomaly_finished.connect(_on_monitor_finished)
 
 
+## 第十四阶段结束，玩家可以再去看一眼监控
+func set_ready_for_player() -> void:
+	ready_for_player = true
+
+
 func phone_is_waiting() -> bool:
 	return phone_unlocked and not phone_answered
 

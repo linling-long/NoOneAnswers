@@ -72,7 +72,7 @@ func _initialize() -> void:
 	await wait_ms(400)
 
 	# 直接落到"从走廊回来"的状态
-	office.stage14_finished = true
+	office.stage14.stage14_finished = true
 	game_state.stage14_entered_hallway = true
 	game_state.stage14_returned_from_hallway = false
 
