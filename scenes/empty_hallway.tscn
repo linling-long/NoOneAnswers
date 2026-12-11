@@ -1,8 +1,9 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/empty_hallway.gd" id="1_hallway"]
 [ext_resource type="PackedScene" path="res://scenes/components/player.tscn" id="2_player"]
 [ext_resource type="Script" path="res://scripts/stages/stage23_hallway_controller.gd" id="3_stage23"]
+[ext_resource type="Shader" path="res://shaders/vignette_grain.gdshader" id="900_postfx"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
 size = Vector2(1080, 30)
@@ -34,6 +35,16 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_postfx"]
+shader = ExtResource("900_postfx")
+shader_parameter/vignette_strength = 0.78
+shader_parameter/vignette_inner = 0.34
+shader_parameter/pulse_speed = 0.12
+shader_parameter/pulse_amount = 0.06
+shader_parameter/grain_amount = 0.05
+shader_parameter/grain_scale = 1.0
+shader_parameter/grain_fps = 24.0
+
 [node name="EmptyHallway" type="Node2D"]
 script = ExtResource("1_hallway")
 
@@ -42,7 +53,7 @@ color = Color(0.105882, 0.109804, 0.117647, 1)
 polygon = PackedVector2Array(-200, -200, 1480, -200, 1480, 920, -200, 920)
 
 [node name="HallwayLighting" type="CanvasModulate" parent="."]
-color = Color(0.62, 0.64, 0.68, 1)
+color = Color(0.58, 0.6, 0.66, 1)
 
 [node name="Floor" type="Polygon2D" parent="."]
 color = Color(0.113725, 0.121569, 0.137255, 1)
@@ -144,6 +155,7 @@ color = Color(0.376471, 0.407843, 0.454902, 1)
 polygon = PackedVector2Array(-11, -20, 11, -20, 12, -4, 0, 2, -12, -4)
 
 [node name="HalwayDoubleTag" type="Label" parent="HallwayDouble"]
+theme_type_variation = &"MonoLabel"
 offset_left = -70.0
 offset_top = -54.0
 offset_right = 70.0
@@ -168,6 +180,7 @@ color = Color(0.117647, 0.133333, 0.156863, 1)
 polygon = PackedVector2Array(-14, -56, 14, -56, 14, -22, -14, -22)
 
 [node name="ExitHint" type="Label" parent="HallwayExit"]
+theme_type_variation = &"HintLabel"
 offset_left = -80.0
 offset_top = 82.0
 offset_right = 80.0
@@ -183,6 +196,17 @@ shape = SubResource("RectangleShape2D_exit")
 [node name="Stage23Hallway" type="Node" parent="."]
 script = ExtResource("3_stage23")
 
+[node name="PostFX" type="CanvasLayer" parent="."]
+
+[node name="Vignette" type="ColorRect" parent="PostFX"]
+material = SubResource("ShaderMaterial_postfx")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
 [node name="HallwayUI" type="CanvasLayer" parent="."]
 
 [node name="HallwayLabel" type="Label" parent="HallwayUI"]
@@ -195,6 +219,7 @@ theme_override_font_sizes/font_size = 20
 text = "03:17 AM  /  EMPTY HALLWAY"
 
 [node name="ReturnHint" type="Label" parent="HallwayUI"]
+theme_type_variation = &"HintLabel"
 offset_left = 112.0
 offset_top = 378.0
 offset_right = 300.0
