@@ -11,6 +11,7 @@ extends Node
 ## 这样 AudioManager 可以先接进剧情，正式音效之后同名覆盖 assets/audio/ 里的占位文件即可。
 
 const AUDIO_DIR := "res://assets/audio/"
+const SETTINGS_PATH := "user://settings.cfg"
 
 ## 一次性音效白名单：名字 → 文件名
 const SFX_FILES := {
@@ -52,6 +53,8 @@ func _ready() -> void:
 	ambience_player = _make_player("AmbiencePlayer")
 	horror_player = _make_player("HorrorPlayer")
 
+	load_settings()
+
 
 ## 退出时把播放器彻底停掉并放开 stream，否则环境音还在放，引擎会报 
 ## "resources still in use at exit"
@@ -88,6 +91,21 @@ func set_master_volume(value: float) -> void:
 
 func get_master_volume() -> float:
 	return master_volume
+
+
+## 音量写进 user://settings.cfg，下次启动还是上次的设定
+func save_settings() -> void:
+	var config := ConfigFile.new()
+	config.set_value("audio", "master_volume", master_volume)
+	config.save(SETTINGS_PATH)
+
+
+func load_settings() -> void:
+	var config := ConfigFile.new()
+	if config.load(SETTINGS_PATH) != OK:
+		return
+
+	set_master_volume(config.get_value("audio", "master_volume", 1.0))
 
 
 # ---------------------------------------------------------------------------

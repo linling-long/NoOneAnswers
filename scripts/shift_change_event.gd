@@ -357,6 +357,7 @@ func _world_to_feed(world_pos: Vector2) -> Vector2:
 func _start_phone_act() -> void:
 	step = STEP_PHONE
 	phone_waiting = true
+	AudioManager.start_ringing()
 
 	player.can_move = true
 
@@ -374,6 +375,9 @@ func _start_phone_act() -> void:
 func answer_phone() -> void:
 	if not phone_waiting:
 		return
+
+	AudioManager.stop_ringing()
+	AudioManager.play_sfx("phone_pickup", -4.0)
 
 	# 拒绝之后那一通，走另一段台词
 	if step == STEP_ENDING:
@@ -541,6 +545,7 @@ func _run_branch_rejected() -> void:
 
 	# 电话再响一次
 	phone_waiting = true
+	AudioManager.start_ringing()
 
 	phone_hint.show()
 	phone_hint.modulate.a = 1.0

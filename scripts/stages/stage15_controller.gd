@@ -94,6 +94,7 @@ func _on_monitor_finished() -> void:
 
 	phone_hint.show()
 
+	AudioManager.start_ringing()
 	print("第十五阶段：电话再次响起。")
 
 
@@ -105,6 +106,9 @@ func answer_phone() -> void:
 		return
 
 	phone_answered = true
+
+	AudioManager.stop_ringing()
+	AudioManager.play_sfx("phone_pickup", -4.0)
 
 	phone_hint.hide()
 	player.can_move = false

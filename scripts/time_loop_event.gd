@@ -217,6 +217,7 @@ func close_log() -> void:
 func _start_act4() -> void:
 	step = STEP_PHONE
 	phone_waiting = true
+	AudioManager.start_ringing()
 
 	player.can_move = true
 
@@ -232,6 +233,8 @@ func _start_act4() -> void:
 
 
 func answer_phone() -> void:
+	AudioManager.stop_ringing()
+	AudioManager.play_sfx("phone_pickup", -4.0)
 	if not phone_waiting:
 		return
 

@@ -52,6 +52,25 @@ layout_mode = 2
 size_flags_horizontal = 4
 text = "开始游戏"
 
+[node name="VolumeRow" type="HBoxContainer" parent="Content"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="VolumeLabel" type="Label" parent="Content/VolumeRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.529412, 0.552941, 0.611765, 1)
+theme_override_font_sizes/font_size = 18
+text = "音量"
+
+[node name="VolumeSlider" type="HSlider" parent="Content/VolumeRow"]
+custom_minimum_size = Vector2(180, 24)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 1.0
+
 [node name="ExitButton" type="Button" parent="Content"]
 custom_minimum_size = Vector2(220, 48)
 layout_mode = 2
