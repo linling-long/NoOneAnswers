@@ -228,6 +228,18 @@ var _router: RefCounted = preload("res://scripts/systems/interaction_router.gd")
 )
 @onready var stage21_photo_hint: Label = $OfficeUI/Stage21PhotoPanel/PhotoHint
 
+# 第二十二阶段：椅子上的东西 / 墙上的影子 / 两份日志 / 员工证
+@onready var stage22_controller = $Stage22Controller
+@onready var seated_figure: Node2D = $SecondChair/SeatedFigure
+@onready var figure_shadow: Node2D = $FigureShadow
+@onready var figure_behind: Node2D = $FigureBehind
+@onready var duplicate_log: Area2D = $DuplicateShiftLog
+@onready var next_shift_id: Area2D = $NextShiftID
+@onready var stage22_sheet_panel: Control = $OfficeUI/Stage22SheetPanel
+@onready var stage22_sheet_title: Label = $OfficeUI/Stage22SheetPanel/SheetTitle
+@onready var stage22_sheet_body: RichTextLabel = $OfficeUI/Stage22SheetPanel/SheetBody
+@onready var stage22_sheet_hint: Label = $OfficeUI/Stage22SheetPanel/SheetHint
+
 # 第一至六阶段：门牌 → 钥匙 → 地下室 —— 状态在 stage01_prologue_controller.gd 里
 var prologue: Node = preload("res://scripts/stages/stage01_prologue_controller.gd").new()
 
@@ -641,6 +653,7 @@ func _setup_subsystems() -> void:
 	})
 
 	_setup_stage21()
+	_setup_stage22()
 
 	# 值班室的底噪：空调低频。重复进场景时 start_ambience 会自己跳过
 	AudioManager.start_ambience("aircon", -22.0)
@@ -680,7 +693,40 @@ func _setup_stage21() -> void:
 ## 第二十一阶段走完：名单上没有编号了，留给第二十二阶段
 func _on_stage21_finished() -> void:
 	GameState.current_employee_id = "UNKNOWN"
-	print("第二十一阶段已经结束，可以进入第二十二阶段。")
+	print("第二十一阶段已经结束。")
+
+	stage22_controller.begin()
+
+
+## 第二十二阶段：椅子上的东西 / 墙上的影子 / 两份日志 / 员工证
+func _setup_stage22() -> void:
+	stage22_controller.setup({
+		"player": player,
+		"second_chair": second_chair,
+		"seated_figure": seated_figure,
+		"figure_shadow": figure_shadow,
+		"figure_behind": figure_behind,
+		"log_node": duplicate_log,
+		"id_node": next_shift_id,
+		"monitor_system": monitor_system,
+		"occupant_counter": occupant_counter,
+		"feed_echo": stage19_echo,
+		"player_echo": monitor_first_echo,
+		"phone_hint": stage21_phone_hint,
+		"sheet_panel": stage22_sheet_panel,
+		"sheet_title": stage22_sheet_title,
+		"sheet_body": stage22_sheet_body,
+		"sheet_hint": stage22_sheet_hint,
+		"say": play_dialogue_with,
+		"narrator": loop_dialogue.play_dialogue,
+		"inspection": interaction_ui.show_inspection,
+		"on_finished": _on_stage22_finished
+	})
+
+
+## 第二十二阶段走完：桌上是写着"下一班是你"的员工证
+func _on_stage22_finished() -> void:
+	print("第二十二阶段已经结束，可以进入第二十三阶段。")
 
 
 ## 场景里带默认文本、但开场要换掉的那几处。
@@ -750,6 +796,15 @@ func _on_player_inspect_requested(
 	interaction_ui.show_inspection(title, description)
 
 
+## 第二把椅子：第十九阶段是一把多出来的椅子，第二十二阶段上面坐着人
+func _use_second_chair(_area: Area2D) -> void:
+	if stage22_controller.active():
+		stage22_controller.inspect_chair()
+		return
+
+	stage19_controller.inspect_chair()
+
+
 func _on_player_interactable_used(area: Area2D) -> void:
 	# 该调哪个方法由路由表决定（见 _build_interaction_router）
 	if _router.groups().is_empty():
@@ -774,7 +829,9 @@ func _build_interaction_router() -> void:
 	_router.add("stage18_clock", func(_area: Area2D) -> void: time_loop_event.inspect_clock())
 	_router.add("employee_log", func(_area: Area2D) -> void: time_loop_event.inspect_log())
 
-	_router.add("second_chair", func(_area: Area2D) -> void: stage19_controller.inspect_chair())
+	# 第二把椅子先是第十九阶段的线索，第二十二阶段起坐着一个人。
+	# 同一个节点，按阶段分派，避免两张路由抢同一个 group。
+	_router.add("second_chair", _use_second_chair)
 	_router.add(
 		"second_employee_record",
 		func(_area: Area2D) -> void: stage19_controller.inspect_record()
@@ -809,6 +866,16 @@ func _build_interaction_router() -> void:
 		func(_area: Area2D) -> void: stage21_controller.use_photo()
 	)
 
+	# 第二十二阶段的日志与员工证
+	_router.add(
+		"stage22_log",
+		func(_area: Area2D) -> void: stage22_controller.use_log()
+	)
+	_router.add(
+		"stage22_id",
+		func(_area: Area2D) -> void: stage22_controller.use_id()
+	)
+
 	_router.add("story_monitor", func(_area: Area2D) -> void: use_monitor_terminal())
 
 	# 电话这个东西横跨第六、十五、十六、十七、十八、二十阶段，
@@ -832,6 +899,10 @@ func _use_stage19_note(_area: Area2D) -> bool:
 
 ## 电话：按阶段从新到旧挑一条线走
 func _use_story_phone(area: Area2D) -> bool:
+	# 第二十二阶段：别回头
+	if stage22_controller.try_use_phone(area):
+		return true
+
 	# 第二十一阶段：电话在问员工编号
 	if stage21_controller.try_use_phone(area):
 		return true
@@ -1111,6 +1182,10 @@ func _setup_stage17() -> void:
 
 
 func use_monitor_terminal() -> void:
+	# 第二十二阶段：画面里坐着两个人
+	if stage22_controller.try_use_monitor():
+		return
+
 	# 第二十一阶段：监控里少了一把椅子
 	if stage21_controller.try_use_monitor():
 		return

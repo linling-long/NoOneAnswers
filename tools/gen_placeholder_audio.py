@@ -204,6 +204,14 @@ def ui_blip():
     return attack(out, 0.004)
 
 
+def chair_move():
+    """椅子拖动：木头摩擦 + 落地一声"""
+    scrape = highpass(lowpass(noise(0.5, 0.8), 1200.0), 260.0)
+    scrape = attack(decay(scrape, 0.45, 1.8), 0.05)
+    thud = decay(sine(88.0, 0.22, 0.55), 0.18, 4.0)
+    return mix(scrape, concat(silence(0.44), thud) + silence(0.1))
+
+
 def amb_aircon():
     """空调低频底噪：55Hz + 110Hz，6 秒循环（整数周期，接缝无爆音）"""
     dur = 6.0
@@ -242,6 +250,7 @@ def main():
     write_wav("printer_start.wav", printer_start())
     write_wav("printer_feed.wav", printer_feed())
     write_wav("stamp.wav", stamp())
+    write_wav("chair_move.wav", chair_move())
     write_wav("ui_blip.wav", ui_blip())
     write_wav("amb_aircon.wav", amb_aircon())
     write_wav("amb_horror.wav", amb_horror())

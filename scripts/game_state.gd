@@ -63,6 +63,24 @@ var stage21_finished: bool = false
 # 系统眼里的"当前员工"，第二十一阶段走到最后就是 UNKNOWN
 var current_employee_id: String = "UNKNOWN"
 
+# ---------------------------------------------------------------------------
+# 第二十二阶段：谁坐在椅子上？
+# 本阶段全程在同一间值班室里走完（椅子 → 影子 → 监控 → 对白 → 日志 →
+# 电话 → 员工证），按"换过场景还有人读吗"的判据，理论上可以不放这里；
+# 但地下室仍然可随时进，玩家会中途离开再回来，所以还是留一份
+# ---------------------------------------------------------------------------
+
+var stage22_started: bool = false
+var stage22_chair_investigated: bool = false      # 第一幕：OCCUPANT DETECTED
+var stage22_shadow_revealed: bool = false         # 第二幕：它没有影子
+var stage22_monitor_checked: bool = false         # 第三幕：OCCUPANTS: 2
+var stage22_log_investigated: bool = false        # 第五幕：两份一样的日志
+var stage22_figure_disappeared: bool = false      # 第六幕：它站到你身后
+var stage22_phone_ready: bool = false             # 电话在响，等玩家接
+var stage22_phone_finished: bool = false          # DON'T TURN AROUND.
+var stage22_id_revealed: bool = false             # 第七幕：桌上多了一张员工证
+var stage22_finished: bool = false
+
 
 ## 第二十一阶段的名单内容由第二十阶段的选择决定
 ## 注意：两种选择最后都归到 CURRENT EMPLOYEE: UNKNOWN
@@ -115,3 +133,14 @@ func reset_progress() -> void:
 	stage21_final_printed = false
 	stage21_finished = false
 	current_employee_id = "UNKNOWN"
+
+	stage22_started = false
+	stage22_chair_investigated = false
+	stage22_shadow_revealed = false
+	stage22_monitor_checked = false
+	stage22_log_investigated = false
+	stage22_figure_disappeared = false
+	stage22_phone_ready = false
+	stage22_phone_finished = false
+	stage22_id_revealed = false
+	stage22_finished = false

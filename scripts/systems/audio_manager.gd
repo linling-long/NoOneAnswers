@@ -18,6 +18,7 @@ const SFX_FILES := {
 	"ui_blip": "ui_blip.wav",
 	"paper_flip": "paper_flip.wav",
 	"stamp": "stamp.wav",
+	"chair_move": "chair_move.wav",
 	"printer_start": "printer_start.wav",
 	"printer_feed": "printer_feed.wav",
 	"phone_pickup": "phone_pickup.wav",

@@ -1,4 +1,4 @@
-[gd_scene load_steps=41 format=3]
+[gd_scene load_steps=42 format=3]
 
 [ext_resource type="Script" path="res://scripts/office.gd" id="1_office"]
 [ext_resource type="PackedScene" path="res://scenes/components/player.tscn" id="2_player"]
@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://scripts/shift_change_event.gd" id="19_shift_event"]
 [ext_resource type="Script" path="res://scripts/shift_decision_ui.gd" id="20_shift_ui"]
 [ext_resource type="Script" path="res://scripts/stages/stage21_controller.gd" id="21_stage21"]
+[ext_resource type="Script" path="res://scripts/stages/stage22_controller.gd" id="22_stage22"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
 size = Vector2(1080, 30)
@@ -1918,3 +1919,135 @@ horizontal_alignment = 2
 
 [node name="Stage21Controller" type="Node" parent="."]
 script = ExtResource("21_stage21")
+[node name="SeatedFigure" type="Node2D" parent="SecondChair"]
+visible = false
+
+[node name="Body" type="Polygon2D" parent="SecondChair/SeatedFigure"]
+color = Color(0.0705882, 0.0705882, 0.0823529, 1)
+polygon = PackedVector2Array(-20, 6, 20, 6, 26, 26, -26, 26)
+
+[node name="Head" type="Polygon2D" parent="SecondChair/SeatedFigure"]
+color = Color(0.0901961, 0.0901961, 0.101961, 1)
+polygon = PackedVector2Array(-11, -18, 11, -18, 12, -2, 0, 4, -12, -2)
+
+[node name="FigureShadow" type="Node2D" parent="."]
+visible = false
+position = Vector2(600, 250)
+scale = Vector2(1.25, 0.9)
+
+[node name="ShadowVisual" type="Polygon2D" parent="FigureShadow"]
+color = Color(0.0196078, 0.0196078, 0.027451, 0.34)
+polygon = PackedVector2Array(-40, 0, 40, 0, 58, 78, -58, 78)
+
+[node name="ShadowHead" type="Polygon2D" parent="FigureShadow"]
+color = Color(0.0196078, 0.0196078, 0.027451, 0.34)
+polygon = PackedVector2Array(-14, -34, 14, -34, 16, -8, 0, 2, -16, -8)
+
+[node name="FigureBehind" type="Node2D" parent="."]
+visible = false
+
+[node name="Body" type="Polygon2D" parent="FigureBehind"]
+color = Color(0.0431373, 0.0431373, 0.054902, 1)
+polygon = PackedVector2Array(-18, 0, 18, 0, 24, 40, -24, 40)
+
+[node name="Head" type="Polygon2D" parent="FigureBehind"]
+color = Color(0.0627451, 0.0627451, 0.0745098, 1)
+polygon = PackedVector2Array(-10, -18, 10, -18, 11, -4, 0, 2, -11, -4)
+
+[node name="DuplicateShiftLog" type="Area2D" parent="." groups=["interactable", "stage22_log"]]
+visible = false
+position = Vector2(250, 430)
+collision_layer = 2
+collision_mask = 0
+object_title = "值班日志"
+object_description = "今天的两份记录。"
+
+[node name="LogBackground" type="Polygon2D" parent="DuplicateShiftLog"]
+color = Color(0.85098, 0.843137, 0.792157, 1)
+polygon = PackedVector2Array(-26, -20, 26, -20, 26, 20, -26, 20)
+
+[node name="LogText" type="Label" parent="DuplicateShiftLog"]
+offset_left = -24.0
+offset_top = -16.0
+offset_right = 24.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.2, 0.19, 0.17, 1)
+theme_override_font_sizes/font_size = 8
+text = "LOG"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DuplicateShiftLog"]
+shape = SubResource("RectangleShape2D_clue")
+
+[node name="NextShiftID" type="Area2D" parent="." groups=["interactable", "stage22_id"]]
+visible = false
+position = Vector2(860, 480)
+collision_layer = 2
+collision_mask = 0
+object_title = "员工证"
+object_description = "没有照片的员工证。"
+
+[node name="IDBackground" type="Polygon2D" parent="NextShiftID"]
+color = Color(0.760784, 0.756863, 0.721569, 1)
+polygon = PackedVector2Array(-24, -16, 24, -16, 24, 16, -24, 16)
+
+[node name="IDText" type="Label" parent="NextShiftID"]
+offset_left = -22.0
+offset_top = -12.0
+offset_right = 22.0
+offset_bottom = 12.0
+theme_override_colors/font_color = Color(0.243137, 0.231373, 0.203922, 1)
+theme_override_font_sizes/font_size = 8
+text = "ID"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NextShiftID"]
+shape = SubResource("RectangleShape2D_clue")
+
+[node name="Stage22SheetPanel" type="Control" parent="OfficeUI"]
+visible = false
+offset_left = 380.0
+offset_top = 130.0
+offset_right = 900.0
+offset_bottom = 490.0
+mouse_filter = 2
+
+[node name="SheetBackground" type="ColorRect" parent="OfficeUI/Stage22SheetPanel"]
+offset_right = 520.0
+offset_bottom = 360.0
+color = Color(0.0156863, 0.0156863, 0.0235294, 0.972549)
+
+[node name="SheetTitle" type="Label" parent="OfficeUI/Stage22SheetPanel"]
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 500.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(0.780392, 0.807843, 0.85098, 1)
+theme_override_font_sizes/font_size = 20
+text = "NIGHT SHIFT LOG"
+
+[node name="SheetBody" type="RichTextLabel" parent="OfficeUI/Stage22SheetPanel"]
+offset_left = 20.0
+offset_top = 52.0
+offset_right = 500.0
+offset_bottom = 300.0
+theme_override_colors/default_color = Color(0.705882, 0.729412, 0.768627, 1)
+theme_override_font_sizes/normal_font_size = 16
+bbcode_enabled = false
+text = "NIGHT SHIFT LOG\n\nEMPLOYEE #001\nDATE: 1998-03-17\nTIME: 03:17 AM"
+scroll_active = false
+
+[node name="SheetHint" type="Label" parent="OfficeUI/Stage22SheetPanel"]
+offset_left = 20.0
+offset_top = 316.0
+offset_right = 500.0
+offset_bottom = 340.0
+theme_override_colors/font_color = Color(0.427451, 0.447059, 0.486275, 1)
+theme_override_font_sizes/font_size = 13
+text = "PRESS E TO CLOSE"
+horizontal_alignment = 2
+
+[node name="Stage22Controller" type="Node" parent="."]
+script = ExtResource("22_stage22")
