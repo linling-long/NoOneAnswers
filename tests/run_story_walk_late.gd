@@ -115,18 +115,18 @@ func _initialize() -> void:
 	check(note, "第十六阶段：断线后的来电结束，纸条出现")
 
 	# ===== 第十七阶段：电话记录上的时间 =====
-	office.start_stage17()
+	office.stage17.start()
 	await drain()
 
-	check(office.stage17_history_opened, "第十七阶段：通话记录已摊开")
-	check(office.stage17_record_open, "第十七阶段：记录面板处于打开状态")
+	check(office.stage17.history_opened, "第十七阶段：通话记录已摊开")
+	check(office.stage17.record_open, "第十七阶段：记录面板处于打开状态")
 
 	# 面板有 350ms 防误触，先等过去
 	await wait_ms(470)
 	await press_e_quick()
 
 	var finished := await drive_until(
-		func() -> bool: return office.stage17_finished,
+		func() -> bool: return office.stage17.finished,
 		40000
 	)
 	check(finished, "第十七阶段：时间锁定，拨号完成")
