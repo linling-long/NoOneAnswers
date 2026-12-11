@@ -74,47 +74,47 @@ func _initialize() -> void:
 	await wait_ms(400)
 
 	# ===== 第七阶段：第二次来电 =====
-	office.answer_loop_phone()
+	office.stage7.answer_loop_phone()
 	await drain()
 
 	check(office.return_record.visible, "第七阶段：电话结束后出现值班记录")
 
 	# ===== 第八阶段：记录翻面与姓名 =====
-	office.investigate_loop_record()
+	office.stage7.use_loop_record()
 	await drain()
 
-	check(office.record_name_stage == 2, "第八阶段：记录第一次翻面")
+	check(office.stage7.record_name_stage == 2, "第八阶段：记录第一次翻面")
 	check(
 		"REDACTED" in office.record_back_label.text,
 		"第八阶段：背面是被涂掉的名字"
 	)
 
-	office.investigate_loop_record()
+	office.stage7.use_loop_record()
 	await drain()
 
-	check(office.record_name_stage == 4, "第八阶段：名字被看清")
+	check(office.stage7.record_name_stage == 4, "第八阶段：名字被看清")
 	check(story.name_revealed, "第八阶段：姓名已揭示")
-	check(office.name_clues_started, "第八阶段：三处线索已放出")
+	check(office.stage7.name_clues_started, "第八阶段：三处线索已放出")
 
 	# ===== 三处姓名线索 =====
 	for clue_id in ["employee_file", "monitor_photo", "phone_note"]:
-		office.investigate_name_clue(clue_id)
+		office.stage7.investigate_name_clue(clue_id)
 		await drain()
 
 	check(
-		office.monitor_anomaly_started,
+		office.stage7.monitor_anomaly_started,
 		"第八阶段：三处线索之后监控异常开始"
 	)
 
 	# ===== 第九阶段：监控异常 + 敲门 =====
 	var unlocked := await drive_until(
-		func() -> bool: return office.door_event_unlocked,
+		func() -> bool: return office.stage7.door_event_unlocked,
 		45000
 	)
 	check(unlocked, "第九阶段：敲门之后值班室门解锁")
 
 	# ===== 第十阶段：开门，门外的人 =====
-	office.open_office_door()
+	office.stage7.open_office_door()
 	await drain(600, 40000)
 
 	# 人影淡出要 1.5 秒，等它彻底结束再检查
@@ -123,7 +123,7 @@ func _initialize() -> void:
 		15000
 	)
 
-	check(office.door_opened, "第十阶段：门已经打开")
+	check(office.stage7.door_opened, "第十阶段：门已经打开")
 	check(not office.outside_figure.visible, "第十阶段：门外的人影消失了")
 	check(office.outside_id.visible, "第十阶段：地上留下员工证件")
 
