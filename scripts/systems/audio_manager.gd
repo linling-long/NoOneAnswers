@@ -1,0 +1,214 @@
+extends Node
+## 全局音频管家：所有音效都从这里出，不要在剧本里各自 new AudioStreamPlayer。
+##
+## 节点结构固定四个播放器，职责分开，互不打断：
+##   SFXPlayer      —— 一次性短音效（交互提示、纸张、盖章……），可叠加
+##   PhonePlayer    —— 电话铃声，需要 loop 和单独停止
+##   AmbiencePlayer —— 环境底噪（空调），常驻循环
+##   HorrorPlayer   —— 恐怖音层（低频嗡鸣），按剧情淡入淡出
+##
+## 素材缺失时静默跳过，不会让剧本崩，也不会刷一屏报错——
+## 这样 AudioManager 可以先接进剧情，正式音效之后同名覆盖 assets/audio/ 里的占位文件即可。
+
+const AUDIO_DIR := "res://assets/audio/"
+
+## 一次性音效白名单：名字 → 文件名
+const SFX_FILES := {
+	"ui_blip": "ui_blip.wav",
+	"paper_flip": "paper_flip.wav",
+	"stamp": "stamp.wav",
+	"printer_start": "printer_start.wav",
+	"printer_feed": "printer_feed.wav",
+	"phone_pickup": "phone_pickup.wav",
+	"phone_hangup": "phone_hangup.wav",
+}
+
+const RING_FILE := "phone_ring.wav"
+
+## 环境音层：名字 → 文件名
+const AMBIENCE_FILES := {
+	"aircon": "amb_aircon.wav",
+	"horror": "amb_horror.wav",
+}
+
+var sfx_player: AudioStreamPlayer = null
+var phone_player: AudioStreamPlayer = null
+var ambience_player: AudioStreamPlayer = null
+var horror_player: AudioStreamPlayer = null
+
+## 0.0 ~ 1.0，由设置界面调，一次性作用到 Master 总线
+var master_volume: float = 1.0
+
+var _cache: Dictionary = {}
+var _missing: Dictionary = {}
+var _ambience_tween: Tween = null
+var _horror_tween: Tween = null
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+	sfx_player = _make_player("SFXPlayer")
+	phone_player = _make_player("PhonePlayer")
+	ambience_player = _make_player("AmbiencePlayer")
+	horror_player = _make_player("HorrorPlayer")
+
+
+func _make_player(node_name: String) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.name = node_name
+	# 对白期间会暂停整棵树，音效不能跟着停
+	p.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(p)
+	return p
+
+
+# ---------------------------------------------------------------------------
+# 音量
+# ---------------------------------------------------------------------------
+
+## 线性音量 0.0 ~ 1.0；0 直接静音，避免 log(0)
+func set_master_volume(value: float) -> void:
+	master_volume = clampf(value, 0.0, 1.0)
+	var bus := AudioServer.get_bus_index("Master")
+	if master_volume <= 0.001:
+		AudioServer.set_bus_mute(bus, true)
+	else:
+		AudioServer.set_bus_mute(bus, false)
+		AudioServer.set_bus_volume_db(bus, linear_to_db(master_volume))
+
+
+func get_master_volume() -> float:
+	return master_volume
+
+
+# ---------------------------------------------------------------------------
+# 一次性音效
+# ---------------------------------------------------------------------------
+
+## 播一个短音效；素材不存在就什么都不做（不报错）
+func play_sfx(sfx_name: String, volume_db: float = 0.0, pitch: float = 1.0) -> void:
+	if not SFX_FILES.has(sfx_name):
+		push_warning("AudioManager：没有登记的音效 %s" % sfx_name)
+		return
+
+	var stream := _load_stream(SFX_FILES[sfx_name])
+	if stream == null:
+		return
+
+	sfx_player.stream = stream
+	sfx_player.volume_db = volume_db
+	sfx_player.pitch_scale = clampf(pitch, 0.1, 4.0)
+	sfx_player.play()
+
+
+# ---------------------------------------------------------------------------
+# 电话铃声
+# ---------------------------------------------------------------------------
+
+func start_ringing(volume_db: float = -4.0) -> void:
+	var stream := _load_stream(RING_FILE)
+	if stream == null:
+		return
+	if stream is AudioStreamWAV:
+		# 铃声要一直响到玩家接起来
+		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		stream.loop_begin = 0
+		stream.loop_end = int(stream.get_length() * stream.mix_rate)
+
+	phone_player.stream = stream
+	phone_player.volume_db = volume_db
+	phone_player.play()
+
+
+func stop_ringing() -> void:
+	if phone_player.playing:
+		phone_player.stop()
+
+
+func is_ringing() -> bool:
+	return phone_player != null and phone_player.playing
+
+
+# ---------------------------------------------------------------------------
+# 环境音层（循环 + 淡入淡出）
+# ---------------------------------------------------------------------------
+
+## 播一层常驻环境音；同一层重复调用不会重启
+func start_ambience(layer: String, target_db: float = -12.0, fade_seconds: float = 1.5) -> void:
+	if not AMBIENCE_FILES.has(layer):
+		push_warning("AudioManager：没有登记的环境音 %s" % layer)
+		return
+
+	var player := horror_player if layer == "horror" else ambience_player
+	if player.playing:
+		return
+
+	var stream := _load_stream(AMBIENCE_FILES[layer])
+	if stream == null:
+		return
+
+	if stream is AudioStreamWAV:
+		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		stream.loop_begin = 0
+		stream.loop_end = int(stream.get_length() * stream.mix_rate)
+
+	player.stream = stream
+	player.volume_db = -60.0
+	player.play()
+
+	var tween := create_tween()
+	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tween.tween_property(player, "volume_db", target_db, fade_seconds)
+
+	if layer == "horror":
+		_horror_tween = tween
+	else:
+		_ambience_tween = tween
+
+
+func stop_ambience(layer: String, fade_seconds: float = 1.5) -> void:
+	var player := horror_player if layer == "horror" else ambience_player
+	if not player.playing:
+		return
+
+	var tween := create_tween()
+	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tween.tween_property(player, "volume_db", -60.0, fade_seconds)
+	tween.tween_callback(player.stop)
+
+
+func stop_all() -> void:
+	stop_ringing()
+	for p in [sfx_player, ambience_player, horror_player]:
+		if p != null and p.playing:
+			p.stop()
+
+
+# ---------------------------------------------------------------------------
+# 资源加载
+# ---------------------------------------------------------------------------
+
+func _load_stream(file_name: String) -> AudioStream:
+	if _missing.has(file_name):
+		return null
+	if _cache.has(file_name):
+		return _cache[file_name]
+
+	var path := AUDIO_DIR + file_name
+	if not ResourceLoader.exists(path):
+		_missing[file_name] = true
+		return null
+
+	var stream := load(path) as AudioStream
+	if stream == null:
+		_missing[file_name] = true
+		return null
+
+	_cache[file_name] = stream
+	return stream
+
+
+## 测试用：这条音效的素材到底在不在
+func has_sound(file_name: String) -> bool:
+	return ResourceLoader.exists(AUDIO_DIR + file_name)

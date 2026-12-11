@@ -41,7 +41,7 @@ func _initialize() -> void:
 	game_state = root.get_node("GameState")
 
 	# ---- 批准分支 ----
-	game_state.reset_shift_decision()
+	game_state.reset_progress()
 	game_state.stage20_started = false
 	game_state.stage20_finished = false
 
@@ -72,7 +72,7 @@ func _initialize() -> void:
 	await teardown()
 
 	# ---- 拒绝分支 ----
-	game_state.reset_shift_decision()
+	game_state.reset_progress()
 
 	await boot()
 

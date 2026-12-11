@@ -179,6 +179,7 @@ func _after_id_date() -> void:
 		await unlock_archive_cabinet()
 
 
+
 func unlock_archive_cabinet() -> void:
 	if archive_unlocked:
 		return
@@ -206,6 +207,8 @@ func unlock_archive_cabinet() -> void:
 	archive_door_opened = true
 
 	print("档案柜已经打开。")
+
+	AudioManager.play_sfx("paper_flip", -8.0)
 
 
 # ===== 第十二阶段：旧档案 =====

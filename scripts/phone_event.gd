@@ -21,6 +21,7 @@ func activate_phone() -> void:
 		return
 
 	phone_ready = true
+	AudioManager.start_ringing()
 	print("电话响了：03:17 AM")
 
 
@@ -38,6 +39,8 @@ func try_answer(area: Area2D) -> void:
 		return
 
 	call_in_progress = true
+	AudioManager.stop_ringing()
+	AudioManager.play_sfx("phone_pickup", -4.0)
 	phone_started.emit()
 
 
@@ -45,4 +48,6 @@ func finish_call() -> void:
 	call_in_progress = false
 	phone_ready = false
 	call_completed = true
+	AudioManager.stop_ringing()
+	AudioManager.play_sfx("phone_hangup", -4.0)
 	phone_finished.emit()

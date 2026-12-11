@@ -616,6 +616,9 @@ func _setup_subsystems() -> void:
 		"roster_hint": roster_hint
 	})
 
+	# 值班室的底噪：空调低频。重复进场景时 start_ambience 会自己跳过
+	AudioManager.start_ambience("aircon", -22.0)
+
 
 ## 场景里带默认文本、但开场要换掉的那几处。
 func _prepare_initial_text() -> void:
@@ -689,6 +692,7 @@ func _on_player_interactable_used(area: Area2D) -> void:
 	if _router.groups().is_empty():
 		_build_interaction_router()
 
+	AudioManager.play_sfx("ui_blip", -20.0)
 	_router.dispatch(area)
 
 
@@ -1044,6 +1048,7 @@ func use_monitor_terminal() -> void:
 
 
 func reveal_stage18() -> void:
+	AudioManager.start_ambience("horror", -28.0)
 	if stage18_started:
 		return
 

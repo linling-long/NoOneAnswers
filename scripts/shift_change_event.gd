@@ -436,6 +436,7 @@ func _on_decision_made(choice: String) -> void:
 func approve_shift_change() -> void:
 	GameState.shift_decision = "approved"
 
+	AudioManager.play_sfx("stamp", -2.0)
 	print("换班申请已批准")
 
 	step = STEP_ENDING
@@ -447,6 +448,7 @@ func approve_shift_change() -> void:
 func reject_shift_change() -> void:
 	GameState.shift_decision = "rejected"
 
+	AudioManager.play_sfx("stamp", -2.0)
 	print("换班申请已拒绝")
 
 	step = STEP_ENDING
