@@ -186,6 +186,11 @@ func _initialize() -> void:
 		"OCCUPANTS DETECTED: 1"
 	)
 	check(not office.second_chair.visible, "监控画面里那把多出来的椅子不见了")
+	check(office.stage19_echo.visible, "监控里出现了第二个人")
+	check(
+		office.stage19_echo.position == office.monitor_first_echo.position,
+		"批准换班：第二个人坐在主角的位置上"
+	)
 
 	# 关掉监控（顺手关掉那句"查看监控"的描述），椅子又回来了
 	await press_e_quick()

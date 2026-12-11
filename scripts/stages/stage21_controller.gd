@@ -14,6 +14,11 @@ var photo: Area2D = null
 var second_chair: Node = null
 var monitor_system: Control = null
 var occupant_counter: Label = null
+var feed_echo: Polygon2D = null
+var player_echo: Polygon2D = null
+
+const FEED_ORIGIN := Vector2(100, 100)
+const FEED_SCALE := Vector2(320.0 / 1080.0, 180.0 / 520.0)
 var phone_hint: Label = null
 
 var roster_panel: Control = null
@@ -56,6 +61,8 @@ func setup(refs: Dictionary) -> void:
 	second_chair = refs.get("second_chair")
 	monitor_system = refs.get("monitor_system")
 	occupant_counter = refs.get("occupant_counter")
+	feed_echo = refs.get("feed_echo")
+	player_echo = refs.get("player_echo")
 	phone_hint = refs.get("phone_hint")
 
 	roster_panel = refs.get("roster_panel")
@@ -352,12 +359,29 @@ func try_use_monitor() -> bool:
 	if second_chair != null:
 		second_chair.hide()
 
+	_place_second_employee()
+
 	print("第二十一阶段：监控里只拍到一个人。")
 
 	# 看完监控，电话就响了
 	_ring_phone.call_deferred()
 
 	return false
+
+
+## 监控里的第二个人：批准就坐进你的位置，拒绝就站在你身后
+func _place_second_employee() -> void:
+	if feed_echo == null or player_echo == null:
+		return
+
+	var anchor := player_echo.position
+
+	if GameState.shift_decision == "approved":
+		feed_echo.position = anchor
+	else:
+		feed_echo.position = anchor + Vector2(0, -26)
+
+	feed_echo.show()
 
 
 func _ring_phone() -> void:
@@ -381,6 +405,9 @@ func _restore_chair_when_monitor_closed() -> void:
 
 	if not second_chair.visible and GameState.stage21_monitor_seen:
 		second_chair.show()
+
+	if feed_echo != null and feed_echo.visible:
+		feed_echo.hide()
 
 
 # ---------------------------------------------------------------------------

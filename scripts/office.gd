@@ -656,6 +656,8 @@ func _setup_stage21() -> void:
 		"second_chair": second_chair,
 		"monitor_system": monitor_system,
 		"occupant_counter": occupant_counter,
+		"feed_echo": stage19_echo,
+		"player_echo": monitor_first_echo,
 		"phone_hint": stage21_phone_hint,
 		"roster_panel": stage21_roster_panel,
 		"roster_title": stage21_roster_title,
