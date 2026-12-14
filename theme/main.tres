@@ -1,7 +1,47 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" load_steps=5 format=3]
 
 [ext_resource type="FontFile" path="res://assets/fonts/JetBrainsMono-Regular.ttf" id="1_pcump"]
 [ext_resource type="FontFile" path="res://assets/fonts/NotoSansSC-Variable.ttf" id="2_5l6cs"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_normal"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.08, 0.09, 0.11, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.42, 0.45, 0.5, 0.75)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_hover"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.13, 0.14, 0.16, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.945, 0.753, 0.302, 0.55)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.945, 0.753, 0.302, 0.9)
 
 [resource]
 default_font = ExtResource("2_5l6cs")
@@ -10,6 +50,9 @@ Button/colors/font_color = Color(0.9, 0.92, 0.95, 1)
 Button/colors/font_disabled_color = Color(0.5, 0.52, 0.56, 1)
 Button/colors/font_hover_color = Color(1, 0.86, 0.5, 1)
 Button/colors/font_pressed_color = Color(0.98, 0.78, 0.36, 1)
+Button/styles/focus = SubResource("StyleBoxFlat_button_focus")
+Button/styles/hover = SubResource("StyleBoxFlat_button_hover")
+Button/styles/normal = SubResource("StyleBoxFlat_button_normal")
 HintLabel/base_type = &"Label"
 HintLabel/colors/font_color = Color(0.98, 0.78, 0.36, 1)
 HintLabel/colors/font_outline_color = Color(0.05, 0.04, 0.02, 0.9)
@@ -27,27 +70,27 @@ NoticeLabel/colors/font_color = Color(1, 0.84, 0.45, 1)
 NoticeLabel/colors/font_outline_color = Color(0.06, 0.05, 0.03, 0.95)
 NoticeLabel/constants/outline_size = 4
 RichTextLabel/colors/default_color = Color(0.86, 0.89, 0.93, 1)
-bold_font/fonts/MonoRich = ExtResource("1_pcump")
-bold_font/fonts/RichTextLabel = ExtResource("2_5l6cs")
-bold_font_size/font_sizes/MonoRich = 16
-bold_font_size/font_sizes/RichTextLabel = 18
-font/fonts/Button = ExtResource("2_5l6cs")
-font/fonts/HintLabel = ExtResource("1_pcump")
-font/fonts/Label = ExtResource("2_5l6cs")
-font/fonts/MonoLabel = ExtResource("1_pcump")
-font/fonts/NoticeLabel = ExtResource("2_5l6cs")
-font_size/font_sizes/Button = 20
-font_size/font_sizes/HintLabel = 14
-font_size/font_sizes/Label = 18
-font_size/font_sizes/MonoLabel = 15
-font_size/font_sizes/NoticeLabel = 20
-italics_font/fonts/MonoRich = ExtResource("1_pcump")
-italics_font/fonts/RichTextLabel = ExtResource("2_5l6cs")
-italics_font_size/font_sizes/MonoRich = 16
-italics_font_size/font_sizes/RichTextLabel = 18
-mono_font/fonts/RichTextLabel = ExtResource("1_pcump")
-mono_font_size/font_sizes/RichTextLabel = 16
-normal_font/fonts/MonoRich = ExtResource("1_pcump")
-normal_font/fonts/RichTextLabel = ExtResource("2_5l6cs")
-normal_font_size/font_sizes/MonoRich = 16
-normal_font_size/font_sizes/RichTextLabel = 18
+MonoRich/fonts/bold_font = ExtResource("1_pcump")
+RichTextLabel/fonts/bold_font = ExtResource("2_5l6cs")
+MonoRich/font_sizes/bold_font_size = 16
+RichTextLabel/font_sizes/bold_font_size = 18
+Button/fonts/font = ExtResource("2_5l6cs")
+HintLabel/fonts/font = ExtResource("1_pcump")
+Label/fonts/font = ExtResource("2_5l6cs")
+MonoLabel/fonts/font = ExtResource("1_pcump")
+NoticeLabel/fonts/font = ExtResource("2_5l6cs")
+Button/font_sizes/font_size = 20
+HintLabel/font_sizes/font_size = 14
+Label/font_sizes/font_size = 18
+MonoLabel/font_sizes/font_size = 15
+NoticeLabel/font_sizes/font_size = 20
+MonoRich/fonts/italics_font = ExtResource("1_pcump")
+RichTextLabel/fonts/italics_font = ExtResource("2_5l6cs")
+MonoRich/font_sizes/italics_font_size = 16
+RichTextLabel/font_sizes/italics_font_size = 18
+RichTextLabel/fonts/mono_font = ExtResource("1_pcump")
+RichTextLabel/font_sizes/mono_font_size = 16
+MonoRich/fonts/normal_font = ExtResource("1_pcump")
+RichTextLabel/fonts/normal_font = ExtResource("2_5l6cs")
+MonoRich/font_sizes/normal_font_size = 16
+RichTextLabel/font_sizes/normal_font_size = 18

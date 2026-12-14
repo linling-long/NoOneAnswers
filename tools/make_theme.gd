@@ -24,26 +24,26 @@ func _initialize() -> void:
 	theme.default_font_size = 18
 
 	# ---- 正文：Label / RichTextLabel ----
-	theme.set_font("Label", "font", sans)
-	theme.set_font_size("Label", "font_size", 18)
+	theme.set_font("font", "Label", sans)
+	theme.set_font_size("font_size", "Label", 18)
 	theme.set_color("font_color", "Label", Color(0.86, 0.89, 0.93))
 	theme.set_color("font_shadow_color", "Label", Color(0, 0, 0, 0.55))
 	theme.set_constant("shadow_offset_x", "Label", 1)
 	theme.set_constant("shadow_offset_y", "Label", 1)
 
-	theme.set_font("RichTextLabel", "normal_font", sans)
-	theme.set_font("RichTextLabel", "bold_font", sans)
-	theme.set_font("RichTextLabel", "italics_font", sans)
-	theme.set_font("RichTextLabel", "mono_font", mono)
-	theme.set_font_size("RichTextLabel", "normal_font_size", 18)
-	theme.set_font_size("RichTextLabel", "bold_font_size", 18)
-	theme.set_font_size("RichTextLabel", "italics_font_size", 18)
-	theme.set_font_size("RichTextLabel", "mono_font_size", 16)
+	theme.set_font("normal_font", "RichTextLabel", sans)
+	theme.set_font("bold_font", "RichTextLabel", sans)
+	theme.set_font("italics_font", "RichTextLabel", sans)
+	theme.set_font("mono_font", "RichTextLabel", mono)
+	theme.set_font_size("normal_font_size", "RichTextLabel", 18)
+	theme.set_font_size("bold_font_size", "RichTextLabel", 18)
+	theme.set_font_size("italics_font_size", "RichTextLabel", 18)
+	theme.set_font_size("mono_font_size", "RichTextLabel", 16)
 	theme.set_color("default_color", "RichTextLabel", Color(0.86, 0.89, 0.93))
 
 	# ---- 按钮 ----
-	theme.set_font("Button", "font", sans)
-	theme.set_font_size("Button", "font_size", 20)
+	theme.set_font("font", "Button", sans)
+	theme.set_font_size("font_size", "Button", 20)
 	theme.set_color("font_color", "Button", Color(0.9, 0.92, 0.95))
 	theme.set_color("font_hover_color", "Button", Color(1, 0.86, 0.5))
 	theme.set_color("font_pressed_color", "Button", Color(0.98, 0.78, 0.36))
@@ -52,32 +52,32 @@ func _initialize() -> void:
 	# ---- 类型变体：技术界面用等宽，交互提示用琥珀色 ----
 	# 监控时间码 / 人数 / 状态 / 编号等
 	theme.set_type_variation("MonoLabel", "Label")
-	theme.set_font("MonoLabel", "font", mono)
-	theme.set_font_size("MonoLabel", "font_size", 15)
+	theme.set_font("font", "MonoLabel", mono)
+	theme.set_font_size("font_size", "MonoLabel", 15)
 	theme.set_color("font_color", "MonoLabel", Color(0.66, 0.86, 0.78))
 
 	# 终端 / 报告 / 名单这类整块等宽正文
 	theme.set_type_variation("MonoRich", "RichTextLabel")
-	theme.set_font("MonoRich", "normal_font", mono)
-	theme.set_font("MonoRich", "bold_font", mono)
-	theme.set_font("MonoRich", "italics_font", mono)
-	theme.set_font_size("MonoRich", "normal_font_size", 16)
-	theme.set_font_size("MonoRich", "bold_font_size", 16)
-	theme.set_font_size("MonoRich", "italics_font_size", 16)
+	theme.set_font("normal_font", "MonoRich", mono)
+	theme.set_font("bold_font", "MonoRich", mono)
+	theme.set_font("italics_font", "MonoRich", mono)
+	theme.set_font_size("normal_font_size", "MonoRich", 16)
+	theme.set_font_size("bold_font_size", "MonoRich", 16)
+	theme.set_font_size("italics_font_size", "MonoRich", 16)
 	theme.set_color("default_color", "MonoRich", Color(0.72, 0.86, 0.8))
 
 	# 交互提示（PRESS E / E-RETURN）
 	theme.set_type_variation("HintLabel", "Label")
-	theme.set_font("HintLabel", "font", mono)
-	theme.set_font_size("HintLabel", "font_size", 14)
+	theme.set_font("font", "HintLabel", mono)
+	theme.set_font_size("font_size", "HintLabel", 14)
 	theme.set_color("font_color", "HintLabel", Color(0.98, 0.78, 0.36))
 	theme.set_color("font_outline_color", "HintLabel", Color(0.05, 0.04, 0.02, 0.9))
 	theme.set_constant("outline_size", "HintLabel", 3)
 
 	# 需要一眼看到的提示（电话在响 / 门外有人）
 	theme.set_type_variation("NoticeLabel", "Label")
-	theme.set_font("NoticeLabel", "font", sans)
-	theme.set_font_size("NoticeLabel", "font_size", 20)
+	theme.set_font("font", "NoticeLabel", sans)
+	theme.set_font_size("font_size", "NoticeLabel", 20)
 	theme.set_color("font_color", "NoticeLabel", Color(1, 0.84, 0.45))
 	theme.set_color("font_outline_color", "NoticeLabel", Color(0.06, 0.05, 0.03, 0.95))
 	theme.set_constant("outline_size", "NoticeLabel", 4)

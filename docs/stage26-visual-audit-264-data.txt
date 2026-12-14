@@ -1,0 +1,73 @@
+=== 26.4 visual audit ===
+[THEME]
+default_font=res://assets/fonts/NotoSansSC-Variable.ttf
+default_font_size=18
+variation=MonoLabel font=JetBrainsMono-Regular.ttf size=15 color=(0.66, 0.86, 0.78, 1.0)
+variation=MonoRich font=NotoSansSC-Variable.ttf size=18 color=(0.0, 0.0, 0.0, 1.0)
+variation=HintLabel font=JetBrainsMono-Regular.ttf size=14 color=(0.98, 0.78, 0.36, 1.0)
+variation=NoticeLabel font=NotoSansSC-Variable.ttf size=20 color=(1.0, 0.84, 0.45, 1.0)
+MonoRich normal_font=JetBrainsMono-Regular.ttf size=16
+Button font=NotoSansSC-Variable.ttf size=20 hover=(1.0, 0.86, 0.5, 1.0) pressed=(0.98, 0.78, 0.36, 1.0)
+Button stylebox normal=(res://theme/main.tres::StyleBoxFlat_button_normal):<StyleBoxFlat#-9223372014171979042>
+Button stylebox focus=(res://theme/main.tres::StyleBoxFlat_button_focus):<StyleBoxFlat#-9223372014138424953>
+
+[SCENE] res://scenes/office.tscn
+labels=81 rtl=12 buttons=8 canvasmodulate=1 lights=0 polys=293 prompts=25
+label_fonts=["NotoSansSC-Variable.ttf", "JetBrainsMono-Regular.ttf"]
+font_size_distribution={ 20: 16, 18: 4, 14: 3, 24: 2, 28: 3, 22: 6, 9: 2, 8: 9, 16: 3, 10: 2, 7: 1, 13: 18, 15: 3, 40: 1, 26: 1, 36: 2, 17: 1, 34: 1, 12: 3 }
+out_of_bounds=[]
+canvasmodulate RoomLighting = (0.68, 0.74, 0.86, 1.0)
+prompt Phone host=Area2D near=0.34 target=0.90
+prompt Stage18Clock host=Area2D near=0.34 target=0.90
+prompt EmployeeLog host=Area2D near=0.34 target=0.90
+prompt Monitor host=Area2D near=0.34 target=0.90
+prompt Logbook host=Area2D near=0.34 target=0.90
+prompt Room404Clue host=Area2D near=0.34 target=0.90
+prompt BasementKey host=Area2D near=0.34 target=0.90
+prompt BasementDoor host=Area2D near=0.34 target=0.90
+prompt EmployeeFile host=Area2D near=0.34 target=0.90
+prompt MonitorPhoto host=Area2D near=0.34 target=0.90
+prompt PhoneNote host=Area2D near=0.34 target=0.90
+prompt OfficeDoor host=Area2D near=0.34 target=0.90
+prompt OutsideID host=Area2D near=0.34 target=0.90
+prompt ArchiveCabinet host=Area2D near=0.34 target=0.90
+prompt SecondChair host=Area2D near=0.34 target=0.90
+prompt SecondEmployeeRecord host=Area2D near=0.34 target=0.90
+prompt Stage19Note host=Area2D near=0.34 target=0.90
+prompt Employee001Record host=Area2D near=0.34 target=0.90
+prompt EmployeePrinter host=Area2D near=0.34 target=0.90
+prompt EmployeeComputer host=Area2D near=0.34 target=0.90
+prompt Stage21Photo host=Area2D near=0.34 target=0.90
+prompt DuplicateShiftLog host=Area2D near=0.34 target=0.90
+prompt NextShiftID host=Area2D near=0.34 target=0.90
+prompt FinalShiftLog host=Area2D near=0.34 target=0.90
+prompt FinalRoster host=Area2D near=0.34 target=0.90
+
+[SCENE] res://scenes/empty_hallway.tscn
+labels=5 rtl=0 buttons=0 canvasmodulate=1 lights=1 polys=87 prompts=2
+label_fonts=["JetBrainsMono-Regular.ttf", "NotoSansSC-Variable.ttf"]
+font_size_distribution={ 11: 1, 9: 2, 20: 1, 18: 1 }
+out_of_bounds=[]
+canvasmodulate HallwayLighting = (0.58, 0.6, 0.66, 1.0)
+prompt HallwayDoor host=Area2D near=0.34 target=0.90
+prompt HallwayExit host=Area2D near=0.34 target=0.90
+
+[SCENE] res://scenes/basement.tscn
+labels=12 rtl=0 buttons=1 canvasmodulate=1 lights=0 polys=104 prompts=7
+label_fonts=["NotoSansSC-Variable.ttf"]
+font_size_distribution={ 12: 4, 28: 1, 20: 2, 22: 2, 30: 1, 36: 1, 24: 1 }
+out_of_bounds=[]
+canvasmodulate RoomLighting = (0.56, 0.6, 0.7, 1.0)
+prompt Camera01 host=Area2D near=0.34 target=0.90
+prompt Camera02 host=Area2D near=0.34 target=0.90
+prompt Camera03 host=Area2D near=0.34 target=0.90
+prompt Camera04 host=Area2D near=0.34 target=0.90
+prompt BasementPhone host=Area2D near=0.34 target=0.90
+prompt BasementExit host=Area2D near=0.34 target=0.90
+prompt Door317 host=Area2D near=0.34 target=0.90
+
+[SCENE] res://scenes/main_menu.tscn
+labels=4 rtl=0 buttons=2 canvasmodulate=0 lights=0 polys=0 prompts=0
+label_fonts=["NotoSansSC-Variable.ttf"]
+font_size_distribution={ 64: 1, 22: 1, 18: 1, 14: 1 }
+out_of_bounds=[]
