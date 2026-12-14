@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/basement.gd" id="1_basement"]
 [ext_resource type="PackedScene" path="res://scenes/components/player.tscn" id="2_player"]
@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://scripts/basement_dialogue.gd" id="5_dialogue"]
 [ext_resource type="Script" path="res://scripts/basement_anomaly.gd" id="6_anomaly"]
 [ext_resource type="Shader" path="res://shaders/vignette_grain.gdshader" id="900_postfx"]
+[ext_resource type="PackedScene" path="res://scenes/components/room_shell.tscn" id="7_shell"]
+[ext_resource type="PackedScene" path="res://scenes/components/interact_prompt.tscn" id="8_prompt"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
 size = Vector2(1080, 30)
@@ -66,27 +68,61 @@ z_index = -20
 color = Color(0.0313726, 0.0392157, 0.0509804, 1)
 polygon = PackedVector2Array(-40, -40, 1320, -40, 1320, 760, -40, 760)
 
+[node name="RoomShell" parent="Environment" instance=ExtResource("7_shell")]
+position = Vector2(640, 360)
+wall_top_color = Color(0.1922, 0.2078, 0.1961, 1)
+wall_bottom_color = Color(0.1373, 0.149, 0.1412, 1)
+wall_side_color = Color(0.1647, 0.1765, 0.1686, 1)
+wall_top_shade_color = Color(0.1098, 0.1216, 0.1137, 1)
+wall_top_shade_soft_color = Color(0.1529, 0.1686, 0.1569, 0.85)
+wall_side_shade_color = Color(0.1294, 0.1412, 0.1333, 1)
+skirting_color = Color(0.1019, 0.1137, 0.1059, 1)
+skirting_edge_color = Color(0.1922, 0.2118, 0.2, 0.7)
+floor_base_color = Color(0.1412, 0.153, 0.1451, 1)
+floor_light_color = Color(0.1922, 0.2118, 0.1961, 0.42)
+floor_dark_color = Color(0.0902, 0.098, 0.0941, 0.5)
+seam_color = Color(0.1019, 0.1098, 0.1019, 0.6)
+top_shade_height = 28.0
+top_shade_soft_height = 20.0
+side_shade_width = 18.0
+seam_vertical_offsets = PackedFloat32Array(-270, 0, 270)
+seam_horizontal_offsets = PackedFloat32Array(-140, 20, 180)
+seam_half_width = 1.0
+contact_top_alpha = 0.24
+contact_bottom_alpha = 0.3
+contact_side_alpha = 0.2
+corner_alpha_top = 0.22
+corner_alpha_bottom = 0.24
+end_fade_width = 120.0
+end_fade_steps = 4
+end_fade_alpha = 0.16
+
 [node name="WallBandTop" type="Polygon2D" parent="Environment"]
+visible = false
 z_index = -19
 color = Color(0.0862745, 0.101961, 0.12549, 1)
 polygon = PackedVector2Array(56, 56, 1224, 56, 1224, 100, 56, 100)
 
 [node name="WallBandBottom" type="Polygon2D" parent="Environment"]
+visible = false
 z_index = -19
 color = Color(0.0784314, 0.0901961, 0.113725, 1)
 polygon = PackedVector2Array(56, 620, 1224, 620, 1224, 664, 56, 664)
 
 [node name="WallBandLeft" type="Polygon2D" parent="Environment"]
+visible = false
 z_index = -19
 color = Color(0.0705882, 0.0823529, 0.101961, 1)
 polygon = PackedVector2Array(56, 100, 100, 100, 100, 620, 56, 620)
 
 [node name="WallBandRight" type="Polygon2D" parent="Environment"]
+visible = false
 z_index = -19
 color = Color(0.0705882, 0.0823529, 0.101961, 1)
 polygon = PackedVector2Array(1180, 100, 1224, 100, 1224, 620, 1180, 620)
 
 [node name="Floor" type="Polygon2D" parent="Environment"]
+visible = false
 color = Color(0.0666667, 0.0941176, 0.12549, 1)
 polygon = PackedVector2Array(100, 100, 1180, 100, 1180, 620, 100, 620)
 
@@ -133,24 +169,28 @@ camera_id = 1
 camera_name = "SECURITY OFFICE"
 camera_description = "监控画面显示着你刚才工作的值班室。\n桌面上的电话、日志和监控屏幕都在原来的位置。\n一切看起来正常。"
 
+[node name="Prompt" parent="MonitorWall/Camera01" instance=ExtResource("8_prompt")]
 [node name="Camera02" parent="MonitorWall" instance=ExtResource("3_terminal") groups=["story_monitor"]]
 position = Vector2(520, 250)
 camera_id = 2
 camera_name = "STAIRCASE"
 camera_description = "这是公寓楼的楼梯间。\n没有人。\n只有一盏灯在不停闪烁。"
 
+[node name="Prompt" parent="MonitorWall/Camera02" instance=ExtResource("8_prompt")]
 [node name="Camera03" parent="MonitorWall" instance=ExtResource("3_terminal") groups=["story_monitor"]]
 position = Vector2(680, 250)
 camera_id = 3
 camera_name = "APARTMENT HALL"
 camera_description = "这是四楼的公寓走廊。\n404 房间的门紧闭着。\n门缝下面似乎透出一点光。"
 
+[node name="Prompt" parent="MonitorWall/Camera03" instance=ExtResource("8_prompt")]
 [node name="Camera04" parent="MonitorWall" instance=ExtResource("3_terminal") groups=["story_monitor"]]
 position = Vector2(840, 250)
 camera_id = 4
 camera_name = "UNKNOWN ROOM"
 camera_description = "画面显示着值班室。\n你看见了自己。\n你坐在桌前，一动不动。\n但你明明已经离开了那里。\n监控画面中的你，慢慢抬起了头。"
 
+[node name="Prompt" parent="MonitorWall/Camera04" instance=ExtResource("8_prompt")]
 [node name="BasementPhone" parent="." instance=ExtResource("4_interactable") groups=["basement_phone"]]
 visible = false
 monitoring = false
@@ -159,11 +199,13 @@ position = Vector2(1020, 470)
 object_title = "地下室电话"
 object_description = "一部老式电话。\n电话线从桌子下面延伸出去，\n一直消失在墙壁的裂缝里。\n它似乎已经很久没有使用过了。"
 
+[node name="Prompt" parent="BasementPhone" instance=ExtResource("8_prompt")]
 [node name="BasementExit" type="Area2D" parent="." groups=["interactable", "basement_exit"]]
 position = Vector2(640, 570)
 collision_layer = 2
 collision_mask = 0
 
+[node name="Prompt" parent="BasementExit" instance=ExtResource("8_prompt")]
 [node name="Visual" type="Polygon2D" parent="BasementExit"]
 color = Color(0.152941, 0.164706, 0.184314, 1)
 polygon = PackedVector2Array(-45, -50, 45, -50, 45, 50, -45, 50)
@@ -177,6 +219,7 @@ position = Vector2(640, 570)
 collision_layer = 2
 collision_mask = 0
 
+[node name="Prompt" parent="Door317" instance=ExtResource("8_prompt")]
 [node name="DoorFrame" type="Polygon2D" parent="Door317"]
 color = Color(0.290196, 0.137255, 0.12549, 1)
 polygon = PackedVector2Array(-55, -55, 55, -55, 55, 55, -55, 55)

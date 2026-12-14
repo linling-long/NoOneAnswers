@@ -92,3 +92,20 @@ $g = "E:\Godot\Godot_v4.7.2-stable\Godot_v4.7.2-stable_win64_console.exe"
 & $g --path . --resolution 1280x720 --quit-after 1800 `
      --script res://tools/shot_p131.gd -- "D:/Games/NoOneAnswers/docs/screenshots/stage26-p131"
 ```
+
+## stage26-p132
+
+第二十六阶段 26.3.2（地下室视觉收尾）。
+
+- `p132-basement-after.png`：全景，冷灰绿 RoomShell
+- `p132-basement-walk.png`：正常行走状态
+- `p132-monitors.png`：监控墙近景，CAM 03 target 态
+- `p132-cam04-anomaly.png`：CAM 04 激活异常（红屏 + SUBJECT DETECTED）
+- `p132-corner-detail.png`：左下墙角近景（临时关暗角读层，不代表实际观感）
+
+改前基线可用 `git show 0b2281b:scenes/basement.tscn` 恢复后用 `shot_scene.gd` 补拍。
+
+```powershell
+& $g --path . --resolution 1280x720 --quit-after 1800 `
+     --script res://tools/shot_p132.gd -- "D:/Games/NoOneAnswers/docs/screenshots/stage26-p132"
+```
