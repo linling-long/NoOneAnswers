@@ -29,16 +29,23 @@ func _run() -> void:
 	note("[THEME]")
 	note("default_font=" + String(theme.default_font.resource_path))
 	note("default_font_size=%d" % theme.default_font_size)
-	for v in ["MonoLabel", "MonoRich", "HintLabel", "NoticeLabel"]:
+	# Label 系变体读 font/font_size/font_color；MonoRich 继承 RichTextLabel，
+	# 实际生效的是 normal_font / normal_font_size / default_color
+	for v in ["MonoLabel", "HintLabel", "NoticeLabel"]:
 		note("variation=%s font=%s size=%d color=%s" % [
 			v,
 			String((theme.get_font("font", v) as Font).resource_path.get_file()),
 			theme.get_font_size("font_size", v),
 			str(theme.get_color("font_color", v)),
 		])
-	note("MonoRich normal_font=%s size=%d" % [
+	note("variation=MonoRich normal_font=%s size=%d color=%s" % [
 		String((theme.get_font("normal_font", "MonoRich") as Font).resource_path.get_file()),
 		theme.get_font_size("normal_font_size", "MonoRich"),
+		str(theme.get_color("default_color", "MonoRich")),
+	])
+	note("variation=MonoRich bold_font=%s italics_font=%s" % [
+		String((theme.get_font("bold_font", "MonoRich") as Font).resource_path.get_file()),
+		String((theme.get_font("italics_font", "MonoRich") as Font).resource_path.get_file()),
 	])
 	note("Button font=%s size=%d hover=%s pressed=%s" % [
 		String((theme.get_font("font", "Button") as Font).resource_path.get_file()),

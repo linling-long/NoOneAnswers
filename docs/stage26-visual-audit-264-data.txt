@@ -3,10 +3,10 @@
 default_font=res://assets/fonts/NotoSansSC-Variable.ttf
 default_font_size=18
 variation=MonoLabel font=JetBrainsMono-Regular.ttf size=15 color=(0.66, 0.86, 0.78, 1.0)
-variation=MonoRich font=NotoSansSC-Variable.ttf size=18 color=(0.0, 0.0, 0.0, 1.0)
 variation=HintLabel font=JetBrainsMono-Regular.ttf size=14 color=(0.98, 0.78, 0.36, 1.0)
 variation=NoticeLabel font=NotoSansSC-Variable.ttf size=20 color=(1.0, 0.84, 0.45, 1.0)
-MonoRich normal_font=JetBrainsMono-Regular.ttf size=16
+variation=MonoRich normal_font=JetBrainsMono-Regular.ttf size=16 color=(0.72, 0.86, 0.8, 1.0)
+variation=MonoRich bold_font=JetBrainsMono-Regular.ttf italics_font=JetBrainsMono-Regular.ttf
 Button font=NotoSansSC-Variable.ttf size=20 hover=(1.0, 0.86, 0.5, 1.0) pressed=(0.98, 0.78, 0.36, 1.0)
 Button stylebox normal=(res://theme/main.tres::StyleBoxFlat_button_normal):<StyleBoxFlat#-9223372014171979042>
 Button stylebox focus=(res://theme/main.tres::StyleBoxFlat_button_focus):<StyleBoxFlat#-9223372014138424953>
