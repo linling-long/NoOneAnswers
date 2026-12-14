@@ -1,0 +1,53 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/JetBrainsMono-Regular.ttf" id="1_pcump"]
+[ext_resource type="FontFile" path="res://assets/fonts/NotoSansSC-Variable.ttf" id="2_5l6cs"]
+
+[resource]
+default_font = ExtResource("2_5l6cs")
+default_font_size = 18
+Button/colors/font_color = Color(0.9, 0.92, 0.95, 1)
+Button/colors/font_disabled_color = Color(0.5, 0.52, 0.56, 1)
+Button/colors/font_hover_color = Color(1, 0.86, 0.5, 1)
+Button/colors/font_pressed_color = Color(0.98, 0.78, 0.36, 1)
+HintLabel/base_type = &"Label"
+HintLabel/colors/font_color = Color(0.98, 0.78, 0.36, 1)
+HintLabel/colors/font_outline_color = Color(0.05, 0.04, 0.02, 0.9)
+HintLabel/constants/outline_size = 3
+Label/colors/font_color = Color(0.86, 0.89, 0.93, 1)
+Label/colors/font_shadow_color = Color(0, 0, 0, 0.55)
+Label/constants/shadow_offset_x = 1
+Label/constants/shadow_offset_y = 1
+MonoLabel/base_type = &"Label"
+MonoLabel/colors/font_color = Color(0.66, 0.86, 0.78, 1)
+MonoRich/base_type = &"RichTextLabel"
+MonoRich/colors/default_color = Color(0.72, 0.86, 0.8, 1)
+NoticeLabel/base_type = &"Label"
+NoticeLabel/colors/font_color = Color(1, 0.84, 0.45, 1)
+NoticeLabel/colors/font_outline_color = Color(0.06, 0.05, 0.03, 0.95)
+NoticeLabel/constants/outline_size = 4
+RichTextLabel/colors/default_color = Color(0.86, 0.89, 0.93, 1)
+bold_font/fonts/MonoRich = ExtResource("1_pcump")
+bold_font/fonts/RichTextLabel = ExtResource("2_5l6cs")
+bold_font_size/font_sizes/MonoRich = 16
+bold_font_size/font_sizes/RichTextLabel = 18
+font/fonts/Button = ExtResource("2_5l6cs")
+font/fonts/HintLabel = ExtResource("1_pcump")
+font/fonts/Label = ExtResource("2_5l6cs")
+font/fonts/MonoLabel = ExtResource("1_pcump")
+font/fonts/NoticeLabel = ExtResource("2_5l6cs")
+font_size/font_sizes/Button = 20
+font_size/font_sizes/HintLabel = 14
+font_size/font_sizes/Label = 18
+font_size/font_sizes/MonoLabel = 15
+font_size/font_sizes/NoticeLabel = 20
+italics_font/fonts/MonoRich = ExtResource("1_pcump")
+italics_font/fonts/RichTextLabel = ExtResource("2_5l6cs")
+italics_font_size/font_sizes/MonoRich = 16
+italics_font_size/font_sizes/RichTextLabel = 18
+mono_font/fonts/RichTextLabel = ExtResource("1_pcump")
+mono_font_size/font_sizes/RichTextLabel = 16
+normal_font/fonts/MonoRich = ExtResource("1_pcump")
+normal_font/fonts/RichTextLabel = ExtResource("2_5l6cs")
+normal_font_size/font_sizes/MonoRich = 16
+normal_font_size/font_sizes/RichTextLabel = 18

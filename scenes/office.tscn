@@ -1,4 +1,4 @@
-[gd_scene load_steps=43 format=3]
+[gd_scene load_steps=56 format=3]
 
 [ext_resource type="Script" path="res://scripts/office.gd" id="1_office"]
 [ext_resource type="PackedScene" path="res://scenes/components/player.tscn" id="2_player"]
@@ -23,6 +23,17 @@
 [ext_resource type="Script" path="res://scripts/stages/stage21_controller.gd" id="21_stage21"]
 [ext_resource type="Script" path="res://scripts/stages/stage22_controller.gd" id="22_stage22"]
 [ext_resource type="Script" path="res://scripts/stages/stage23_controller.gd" id="23_stage23"]
+[ext_resource type="Shader" path="res://shaders/vignette_grain.gdshader" id="900_postfx"]
+[ext_resource type="PackedScene" path="res://scenes/components/props/desk.tscn" id="prop_desk"]
+[ext_resource type="PackedScene" path="res://scenes/components/props/phone.tscn" id="prop_phone"]
+[ext_resource type="PackedScene" path="res://scenes/components/props/computer.tscn" id="prop_computer"]
+[ext_resource type="PackedScene" path="res://scenes/components/props/printer.tscn" id="prop_printer"]
+[ext_resource type="PackedScene" path="res://scenes/components/props/chair.tscn" id="prop_chair"]
+[ext_resource type="PackedScene" path="res://scenes/components/room_shell.tscn" id="prop_room"]
+[ext_resource type="PackedScene" path="res://scenes/components/props/logbook.tscn" id="prop_logbook"]
+[ext_resource type="PackedScene" path="res://scenes/components/props/monitor.tscn" id="prop_monitor"]
+[ext_resource type="PackedScene" path="res://scenes/components/interact_prompt.tscn" id="prop_prompt"]
+[ext_resource type="Shader" path="res://shaders/crt_feed.gdshader" id="crt_feed"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
 size = Vector2(1080, 30)
@@ -134,14 +145,39 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_postfx"]
+shader = ExtResource("900_postfx")
+shader_parameter/vignette_strength = 0.78
+shader_parameter/vignette_inner = 0.34
+shader_parameter/pulse_speed = 0.12
+shader_parameter/pulse_amount = 0.06
+shader_parameter/grain_amount = 0.05
+shader_parameter/grain_scale = 1.0
+shader_parameter/grain_fps = 24.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_crt"]
+shader = ExtResource("crt_feed")
+shader_parameter/crt_enabled = true
+shader_parameter/scanline_strength = 0.14
+shader_parameter/scanline_count = 190.0
+shader_parameter/noise_strength = 0.045
+shader_parameter/noise_scale = 1.0
+shader_parameter/chroma_offset = 0.0011
+shader_parameter/tint = Color(0.93, 1, 0.96, 1)
+shader_parameter/vignette_strength = 0.3
+shader_parameter/vignette_inner = 0.62
+shader_parameter/flicker_amount = 0.012
+shader_parameter/brightness = 1.05
+
 [node name="Office" type="Node2D"]
 script = ExtResource("1_office")
 
 [node name="Environment" type="Node2D" parent="."]
 
-[node name="Floor" type="Polygon2D" parent="Environment"]
-color = Color(0.12549, 0.164706, 0.196078, 1)
-polygon = PackedVector2Array(100, 100, 1180, 100, 1180, 620, 100, 620)
+[node name="VoidBackdrop" type="Polygon2D" parent="Environment"]
+z_index = -20
+color = Color(0.0313726, 0.0392157, 0.0509804, 1)
+polygon = PackedVector2Array(-40, -40, 1320, -40, 1320, 760, -40, 760)
 
 [node name="WallTop" type="StaticBody2D" parent="Environment"]
 position = Vector2(640, 85)
@@ -175,8 +211,14 @@ collision_mask = 1
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/WallRight"]
 shape = SubResource("RectangleShape2D_wall_right")
 
+[node name="Desk" parent="Environment" instance=ExtResource("prop_desk")]
+position = Vector2(860, 520)
+
+[node name="RoomShell" parent="Environment" instance=ExtResource("prop_room")]
+position = Vector2(640, 360)
+
 [node name="RoomLighting" type="CanvasModulate" parent="."]
-color = Color(1, 1, 1, 1)
+color = Color(0.68, 0.74, 0.86, 1)
 
 border_color = Color(0.74902, 0.768627, 0.803922, 1)
 [node name="Player" parent="." instance=ExtResource("2_player")]
@@ -186,6 +228,11 @@ position = Vector2(640, 360)
 position = Vector2(400, 280)
 object_title = "值班电话"
 object_description = "一部老式黑色电话。\n电话线已经有些老化。\n显示屏上没有来电号码。\n可是听筒里，似乎传来了微弱的呼吸声。"
+
+[node name="Prompt" parent="Phone" instance=ExtResource("prop_prompt")]
+
+[node name="Visual" parent="Phone" index="0"]
+visible = false
 
 [node name="PhoneCable" type="Line2D" parent="Phone"]
 points = PackedVector2Array(-10, 12, -26, 30, -44, 44, -58, 58)
@@ -206,6 +253,9 @@ text = "YOU ANSWERED BEFORE IT RANG."
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="PhoneArt" parent="Phone" instance=ExtResource("prop_phone")]
+position = Vector2(0, 2)
+
 [node name="Stage18Clock" parent="." instance=ExtResource("3_interactable") groups=["stage18_clock"]]
 visible = false
 monitoring = false
@@ -213,6 +263,8 @@ monitorable = false
 position = Vector2(720, 142)
 object_title = "墙上的钟"
 object_description = "秒针停在 03:17。"
+
+[node name="Prompt" parent="Stage18Clock" instance=ExtResource("prop_prompt")]
 
 [node name="Visual" parent="Stage18Clock" index="0"]
 color = Color(0.105882, 0.117647, 0.137255, 1)
@@ -237,11 +289,14 @@ position = Vector2(330, 470)
 object_title = "旧值班记录"
 object_description = "一张泛黄的值班记录。"
 
+[node name="Prompt" parent="EmployeeLog" instance=ExtResource("prop_prompt")]
+
 [node name="Visual" parent="EmployeeLog" index="0"]
 color = Color(0.760784, 0.717647, 0.611765, 1)
 polygon = PackedVector2Array(-26, -18, 26, -18, 26, 18, -26, 18)
 
 [node name="LogTag" type="Label" parent="EmployeeLog"]
+theme_type_variation = &"MonoLabel"
 offset_left = -50.0
 offset_top = -34.0
 offset_right = 50.0
@@ -256,15 +311,31 @@ position = Vector2(850, 260)
 object_title = "监控显示器"
 object_description = "屏幕上显示着公寓楼的四个监控画面。\n走廊、楼梯、地下室……\n第四个画面却显示着一面白色的墙。\n画面右下角的时间停留在 03:17。"
 
+[node name="Prompt" parent="Monitor" instance=ExtResource("prop_prompt")]
+
 [node name="AnomalySilhouette" type="Polygon2D" parent="Monitor"]
 visible = false
 color = Color(0, 0, 0, 1)
 polygon = PackedVector2Array(-5, -12, 5, -12, 8, 8, -8, 8)
 
+[node name="MonitorArt" parent="Monitor" instance=ExtResource("prop_monitor")]
+position = Vector2(0, 0)
+
+[node name="Visual" parent="Monitor" index="0"]
+visible = false
+
 [node name="Logbook" parent="." instance=ExtResource("3_interactable")]
 position = Vector2(650, 500)
 object_title = "值班日志"
 object_description = "这是一本已经泛黄的值班记录。\n最后一页写着：\n03:17，不要接听来自 404 的电话。\n如果电话响了，就不要回头。"
+
+[node name="LogbookArt" parent="Logbook" instance=ExtResource("prop_logbook")]
+position = Vector2(0, 0)
+
+[node name="Prompt" parent="Logbook" instance=ExtResource("prop_prompt")]
+
+[node name="Visual" parent="Logbook" index="0"]
+visible = false
 
 [node name="Room404Clue" parent="." instance=ExtResource("3_interactable") groups=["story_404"]]
 monitoring = false
@@ -272,6 +343,8 @@ monitorable = false
 position = Vector2(1050, 350)
 object_title = "404"
 object_description = "你盯着墙上的门牌。\n\n404。\n\n你确定刚才这里什么都没有。\n\n门牌表面有一道新鲜的划痕。\n你伸手触碰它，发现它竟然是温热的。\n\n门牌下面有一行很小的字：\n“地下室的门，从里面才能打开。”"
+
+[node name="Prompt" parent="Room404Clue" instance=ExtResource("prop_prompt")]
 
 [node name="Visual" parent="Room404Clue" index="0"]
 color = Color(0.588235, 0.211765, 0.235294, 1)
@@ -288,6 +361,8 @@ position = Vector2(300, 520)
 object_title = "地下室钥匙"
 object_description = "一把冰冷的旧钥匙。\n钥匙上刻着一行模糊的数字：B-01。\n它看起来已经很久没有被使用过了。\n但钥匙齿上没有任何灰尘。"
 
+[node name="Prompt" parent="BasementKey" instance=ExtResource("prop_prompt")]
+
 [node name="Visual" parent="BasementKey" index="0"]
 color = Color(0.937255, 0.898039, 0.607843, 1)
 polygon = PackedVector2Array(-15, -10, 15, -10, 15, 10, -15, 10)
@@ -303,12 +378,25 @@ position = Vector2(1080, 550)
 object_title = "地下室入口"
 object_description = "一扇沉重的铁门。\n门上没有把手，只有一个老式锁孔。\n锁孔周围有明显的划痕。\n门后似乎传来了很轻的敲击声。"
 
+[node name="Prompt" parent="BasementDoor" instance=ExtResource("prop_prompt")]
+
 [node name="Visual" parent="BasementDoor" index="0"]
 color = Color(0.231373, 0.239216, 0.258824, 1)
 polygon = PackedVector2Array(-45, -70, 45, -70, 45, 70, -45, 70)
 
 [node name="CollisionShape2D" parent="BasementDoor" index="1"]
 shape = SubResource("RectangleShape2D_door")
+
+[node name="PostFX" type="CanvasLayer" parent="."]
+
+[node name="Vignette" type="ColorRect" parent="PostFX"]
+material = SubResource("ShaderMaterial_postfx")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="GameClock" type="CanvasLayer" parent="."]
 process_mode = 3
@@ -463,6 +551,7 @@ layout_mode = 2
 text = "返回主菜单"
 
 [node name="PhoneHint" type="Label" parent="."]
+theme_type_variation = &"NoticeLabel"
 visible = false
 offset_left = 340.0
 offset_top = 632.0
@@ -475,6 +564,7 @@ horizontal_alignment = 1
 [node name="ReturnSequence" type="Node" parent="."]
 
 [node name="ReturnPhoneHint" type="Label" parent="ReturnSequence"]
+theme_type_variation = &"NoticeLabel"
 visible = false
 offset_left = 340.0
 offset_top = 596.0
@@ -496,6 +586,7 @@ color = Color(0.792157, 0.772549, 0.701961, 1)
 polygon = PackedVector2Array(-55, -45, 55, -45, 55, 45, -55, 45)
 
 [node name="RecordLabel" type="Label" parent="ReturnSequence/ReturnRecord"]
+theme_type_variation = &"MonoLabel"
 offset_left = -52.0
 offset_top = -42.0
 offset_right = 52.0
@@ -506,6 +597,7 @@ text = "SHIFT LOG\nDATE: UNKNOWN\nTIME: 03:17 AM\nEMPLOYEE: YOU\nSTATUS: STILL O
 horizontal_alignment = 1
 
 [node name="BackSideLabel" type="Label" parent="ReturnSequence/ReturnRecord"]
+theme_type_variation = &"MonoLabel"
 visible = false
 offset_left = -52.0
 offset_top = -42.0
@@ -549,6 +641,7 @@ text = "……"
 autowrap_mode = 2
 
 [node name="ContinueHint" type="Label" parent="LoopDialogue/Panel"]
+theme_type_variation = &"HintLabel"
 custom_minimum_size = Vector2(800, 30)
 theme_override_colors/font_color = Color(0.560784, 0.898039, 0.6, 1)
 theme_override_font_sizes/font_size = 16
@@ -562,11 +655,14 @@ position = Vector2(700, 470)
 collision_layer = 2
 collision_mask = 0
 
+[node name="Prompt" parent="EmployeeFile" instance=ExtResource("prop_prompt")]
+
 [node name="Paper" type="Polygon2D" parent="EmployeeFile"]
 color = Color(0.839216, 0.827451, 0.784314, 1)
 polygon = PackedVector2Array(-24, -20, 24, -20, 24, 20, -24, 20)
 
 [node name="Tag" type="Label" parent="EmployeeFile"]
+theme_type_variation = &"MonoLabel"
 offset_left = -22.0
 offset_top = -10.0
 offset_right = 22.0
@@ -586,6 +682,8 @@ position = Vector2(890, 350)
 collision_layer = 2
 collision_mask = 0
 
+[node name="Prompt" parent="MonitorPhoto" instance=ExtResource("prop_prompt")]
+
 [node name="Photo" type="Polygon2D" parent="MonitorPhoto"]
 color = Color(0.427451, 0.462745, 0.501961, 1)
 polygon = PackedVector2Array(-24, -18, 24, -18, 24, 18, -24, 18)
@@ -602,6 +700,8 @@ visible = false
 position = Vector2(320, 350)
 collision_layer = 2
 collision_mask = 0
+
+[node name="Prompt" parent="PhoneNote" instance=ExtResource("prop_prompt")]
 
 [node name="Note" type="Polygon2D" parent="PhoneNote"]
 color = Color(0.847059, 0.815686, 0.694118, 1)
@@ -621,6 +721,7 @@ offset_bottom = 49.0
 color = Color(0.0705882, 0.0784314, 0.0901961, 1)
 
 [node name="MonitorFeed" type="SubViewportContainer" parent="MonitorAnomaly"]
+material = SubResource("ShaderMaterial_crt")
 offset_left = -160.0
 offset_top = -90.0
 offset_right = 160.0
@@ -669,6 +770,7 @@ delay_seconds = 3.0
 display_scale = 0.15
 
 [node name="MonitorWarning" type="Label" parent="MonitorAnomaly"]
+theme_type_variation = &"MonoLabel"
 visible = false
 offset_left = -90.0
 offset_top = 54.0
@@ -695,6 +797,8 @@ monitorable = false
 position = Vector2(150, 300)
 collision_layer = 2
 collision_mask = 0
+
+[node name="Prompt" parent="OfficeDoor" instance=ExtResource("prop_prompt")]
 
 [node name="DoorVisual" type="Node2D" parent="OfficeDoor"]
 
@@ -737,6 +841,7 @@ position = Vector2(32, 0)
 shape = SubResource("RectangleShape2D_office_door")
 
 [node name="DoorHint" type="Label" parent="."]
+theme_type_variation = &"HintLabel"
 visible = false
 offset_left = 112.0
 offset_top = 378.0
@@ -766,6 +871,8 @@ position = Vector2(52, 300)
 collision_layer = 2
 collision_mask = 0
 
+[node name="Prompt" parent="OutsideID" instance=ExtResource("prop_prompt")]
+
 [node name="Card" type="Polygon2D" parent="OutsideID"]
 color = Color(0.827451, 0.803922, 0.694118, 1)
 polygon = PackedVector2Array(-13, -17, 13, -17, 13, 17, -13, 17)
@@ -780,6 +887,7 @@ theme_override_font_sizes/font_size = 8
 text = "EMPLOYEE ID"
 
 [node name="BackSideLabel" type="Label" parent="OutsideID"]
+theme_type_variation = &"MonoLabel"
 visible = false
 offset_left = 18.0
 offset_top = -34.0
@@ -809,6 +917,8 @@ position = Vector2(1050, 160)
 collision_layer = 2
 collision_mask = 0
 
+[node name="Prompt" parent="ArchiveCabinet" instance=ExtResource("prop_prompt")]
+
 [node name="CabinetBody" type="Polygon2D" parent="ArchiveCabinet"]
 color = Color(0.156863, 0.14902, 0.137255, 1)
 polygon = PackedVector2Array(-35, -45, 35, -45, 35, 45, -35, 45)
@@ -819,6 +929,7 @@ color = Color(0.27451, 0.254902, 0.223529, 1)
 polygon = PackedVector2Array(0, -43, 36, -43, 36, 43, 0, 43)
 
 [node name="ArchiveLabel" type="Label" parent="ArchiveCabinet"]
+theme_type_variation = &"MonoLabel"
 visible = false
 offset_left = 42.0
 offset_top = -34.0
@@ -843,6 +954,7 @@ color = Color(0.741176, 0.709804, 0.619608, 1)
 polygon = PackedVector2Array(-17, -22, 17, -22, 17, 22, -17, 22)
 
 [node name="FileLabel" type="Label" parent="ArchiveCabinet/ArchiveFile02"]
+theme_type_variation = &"MonoLabel"
 offset_left = -16.0
 offset_top = 26.0
 offset_right = 150.0
@@ -880,6 +992,7 @@ color = Color(0.75, 0.8, 0.85, 0.14)
 polygon = PackedVector2Array(204, 150, 226, 150, 288, 30, 266, 30)
 
 [node name="PhotoDate" type="Label" parent="ArchiveCabinet/ArchiveFile02/ArchivePhoto"]
+theme_type_variation = &"MonoLabel"
 offset_left = 14.0
 offset_top = 148.0
 offset_right = 190.0
@@ -936,6 +1049,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Stage15PhoneHint" type="Label" parent="OfficeUI"]
+theme_type_variation = &"NoticeLabel"
 visible = false
 offset_left = 0.0
 offset_top = 612.0
@@ -979,6 +1093,7 @@ text = "03:17:00"
 horizontal_alignment = 2
 
 [node name="CameraFeed01" type="SubViewportContainer" parent="OfficeUI/MonitorSystem"]
+material = SubResource("ShaderMaterial_crt")
 offset_left = 240.0
 offset_top = 200.0
 offset_right = 560.0
@@ -1012,6 +1127,7 @@ color = Color(0.58, 0.62, 0.68, 1)
 polygon = PackedVector2Array(-5, -15, 5, -15, 7, -8, 6, 8, 10, 15, -10, 15, -6, 8, -7, -8)
 
 [node name="FeedLabel01" type="Label" parent="OfficeUI/MonitorSystem"]
+theme_type_variation = &"MonoLabel"
 offset_left = 240.0
 offset_top = 388.0
 offset_right = 560.0
@@ -1021,6 +1137,7 @@ theme_override_font_sizes/font_size = 13
 text = "CAM 01   /   SUBJECT DETECTED"
 
 [node name="CameraFeed02" type="SubViewportContainer" parent="OfficeUI/MonitorSystem"]
+material = SubResource("ShaderMaterial_crt")
 offset_left = 720.0
 offset_top = 200.0
 offset_right = 1040.0
@@ -1049,6 +1166,7 @@ color = Color(0.75, 0.8, 0.85, 1)
 polygon = PackedVector2Array(-5, -15, 5, -15, 7, -8, 6, 8, 10, 15, -10, 15, -6, 8, -7, -8)
 
 [node name="FeedLabel02" type="Label" parent="OfficeUI/MonitorSystem"]
+theme_type_variation = &"MonoLabel"
 offset_left = 720.0
 offset_top = 388.0
 offset_right = 1040.0
@@ -1068,6 +1186,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="MonitorStatus" type="Label" parent="OfficeUI/MonitorSystem"]
+theme_type_variation = &"MonoLabel"
 offset_left = 240.0
 offset_top = 484.0
 offset_right = 1040.0
@@ -1107,6 +1226,7 @@ theme_override_font_sizes/font_size = 20
 text = "CALL HISTORY"
 
 [node name="HistoryContent" type="RichTextLabel" parent="OfficeUI/CallHistory"]
+theme_type_variation = &"MonoRich"
 offset_left = 20.0
 offset_top = 48.0
 offset_right = 400.0
@@ -1118,6 +1238,7 @@ text = "03:17 AM\nOUTGOING CALL\n\nRECIPIENT: EMPLOYEE #002\nDURATION: 00:00\n\n
 scroll_active = false
 
 [node name="HistoryStatus" type="Label" parent="OfficeUI/CallHistory"]
+theme_type_variation = &"MonoLabel"
 offset_left = 20.0
 offset_top = 290.0
 offset_right = 400.0
@@ -1127,6 +1248,7 @@ theme_override_font_sizes/font_size = 15
 text = "RECORD FOUND"
 
 [node name="HistoryCloseHint" type="Label" parent="OfficeUI/CallHistory"]
+theme_type_variation = &"HintLabel"
 offset_left = 20.0
 offset_top = 316.0
 offset_right = 400.0
@@ -1137,6 +1259,7 @@ text = "PRESS E TO CLOSE"
 horizontal_alignment = 2
 
 [node name="Stage18PhoneHint" type="Label" parent="OfficeUI"]
+theme_type_variation = &"NoticeLabel"
 visible = false
 offset_left = 0.0
 offset_top = 612.0
@@ -1197,6 +1320,7 @@ theme_override_font_sizes/font_size = 26
 text = "1998-03-17"
 
 [node name="LogBody" type="RichTextLabel" parent="OfficeUI/EmployeeLogPanel"]
+theme_type_variation = &"MonoRich"
 offset_left = 20.0
 offset_top = 92.0
 offset_right = 500.0
@@ -1218,6 +1342,7 @@ theme_override_font_sizes/font_size = 16
 text = "SHIFT STATUS: STILL ON DUTY."
 
 [node name="LogCloseHint" type="Label" parent="OfficeUI/EmployeeLogPanel"]
+theme_type_variation = &"HintLabel"
 visible = false
 offset_left = 20.0
 offset_top = 384.0
@@ -1235,7 +1360,10 @@ position = Vector2(780, 430)
 object_title = "多出来的椅子"
 object_description = "有人坐过这里。"
 
+[node name="Prompt" parent="SecondChair" instance=ExtResource("prop_prompt")]
+
 [node name="Visual" parent="SecondChair" index="0"]
+visible = false
 color = Color(0.243137, 0.211765, 0.176471, 1)
 polygon = PackedVector2Array(-26, -22, 26, -22, 22, 22, -22, 22)
 
@@ -1244,6 +1372,7 @@ color = Color(0.807843, 0.768627, 0.65098, 1)
 polygon = PackedVector2Array(-6, -6, 6, -6, 4, 6, -4, 6)
 
 [node name="ChairHint" type="Label" parent="SecondChair"]
+theme_type_variation = &"HintLabel"
 visible = false
 offset_left = -110.0
 offset_top = -52.0
@@ -1262,11 +1391,14 @@ position = Vector2(500, 420)
 object_title = "第二份员工记录"
 object_description = "两个人的值班时间完全相同。"
 
+[node name="Prompt" parent="SecondEmployeeRecord" instance=ExtResource("prop_prompt")]
+
 [node name="Visual" parent="SecondEmployeeRecord" index="0"]
 color = Color(0.803922, 0.788235, 0.741176, 1)
 polygon = PackedVector2Array(-24, -16, 24, -16, 24, 16, -24, 16)
 
 [node name="RecordTag" type="Label" parent="SecondEmployeeRecord"]
+theme_type_variation = &"MonoLabel"
 offset_left = -80.0
 offset_top = -34.0
 offset_right = 80.0
@@ -1301,11 +1433,14 @@ position = Vector2(420, 560)
 object_title = "换班申请"
 object_description = "一张还没被批准的申请。"
 
+[node name="Prompt" parent="Stage19Note" instance=ExtResource("prop_prompt")]
+
 [node name="Visual" parent="Stage19Note" index="0"]
 color = Color(0.85098, 0.843137, 0.792157, 1)
 polygon = PackedVector2Array(-20, -14, 20, -14, 20, 14, -20, 14)
 
 [node name="NoteTag" type="Label" parent="Stage19Note"]
+theme_type_variation = &"MonoLabel"
 offset_left = -70.0
 offset_top = -32.0
 offset_right = 70.0
@@ -1337,6 +1472,7 @@ theme_override_font_sizes/font_size = 20
 text = "EMPLOYEE RECORD"
 
 [node name="RecordText" type="RichTextLabel" parent="OfficeUI/SecondEmployeeRecordPanel"]
+theme_type_variation = &"MonoRich"
 offset_left = 20.0
 offset_top = 52.0
 offset_right = 460.0
@@ -1348,6 +1484,7 @@ text = "EMPLOYEE #001\nSTATUS: ON DUTY\nSHIFT START: 03:17 AM\n\nEMPLOYEE #002\n
 scroll_active = false
 
 [node name="RecordHint" type="Label" parent="OfficeUI/SecondEmployeeRecordPanel"]
+theme_type_variation = &"HintLabel"
 offset_left = 20.0
 offset_top = 262.0
 offset_right = 460.0
@@ -1380,6 +1517,7 @@ theme_override_font_sizes/font_size = 20
 text = "SHIFT CHANGE REQUEST"
 
 [node name="SheetText" type="RichTextLabel" parent="OfficeUI/ShiftChangePanel"]
+theme_type_variation = &"MonoRich"
 offset_left = 20.0
 offset_top = 52.0
 offset_right = 460.0
@@ -1391,6 +1529,7 @@ text = "EMPLOYEE #001\nREQUEST: REPLACE EMPLOYEE #002\nSTATUS: PENDING\n\nDO NOT
 scroll_active = false
 
 [node name="SheetHint" type="Label" parent="OfficeUI/ShiftChangePanel"]
+theme_type_variation = &"HintLabel"
 offset_left = 20.0
 offset_top = 262.0
 offset_right = 460.0
@@ -1425,11 +1564,14 @@ position = Vector2(990, 260)
 object_title = "员工档案 #001"
 object_description = "照片被人撕掉了。"
 
+[node name="Prompt" parent="Employee001Record" instance=ExtResource("prop_prompt")]
+
 [node name="Visual" parent="Employee001Record" index="0"]
 color = Color(0.788235, 0.768627, 0.698039, 1)
 polygon = PackedVector2Array(-24, -16, 24, -16, 24, 16, -24, 16)
 
 [node name="FileTag" type="Label" parent="Employee001Record"]
+theme_type_variation = &"MonoLabel"
 offset_left = -80.0
 offset_top = -34.0
 offset_right = 80.0
@@ -1462,6 +1604,7 @@ theme_override_font_sizes/font_size = 20
 text = "SHIFT CHANGE REQUEST"
 
 [node name="RequestBody" type="RichTextLabel" parent="OfficeUI/ShiftRequestPanel"]
+theme_type_variation = &"MonoRich"
 offset_left = 20.0
 offset_top = 52.0
 offset_right = 500.0
@@ -1473,6 +1616,7 @@ text = "FROM: EMPLOYEE #001\nTO: EMPLOYEE #002\n\nREASON: EMPLOYEE #002 HAS BEEN
 scroll_active = false
 
 [node name="RequestHint" type="Label" parent="OfficeUI/ShiftRequestPanel"]
+theme_type_variation = &"HintLabel"
 offset_left = 20.0
 offset_top = 316.0
 offset_right = 500.0
@@ -1523,6 +1667,7 @@ color = Color(0.729412, 0.717647, 0.678431, 1)
 polygon = PackedVector2Array(20, 56, 74, 56, 92, 104, 62, 128, 20, 116)
 
 [node name="PhotoLabel" type="Label" parent="OfficeUI/Employee001Panel"]
+theme_type_variation = &"MonoLabel"
 offset_left = 24.0
 offset_top = 160.0
 offset_right = 176.0
@@ -1534,6 +1679,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="FileBody" type="RichTextLabel" parent="OfficeUI/Employee001Panel"]
+theme_type_variation = &"MonoRich"
 offset_left = 200.0
 offset_top = 56.0
 offset_right = 500.0
@@ -1545,6 +1691,7 @@ text = "EMPLOYEE #001\nSTART DATE: 1998-03-17\nLAST SHIFT: 03:17 AM\nSTATUS: UNK
 scroll_active = false
 
 [node name="FileHint" type="Label" parent="OfficeUI/Employee001Panel"]
+theme_type_variation = &"HintLabel"
 offset_left = 20.0
 offset_top = 316.0
 offset_right = 500.0
@@ -1650,6 +1797,7 @@ theme_override_font_sizes/font_size = 20
 text = "NIGHT SHIFT ROSTER"
 
 [node name="RosterBody" type="RichTextLabel" parent="OfficeUI/RosterPanel"]
+theme_type_variation = &"MonoRich"
 offset_left = 20.0
 offset_top = 52.0
 offset_right = 460.0
@@ -1661,6 +1809,7 @@ text = "EMPLOYEE #001\nEMPLOYEE #002\n\nTOTAL EMPLOYEES: 1\nERROR: TWO RECORDS F
 scroll_active = false
 
 [node name="RosterHint" type="Label" parent="OfficeUI/RosterPanel"]
+theme_type_variation = &"HintLabel"
 offset_left = 20.0
 offset_top = 262.0
 offset_right = 460.0
@@ -1691,6 +1840,7 @@ color = Color(0.878431, 0.898039, 0.921569, 1)
 script = ExtResource("19_shift_event")
 
 [node name="OccupantCounter" type="Label" parent="OfficeUI/MonitorSystem"]
+theme_type_variation = &"MonoLabel"
 visible = false
 offset_left = 700.0
 offset_top = 470.0
@@ -1709,7 +1859,10 @@ collision_mask = 0
 object_title = "员工打印机"
 object_description = "它自己吐出了一张纸。"
 
+[node name="Prompt" parent="EmployeePrinter" instance=ExtResource("prop_prompt")]
+
 [node name="PrinterBody" type="Polygon2D" parent="EmployeePrinter"]
+visible = false
 color = Color(0.203922, 0.211765, 0.239216, 1)
 polygon = PackedVector2Array(-34, -16, 34, -16, 34, 20, -34, 20)
 
@@ -1722,6 +1875,7 @@ color = Color(0.85098, 0.843137, 0.792157, 1)
 polygon = PackedVector2Array(-20, -34, 20, -34, 20, -14, -20, -14)
 
 [node name="PrinterLabel" type="Label" parent="EmployeePrinter"]
+theme_type_variation = &"MonoLabel"
 offset_left = -70.0
 offset_top = 24.0
 offset_right = 70.0
@@ -1734,6 +1888,9 @@ horizontal_alignment = 1
 [node name="CollisionShape2D" type="CollisionShape2D" parent="EmployeePrinter"]
 shape = SubResource("RectangleShape2D_clue")
 
+[node name="PrinterArt" parent="EmployeePrinter" instance=ExtResource("prop_printer")]
+position = Vector2(0, -16)
+
 [node name="EmployeeComputer" type="Area2D" parent="." groups=["interactable", "stage21_computer"]]
 visible = false
 position = Vector2(740, 560)
@@ -1742,7 +1899,10 @@ collision_mask = 0
 object_title = "员工资料电脑"
 object_description = "屏幕还亮着，员工数据库没有退出。"
 
+[node name="Prompt" parent="EmployeeComputer" instance=ExtResource("prop_prompt")]
+
 [node name="ComputerBody" type="Polygon2D" parent="EmployeeComputer"]
+visible = false
 color = Color(0.203922, 0.211765, 0.239216, 1)
 polygon = PackedVector2Array(-38, -24, 38, -24, 38, 16, -38, 16)
 
@@ -1751,6 +1911,7 @@ color = Color(0.0980392, 0.145098, 0.14902, 1)
 polygon = PackedVector2Array(-30, -18, 30, -18, 30, 8, -30, 8)
 
 [node name="ComputerLabel" type="Label" parent="EmployeeComputer"]
+theme_type_variation = &"MonoLabel"
 offset_left = -70.0
 offset_top = 20.0
 offset_right = 70.0
@@ -1763,6 +1924,9 @@ horizontal_alignment = 1
 [node name="CollisionShape2D" type="CollisionShape2D" parent="EmployeeComputer"]
 shape = SubResource("RectangleShape2D_clue")
 
+[node name="ComputerArt" parent="EmployeeComputer" instance=ExtResource("prop_computer")]
+position = Vector2(0, -14)
+
 [node name="Stage21Photo" type="Area2D" parent="." groups=["interactable", "stage21_photo"]]
 visible = false
 position = Vector2(1100, 380)
@@ -1770,6 +1934,8 @@ collision_layer = 2
 collision_mask = 0
 object_title = "员工 #001 的档案照片"
 object_description = "一张空白的证件照。"
+
+[node name="Prompt" parent="Stage21Photo" instance=ExtResource("prop_prompt")]
 
 [node name="PhotoCard" type="Polygon2D" parent="Stage21Photo"]
 color = Color(0.760784, 0.756863, 0.721569, 1)
@@ -1780,6 +1946,7 @@ color = Color(0.45098, 0.47451, 0.513725, 1)
 polygon = PackedVector2Array(-18, -24, 18, -24, 18, 24, -18, 24)
 
 [node name="PhotoLabel" type="Label" parent="Stage21Photo"]
+theme_type_variation = &"MonoLabel"
 offset_left = -70.0
 offset_top = 34.0
 offset_right = 70.0
@@ -1815,6 +1982,7 @@ theme_override_font_sizes/font_size = 20
 text = "NIGHT SHIFT ROSTER"
 
 [node name="PaperBody" type="RichTextLabel" parent="OfficeUI/Stage21RosterPanel"]
+theme_type_variation = &"MonoRich"
 offset_left = 20.0
 offset_top = 52.0
 offset_right = 460.0
@@ -1826,6 +1994,7 @@ text = "EMPLOYEE #001\nEMPLOYEE #002\n\nTOTAL EMPLOYEES: 1\n\nSYSTEM STATUS: NOR
 scroll_active = false
 
 [node name="PaperHint" type="Label" parent="OfficeUI/Stage21RosterPanel"]
+theme_type_variation = &"HintLabel"
 offset_left = 20.0
 offset_top = 284.0
 offset_right = 460.0
@@ -1858,6 +2027,7 @@ theme_override_font_sizes/font_size = 20
 text = "EMPLOYEE DATABASE"
 
 [node name="ScreenBody" type="RichTextLabel" parent="OfficeUI/Stage21TerminalPanel"]
+theme_type_variation = &"MonoRich"
 offset_left = 20.0
 offset_top = 52.0
 offset_right = 500.0
@@ -1869,6 +2039,7 @@ text = "EMPLOYEE #001\nSTATUS: UNKNOWN\n\nEMPLOYEE #002\nSTATUS: UNKNOWN\n\nCURR
 scroll_active = false
 
 [node name="ScreenHint" type="Label" parent="OfficeUI/Stage21TerminalPanel"]
+theme_type_variation = &"HintLabel"
 offset_left = 20.0
 offset_top = 316.0
 offset_right = 500.0
@@ -1909,6 +2080,7 @@ text = "ONE FACE. TWO RECORDS."
 horizontal_alignment = 1
 
 [node name="PhotoHint" type="Label" parent="OfficeUI/Stage21PhotoPanel"]
+theme_type_variation = &"HintLabel"
 offset_left = 20.0
 offset_top = 336.0
 offset_right = 460.0
@@ -1930,6 +2102,9 @@ polygon = PackedVector2Array(-20, 6, 20, 6, 26, 26, -26, 26)
 [node name="Head" type="Polygon2D" parent="SecondChair/SeatedFigure"]
 color = Color(0.0901961, 0.0901961, 0.101961, 1)
 polygon = PackedVector2Array(-11, -18, 11, -18, 12, -2, 0, 4, -12, -2)
+
+[node name="ChairArt" parent="SecondChair" instance=ExtResource("prop_chair")]
+position = Vector2(0, 12)
 
 [node name="FigureShadow" type="Node2D" parent="."]
 visible = false
@@ -1963,11 +2138,14 @@ collision_mask = 0
 object_title = "值班日志"
 object_description = "今天的两份记录。"
 
+[node name="Prompt" parent="DuplicateShiftLog" instance=ExtResource("prop_prompt")]
+
 [node name="LogBackground" type="Polygon2D" parent="DuplicateShiftLog"]
 color = Color(0.85098, 0.843137, 0.792157, 1)
 polygon = PackedVector2Array(-26, -20, 26, -20, 26, 20, -26, 20)
 
 [node name="LogText" type="Label" parent="DuplicateShiftLog"]
+theme_type_variation = &"MonoLabel"
 offset_left = -24.0
 offset_top = -16.0
 offset_right = 24.0
@@ -1989,11 +2167,14 @@ collision_mask = 0
 object_title = "员工证"
 object_description = "没有照片的员工证。"
 
+[node name="Prompt" parent="NextShiftID" instance=ExtResource("prop_prompt")]
+
 [node name="IDBackground" type="Polygon2D" parent="NextShiftID"]
 color = Color(0.760784, 0.756863, 0.721569, 1)
 polygon = PackedVector2Array(-24, -16, 24, -16, 24, 16, -24, 16)
 
 [node name="IDText" type="Label" parent="NextShiftID"]
+theme_type_variation = &"MonoLabel"
 offset_left = -22.0
 offset_top = -12.0
 offset_right = 22.0
@@ -2030,6 +2211,7 @@ theme_override_font_sizes/font_size = 20
 text = "NIGHT SHIFT LOG"
 
 [node name="SheetBody" type="RichTextLabel" parent="OfficeUI/Stage22SheetPanel"]
+theme_type_variation = &"MonoRich"
 offset_left = 20.0
 offset_top = 52.0
 offset_right = 500.0
@@ -2041,6 +2223,7 @@ text = "NIGHT SHIFT LOG\n\nEMPLOYEE #001\nDATE: 1998-03-17\nTIME: 03:17 AM"
 scroll_active = false
 
 [node name="SheetHint" type="Label" parent="OfficeUI/Stage22SheetPanel"]
+theme_type_variation = &"HintLabel"
 offset_left = 20.0
 offset_top = 316.0
 offset_right = 500.0
@@ -2060,11 +2243,14 @@ collision_mask = 0
 object_title = "值班日志"
 object_description = "自动翻开的一页。"
 
+[node name="Prompt" parent="FinalShiftLog" instance=ExtResource("prop_prompt")]
+
 [node name="LogBackground" type="Polygon2D" parent="FinalShiftLog"]
 color = Color(0.85098, 0.843137, 0.792157, 1)
 polygon = PackedVector2Array(-26, -20, 26, -20, 26, 20, -26, 20)
 
 [node name="LogText" type="Label" parent="FinalShiftLog"]
+theme_type_variation = &"MonoLabel"
 offset_left = -24.0
 offset_top = -16.0
 offset_right = 24.0
@@ -2106,11 +2292,14 @@ collision_mask = 0
 object_title = "名单"
 object_description = "新的排班表。"
 
+[node name="Prompt" parent="FinalRoster" instance=ExtResource("prop_prompt")]
+
 [node name="RosterBackground" type="Polygon2D" parent="FinalRoster"]
 color = Color(0.870588, 0.862745, 0.823529, 1)
 polygon = PackedVector2Array(-24, -18, 24, -18, 24, 18, -24, 18)
 
 [node name="RosterText" type="Label" parent="FinalRoster"]
+theme_type_variation = &"MonoLabel"
 offset_left = -22.0
 offset_top = -14.0
 offset_right = 22.0
@@ -2147,6 +2336,7 @@ theme_override_font_sizes/font_size = 20
 text = "NIGHT SHIFT REPORT"
 
 [node name="SheetBody" type="RichTextLabel" parent="OfficeUI/Stage23SheetPanel"]
+theme_type_variation = &"MonoRich"
 offset_left = 20.0
 offset_top = 52.0
 offset_right = 500.0
@@ -2158,6 +2348,7 @@ text = "EMPLOYEE: YOU"
 scroll_active = false
 
 [node name="SheetHint" type="Label" parent="OfficeUI/Stage23SheetPanel"]
+theme_type_variation = &"HintLabel"
 offset_left = 20.0
 offset_top = 316.0
 offset_right = 500.0
@@ -2200,6 +2391,7 @@ text = "SHIFT STARTED: 03:17 AM"
 scroll_active = false
 
 [node name="EndingHint" type="Label" parent="OfficeUI/Stage23EndingPanel"]
+theme_type_variation = &"HintLabel"
 offset_left = 260.0
 offset_top = 496.0
 offset_right = 1020.0

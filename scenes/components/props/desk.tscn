@@ -1,0 +1,33 @@
+[gd_scene format=3]
+[node name="PropVisual" type="Node2D"]
+
+[node name="Shadow" type="Polygon2D" parent="."]
+color = Color(0, 0, 0, 0.36)
+polygon = PackedVector2Array(197, -40, 210, -36.52, 219.52, -27, 223, -14, 223, 30, 219.52, 43, 210, 52.52, 197, 56, -197, 56, -210, 52.52, -219.52, 43, -223, 30, -223, -14, -219.52, -27, -210, -36.52, -197, -40)
+[node name="Body" type="Polygon2D" parent="."]
+color = Color(0.192, 0.208, 0.238, 1)
+polygon = PackedVector2Array(206, -50, 213, -48.12, 218.12, -43, 220, -36, 220, 36, 218.12, 43, 213, 48.12, 206, 50, -206, 50, -213, 48.12, -218.12, 43, -220, 36, -220, -36, -218.12, -43, -213, -48.12, -206, -50)
+[node name="InnerSurface" type="Polygon2D" parent="."]
+color = Color(0.235, 0.255, 0.29, 1)
+polygon = PackedVector2Array(200, -43, 205, -41.66, 208.66, -38, 210, -33, 210, 27, 208.66, 32, 205, 35.66, 200, 37, -200, 37, -205, 35.66, -208.66, 32, -210, 27, -210, -33, -208.66, -38, -205, -41.66, -200, -43)
+[node name="TopEdge" type="Polygon2D" parent="."]
+color = Color(0.34, 0.37, 0.41, 1)
+polygon = PackedVector2Array(-214, -50, 214, -50, 214, -42, -214, -42)
+[node name="BottomEdge" type="Polygon2D" parent="."]
+color = Color(0.106, 0.118, 0.137, 1)
+polygon = PackedVector2Array(-214, 42, 214, 42, 214, 50, -214, 50)
+[node name="LeftEdge" type="Polygon2D" parent="."]
+color = Color(0.129, 0.142, 0.165, 1)
+polygon = PackedVector2Array(-220, -42, -212, -42, -212, 42, -220, 42)
+[node name="RightEdge" type="Polygon2D" parent="."]
+color = Color(0.129, 0.142, 0.165, 1)
+polygon = PackedVector2Array(212, -42, 220, -42, 220, 42, 212, 42)
+[node name="DrawerSeam" type="Polygon2D" parent="."]
+color = Color(0.137, 0.15, 0.173, 1)
+polygon = PackedVector2Array(-140, 28, 140, 28, 140, 31, -140, 31)
+[node name="Paper1" type="Polygon2D" parent="."]
+color = Color(0.72, 0.73, 0.71, 0.55)
+polygon = PackedVector2Array(-196, -34, -158, -38, -155, -16, -193, -12)
+[node name="Paper2" type="Polygon2D" parent="."]
+color = Color(0.66, 0.67, 0.66, 0.45)
+polygon = PackedVector2Array(-146, -30, -112, -33, -110, -14, -144, -11)

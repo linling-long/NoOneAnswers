@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[node name="PropVisual" type="Node2D"]
+
+[node name="Shadow" type="Polygon2D" parent="."]
+color = Color(0.0000, 0.0000, 0.0000, 0.3400)
+polygon = PackedVector2Array(-48.0, -26.0, 52.0, -22.0, 54.0, 34.0, -46.0, 30.0)
+
+[node name="Cover" type="Polygon2D" parent="."]
+color = Color(0.2431, 0.2039, 0.1804, 1.0000)
+polygon = PackedVector2Array(-48.0, -30.0, 48.0, -30.0, 50.0, 30.0, -50.0, 30.0)
+
+[node name="CoverEdge" type="Polygon2D" parent="."]
+color = Color(0.1804, 0.1490, 0.1333, 1.0000)
+polygon = PackedVector2Array(-50.0, 22.0, 50.0, 22.0, 50.0, 30.0, -50.0, 30.0)
+
+[node name="PageLeft" type="Polygon2D" parent="."]
+color = Color(0.8118, 0.8000, 0.7569, 1.0000)
+polygon = PackedVector2Array(-44.0, -26.0, -3.0, -26.0, -3.0, 26.0, -44.0, 26.0)
+
+[node name="PageRight" type="Polygon2D" parent="."]
+color = Color(0.7961, 0.7843, 0.7412, 1.0000)
+polygon = PackedVector2Array(3.0, -26.0, 44.0, -26.0, 44.0, 26.0, 3.0, 26.0)
+
+[node name="PageShadeLeft" type="Polygon2D" parent="."]
+color = Color(0.6941, 0.6824, 0.6431, 0.5500)
+polygon = PackedVector2Array(-44.0, 8.0, -3.0, 8.0, -3.0, 26.0, -44.0, 26.0)
+
+[node name="PageShadeRight" type="Polygon2D" parent="."]
+color = Color(0.6941, 0.6824, 0.6431, 0.5500)
+polygon = PackedVector2Array(3.0, 8.0, 44.0, 8.0, 44.0, 26.0, 3.0, 26.0)
+
+[node name="Spine" type="Polygon2D" parent="."]
+color = Color(0.3098, 0.2667, 0.2353, 1.0000)
+polygon = PackedVector2Array(-4.0, -28.0, 4.0, -28.0, 4.0, 28.0, -4.0, 28.0)
+
+[node name="InkLeft1" type="Polygon2D" parent="."]
+color = Color(0.3020, 0.3137, 0.3294, 0.7500)
+polygon = PackedVector2Array(-38.0, -18.0, -9.0, -19.0, -9.0, -16.0, -38.0, -15.0)
+
+[node name="InkLeft2" type="Polygon2D" parent="."]
+color = Color(0.3020, 0.3137, 0.3294, 0.7500)
+polygon = PackedVector2Array(-38.0, -11.0, -9.0, -12.0, -9.0, -9.0, -38.0, -8.0)
+
+[node name="InkLeft3" type="Polygon2D" parent="."]
+color = Color(0.3020, 0.3137, 0.3294, 0.7500)
+polygon = PackedVector2Array(-38.0, -4.0, -9.0, -5.0, -9.0, -2.0, -38.0, -1.0)
+
+[node name="InkLeft4" type="Polygon2D" parent="."]
+color = Color(0.3020, 0.3137, 0.3294, 0.5000)
+polygon = PackedVector2Array(-38.0, 3.0, -9.0, 2.0, -9.0, 5.0, -38.0, 6.0)
+
+[node name="InkLeft5" type="Polygon2D" parent="."]
+color = Color(0.3020, 0.3137, 0.3294, 0.5000)
+polygon = PackedVector2Array(-38.0, 10.0, -9.0, 9.0, -9.0, 12.0, -38.0, 13.0)
+
+[node name="InkRight1" type="Polygon2D" parent="."]
+color = Color(0.3020, 0.3137, 0.3294, 0.4500)
+polygon = PackedVector2Array(9.0, -16.0, 34.0, -17.0, 34.0, -14.0, 9.0, -13.0)
+
+[node name="InkRight2" type="Polygon2D" parent="."]
+color = Color(0.3020, 0.3137, 0.3294, 0.4500)
+polygon = PackedVector2Array(9.0, -9.0, 34.0, -10.0, 34.0, -7.0, 9.0, -6.0)
+
+[node name="Pen" type="Polygon2D" parent="."]
+color = Color(0.1804, 0.2039, 0.2431, 1.0000)
+polygon = PackedVector2Array(46.0, -6.0, 54.0, -4.0, 53.0, 12.0, 45.0, 10.0)
+
+[node name="PenTip" type="Polygon2D" parent="."]
+color = Color(0.3529, 0.3725, 0.4039, 1.0000)
+polygon = PackedVector2Array(45.0, 10.0, 49.0, 11.0, 48.0, 20.0, 44.0, 19.0)

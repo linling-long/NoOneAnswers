@@ -1,6 +1,17 @@
-[gd_scene load_steps=2 format=3 uid="uid://b1gkq3ucqwbfk"]
+[gd_scene load_steps=4 format=3 uid="uid://b1gkq3ucqwbfk"]
 
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_main_menu"]
+[ext_resource type="Shader" path="res://shaders/vignette_grain.gdshader" id="900_postfx"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_postfx"]
+shader = ExtResource("900_postfx")
+shader_parameter/vignette_strength = 0.78
+shader_parameter/vignette_inner = 0.34
+shader_parameter/pulse_speed = 0.12
+shader_parameter/pulse_amount = 0.06
+shader_parameter/grain_amount = 0.05
+shader_parameter/grain_scale = 1.0
+shader_parameter/grain_fps = 24.0
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -83,3 +94,13 @@ theme_override_colors/font_color = Color(0.388235, 0.407843, 0.458824, 1)
 theme_override_font_sizes/font_size = 14
 text = "EARLY DEVELOPMENT BUILD 0.1"
 horizontal_alignment = 1
+[node name="PostFX" type="CanvasLayer" parent="."]
+
+[node name="Vignette" type="ColorRect" parent="PostFX"]
+material = SubResource("ShaderMaterial_postfx")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

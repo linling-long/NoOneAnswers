@@ -1,0 +1,36 @@
+[gd_scene format=3]
+[node name="PropVisual" type="Node2D"]
+
+[node name="Shadow" type="Polygon2D" parent="."]
+color = Color(0, 0, 0, 0.18)
+polygon = PackedVector2Array(44, 8, 48, 9.07, 50.93, 12, 52, 16, 52, 20, 50.93, 24, 48, 26.93, 44, 28, -40, 28, -44, 26.93, -46.93, 24, -48, 20, -48, 16, -46.93, 12, -44, 9.07, -40, 8)
+[node name="Sheet" type="Polygon2D" parent="."]
+color = Color(0.7, 0.71, 0.7, 0.85)
+polygon = PackedVector2Array(-26, 16, 20, 11, 24, 26, -22, 31)
+[node name="SheetLine1" type="Polygon2D" parent="."]
+color = Color(0.42, 0.44, 0.47, 0.6)
+polygon = PackedVector2Array(-20, 18, 10, 15, 10, 17, -20, 20)
+[node name="SheetLine2" type="Polygon2D" parent="."]
+color = Color(0.42, 0.44, 0.47, 0.5)
+polygon = PackedVector2Array(-20, 23, 4, 21, 4, 23, -20, 25)
+[node name="Tray" type="Polygon2D" parent="."]
+color = Color(0.09, 0.098, 0.11, 1)
+polygon = PackedVector2Array(-46, 6, 46, 6, 40, 22, -40, 22)
+[node name="Body" type="Polygon2D" parent="."]
+color = Color(0.188, 0.2, 0.224, 1)
+polygon = PackedVector2Array(48, -45, 52, -43.93, 54.93, -41, 56, -37, 56, 1, 54.93, 5, 52, 7.93, 48, 9, -48, 9, -52, 7.93, -54.93, 5, -56, 1, -56, -37, -54.93, -41, -52, -43.93, -48, -45)
+[node name="BodyTop" type="Polygon2D" parent="."]
+color = Color(0.228, 0.242, 0.268, 1)
+polygon = PackedVector2Array(46, -42, 49, -41.2, 51.2, -39, 52, -36, 52, -24, 51.2, -21, 49, -18.8, 46, -18, -46, -18, -49, -18.8, -51.2, -21, -52, -24, -52, -36, -51.2, -39, -49, -41.2, -46, -42)
+[node name="LidSeam" type="Polygon2D" parent="."]
+color = Color(0.1, 0.108, 0.12, 1)
+polygon = PackedVector2Array(-50, -18, 50, -18, 50, -15, -50, -15)
+[node name="Vent1" type="Polygon2D" parent="."]
+color = Color(0.11, 0.118, 0.132, 1)
+polygon = PackedVector2Array(-40, -6, -8, -6, -8, -3, -40, -3)
+[node name="Vent2" type="Polygon2D" parent="."]
+color = Color(0.11, 0.118, 0.132, 1)
+polygon = PackedVector2Array(4, -6, 36, -6, 36, -3, 4, -3)
+[node name="PowerLed" type="Polygon2D" parent="."]
+color = Color(0.4, 0.8, 0.45, 0.9)
+polygon = PackedVector2Array(44, -29, 45.5, -28.6, 46.6, -27.5, 47, -26, 47, -26, 46.6, -24.5, 45.5, -23.4, 44, -23, 44, -23, 42.5, -23.4, 41.4, -24.5, 41, -26, 41, -26, 41.4, -27.5, 42.5, -28.6, 44, -29)
