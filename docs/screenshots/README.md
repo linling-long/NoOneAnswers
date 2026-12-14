@@ -109,3 +109,20 @@ $g = "E:\Godot\Godot_v4.7.2-stable\Godot_v4.7.2-stable_win64_console.exe"
 & $g --path . --resolution 1280x720 --quit-after 1800 `
      --script res://tools/shot_p132.gd -- "D:/Games/NoOneAnswers/docs/screenshots/stage26-p132"
 ```
+
+## stage26-p133
+
+第二十六阶段 26.3.3（主菜单与结局视觉收尾）。
+
+- `p133-menu.png` / `p133-menu-focus-exit.png`：主菜单默认态与键盘焦点态
+- `p133-decision.png`：stage23 决策面板（真实 open_decision 打开）
+- `p133-ending-a.png`：结局 A（EMPLOYEE STATUS: ACTIVE）
+- `p133-ending-b.png`：结局 B（EMPLOYEE #002）
+- `p133-ending-b-call.png`：结局 B 第二屏（INCOMING CALL，真实 E 键推进）
+
+结局与决策图全部走真实剧情路径（open_decision -> choose_*_ending），不手动改 UI 可见性。
+
+```powershell
+& $g --path . --resolution 1280x720 --quit-after 2400 `
+     --script res://tools/shot_p133.gd -- "D:/Games/NoOneAnswers/docs/screenshots/stage26-p133"
+```
